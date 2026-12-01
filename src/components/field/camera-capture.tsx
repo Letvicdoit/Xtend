@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, MapPin, RefreshCw, SwitchCamera, X } from 'lucide-react'
+import { Camera, MapPin, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { assessFrame } from '@/lib/photo-quality'
 import { followPosition, type SampledFix } from '@/lib/geo'
@@ -70,7 +70,7 @@ export function CameraCapture({
   const video = useRef<HTMLVideoElement | null>(null)
   const cancelButton = useRef<HTMLButtonElement | null>(null)
   const stream = useRef<MediaStream | null>(null)
-  const [facing, setFacing] = useState<Facing>(startFacing)
+  const facing: Facing = startFacing
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -153,11 +153,6 @@ export function CameraCapture({
     }
   }, [facing])
 
-  // Every time the camera opens it starts on the selfie lens, whatever the
-  // last person switched to; the switch button is still there.
-  useEffect(() => {
-    if (open) setFacing(startFacing)
-  }, [open, startFacing])
 
   useEffect(() => {
     if (!open) {
@@ -282,14 +277,9 @@ export function CameraCapture({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          aria-label="Switch camera"
-          onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))}
-          className="rounded-xl bg-white/15 p-2"
-        >
-          <SwitchCamera className="h-5 w-5" />
-        </button>
+        {/* No switch: the camera the flow asks for (the selfie camera unless
+            it is a shelf photo); staff cannot turn it round. */}
+        <span className="w-9" aria-hidden />
       </div>
 
       <div className="relative flex-1 overflow-hidden">
