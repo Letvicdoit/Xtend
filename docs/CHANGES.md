@@ -49,6 +49,22 @@ the old app).
 
 ## 2026-12-01
 
+### Fixed: stuck on "Getting your location…" for ever; no more camera switch
+- **What was done:** when a phone's location failed for a reason other than
+  permission (Location switched off, no GPS signal, or a location that was
+  too rough), Xtend started searching again straight away, again and again.
+  The person only ever saw "Getting your location…" and never the reason or
+  the steps to fix it, so they could not clock in. Now the search stops and
+  shows what is wrong and what to do. It only restarts by itself when the
+  person has just allowed a location permission they had refused. Also, the
+  camera no longer has the switch button: selfies always use the front
+  camera. Shelf, product and place photos still use the back camera, which
+  the app chooses.
+- **The impact:** staff whose phone cannot find its location now see why
+  (for example "Location is turned off on this phone" with the steps), fix
+  it, and clock in. Nobody can turn the selfie camera round.
+- **What you need to do:** deploy. No migration, no new app build.
+
 ### The camera opens faster, helps with the photo, and the app says why the location is slow
 - **What was done:**
   - The camera opens the same camera the phone used last time straight

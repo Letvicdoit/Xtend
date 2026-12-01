@@ -571,7 +571,12 @@ the authoritative distance is computed by the database.
   **battery** (phone app with battery saving on: a warning). Each problem
   gets a "To fix:" box of numbered steps for Android or iPhone (battery adds
   **Open battery settings**), and **Try again**. The last checklist stays on
-  the blocked card in place of the one-line help. Home reads the location
+  the blocked card in place of the one-line help. `LocationGate` retries by
+  itself only after a refused permission is allowed (`reason ===
+  'permission_denied'` and the permission now `granted`); any other block
+  stays on screen with its reason and steps (before 2026-12-01 it retried at
+  once whenever the permission was granted, so a phone with Location off or
+  no signal saw "Getting your location…" for ever). Home reads the location
   again quietly when the app comes back with one older than `REUSE_FIX_MS`
   (**45 s**); a clock-in uses Home's location without waiting when it is
   that recent (`freshFix`).
@@ -879,7 +884,9 @@ switched off by the office (0111, `profiles.hold_clock_out = false`),
 
 - Full-screen black dialog. Top: cancel (X, Escape also closes), title
   ("Clock in selfie" / "Clock out selfie"), subtitle with a pin = the place
-  label, and a switch-camera button. Starts on the front camera (`user`).
+  label; no switch-camera button (2026-12-01): the flow picks the side, the
+  front camera (`user`) for every selfie, the back one only for shelf,
+  product and place photos.
 - `getUserMedia({ video: { facingMode, width ideal 720, height ideal 540,
   frameRate ideal 24 max 30 }, audio: false })`; the camera used last time
   for each side is remembered (`localStorage` `xt-camera-user` /

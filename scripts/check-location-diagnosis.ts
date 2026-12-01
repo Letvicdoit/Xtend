@@ -82,4 +82,13 @@ check(freshFix(fix(60_000), 45_000, now) === null, 'one from a minute ago is rea
 check(freshFix(fix(5_000, 250), 45_000, now) === null, 'a rough one is never reused')
 check(freshFix(null, 45_000, now) === null, 'none: read one')
 
-console.log(`\nALL ${passed} LOCATION DIAGNOSIS CHECKS PASSED`)
+// --- No endless "Getting your location…", no camera switch -----------------
+import('node:fs').then(({ readFileSync }) => {
+  const gate = readFileSync('src/components/field/location-gate.tsx', 'utf8')
+  check(/status === 'blocked' && reason === 'permission_denied'\) wasBlocked\.current = true/.test(gate),
+    'the gate retries by itself only after a refused permission is allowed (no endless search when Location is off or there is no signal)')
+  const camera = readFileSync('src/components/field/camera-capture.tsx', 'utf8')
+  check(!/Switch camera|SwitchCamera|setFacing/.test(camera), 'the camera has no switch: staff cannot turn it round')
+  check(/facing: startFacing = 'user'/.test(camera), 'the camera is the front (selfie) one unless the flow asks for a shelf photo')
+  console.log(`\nALL ${passed} LOCATION DIAGNOSIS CHECKS PASSED`)
+})

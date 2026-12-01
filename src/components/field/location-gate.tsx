@@ -41,13 +41,18 @@ export function LocationGate({
 
   // Somebody who goes into Settings and allows location should come back to
   // a working screen, not to the same error and another button to press.
+  // Only for a refused permission: when the permission is fine and the
+  // location failed for another reason (Location off, no signal, too rough),
+  // retrying at once only restarted the search for ever, so the person saw
+  // "Getting your location…" endlessly and never the reason or the steps.
   useEffect(() => {
-    if (status === 'blocked') wasBlocked.current = true
+    if (status === 'blocked' && reason === 'permission_denied') wasBlocked.current = true
+    if (status !== 'blocked') wasBlocked.current = false
     if (permission === 'granted' && wasBlocked.current && status === 'blocked') {
       wasBlocked.current = false
       onRetry()
     }
-  }, [permission, status, onRetry])
+  }, [permission, status, reason, onRetry])
 
   if (status === 'checking') {
     return (
