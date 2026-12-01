@@ -93,7 +93,7 @@ const alerts: AlertDetail[] = Array.from({ length: 40 }, (_, i) => ({
   lat: 6.6,
   lng: 3.35,
   location_label: LABEL,
-  alert_type: (['left_geofence', 'low_accuracy', 'permission_denied', 'off_site_clock'] as const)[i % 4],
+  alert_type: (['left_geofence', 'low_accuracy', 'permission_denied', 'no_location', 'off_site_clock'] as const)[i % 5],
   distance_m: 420,
   is_resolved: i % 2 === 0,
   note: i % 2 === 0 ? 'Called her, she was at the back entrance' : null,

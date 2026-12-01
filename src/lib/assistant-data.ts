@@ -665,6 +665,7 @@ const ALERT_WORDS: Record<string, string> = {
   left_geofence: 'left the store while on shift',
   low_accuracy: 'location too rough to trust',
   permission_denied: 'location permission turned off',
+  no_location: 'phone could not find its location (Location switched off or no signal)',
   off_site_clock: 'clocked in or out away from the store',
 }
 

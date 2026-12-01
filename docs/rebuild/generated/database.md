@@ -1496,7 +1496,7 @@ Policies:
 
 ## Enums
 
-- `alert_type`: left_geofence, low_accuracy, permission_denied, off_site_clock
+- `alert_type`: left_geofence, low_accuracy, permission_denied, off_site_clock, no_location
 - `attendance_status`: on_site, off_site, flagged
 - `attendance_type`: opening, closing
 - `notification_audience`: everyone, role, outlet, users
@@ -1658,7 +1658,7 @@ Policies:
 - `link_day_pings(p_opening uuid)` → integer · definer · 0096_every_synced_position_kept.sql
 - `live_locations()` → TABLE(user_id uuid, full_name text, phone text, outlet_name text, outlet_lat double precision, outlet_lng double precision, outlet_radius_m integer, clocked_in_at timestamp with time zone, clock_in_label text, clock_in_status attendance_status, last_ping_at timestamp with time zone, minutes_since_ping integer, last_lat double precision, last_lng double precision, last_place_name text, distance_from_outlet_m double precision, inside_geofence boolean) · definer · 0009_live_locations.sql
 - `locked_accounts()` → TABLE(user_id uuid, locked_until timestamp with time zone, whole_account boolean) · definer · 0077_sign_in_lockout.sql
-- `log_location_block(p_reason text, p_accuracy_m double precision)` → uuid · definer · 0002_logic.sql
+- `log_location_block(p_reason text, p_accuracy_m double precision)` → uuid · definer · 0118_no_location_alert.sql
 - `mark_notifications_read()` → integer · definer · 0006_push_notifications.sql
 - `may_correct_field(p_user uuid)` → boolean · definer · 0090_field_corrections.sql
 - `message_file_readable(p_name text)` → boolean · definer · 0079_security_fixes.sql

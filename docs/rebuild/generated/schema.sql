@@ -45,7 +45,8 @@ CREATE TYPE public.alert_type AS ENUM (
     'left_geofence',
     'low_accuracy',
     'permission_denied',
-    'off_site_clock'
+    'off_site_clock',
+    'no_location'
 );
 
 
@@ -4398,10 +4399,17 @@ begin
     raise exception 'Not authenticated';
   end if;
 
-  kind := case when p_reason = 'low_accuracy' then 'low_accuracy'::alert_type
-               else 'permission_denied'::alert_type end;
+  kind := case p_reason
+            when 'low_accuracy' then 'low_accuracy'::alert_type
+            when 'permission_denied' then 'permission_denied'::alert_type
+            when 'position_unavailable' then 'no_location'::alert_type
+            when 'unsupported' then 'no_location'::alert_type
+          end;
+  if kind is null then
+    raise exception 'Unknown location problem: %', p_reason;
+  end if;
 
-  -- One row per user per reason per 15 minutes. A retry loop must not
+  -- One row per user per kind per 15 minutes. A retry loop must not
   -- flood the admin queue.
   select id into new_id
   from public.location_alerts

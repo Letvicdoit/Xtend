@@ -294,6 +294,22 @@ begin
    where user_id = ada and alert_type = 'permission_denied';
   perform assert(alert_count = 1, 'repeated permission denials collapse into one alert');
 
+  -- 0118: a phone that allowed Xtend but found no location is not a refusal.
+  perform public.log_location_block('position_unavailable', null);
+  perform public.log_location_block('unsupported', null);
+  select count(*) into alert_count from public.location_alerts
+   where user_id = ada and alert_type = 'no_location';
+  perform assert(alert_count = 1, 'no signal or location off is filed as no_location, once');
+  select count(*) into alert_count from public.location_alerts
+   where user_id = ada and alert_type = 'permission_denied';
+  perform assert(alert_count = 1, 'no signal is not filed as permission denied');
+  begin
+    perform public.log_location_block('made_up', null);
+    perform assert(false, 'an unknown location problem is refused');
+  exception when raise_exception then
+    perform assert(sqlerrm like 'Unknown location problem%', 'an unknown location problem is refused');
+  end;
+
   -- ---------------------------------------------------------------
   -- Reports: one per day, server-stamped, same-day edits only.
   -- ---------------------------------------------------------------

@@ -1,7 +1,7 @@
 export type UserRole = 'merchandiser' | 'marketer' | 'supervisor' | 'admin' | 'hr'
 export type AttendanceType = 'opening' | 'closing'
 export type AttendanceStatus = 'on_site' | 'off_site' | 'flagged'
-export type AlertType = 'left_geofence' | 'low_accuracy' | 'permission_denied' | 'off_site_clock'
+export type AlertType = 'left_geofence' | 'low_accuracy' | 'permission_denied' | 'no_location' | 'off_site_clock'
 
 export interface Outlet {
   id: string

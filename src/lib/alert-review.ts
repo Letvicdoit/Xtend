@@ -11,7 +11,8 @@ import type { AlertDetail, AlertType } from '@/lib/types'
 export const ALERT_LABEL: Record<AlertType, string> = {
   left_geofence: 'Left the store during their shift',
   low_accuracy: 'Location fix too rough to trust',
-  permission_denied: 'Tried to open Xtend with location off',
+  permission_denied: 'Refused Xtend the location permission',
+  no_location: 'Phone could not find its location (Location off or no signal)',
   off_site_clock: 'Clocked in or out away from the store',
 }
 
@@ -19,7 +20,8 @@ export const ALERT_LABEL: Record<AlertType, string> = {
 export const ALERT_SHORT: Record<AlertType, string> = {
   left_geofence: 'Left the store',
   low_accuracy: 'Rough location',
-  permission_denied: 'Location off',
+  permission_denied: 'Permission off',
+  no_location: 'No location',
   off_site_clock: 'Away from the store',
 }
 

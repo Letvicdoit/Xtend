@@ -11,7 +11,8 @@ import type { AlertDetail } from '@/lib/types'
 const LABEL: Record<string, string> = {
   left_geofence: 'Left the store during their shift',
   low_accuracy: 'Location too rough to verify',
-  permission_denied: 'Opened Xtend with location off',
+  permission_denied: 'Opened Xtend with the location permission off',
+  no_location: 'Phone could not find its location (Location off or no signal)',
   off_site_clock: 'Clocked in or out away from the store',
 }
 
