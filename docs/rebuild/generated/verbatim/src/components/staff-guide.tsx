@@ -396,6 +396,15 @@ export function StaffGuide() {
               Wait while Xtend checks your location and the photo. When it is done, the home
               screen shows <Ui>Clocked in</Ui>.
             </>,
+            <>
+              For a good photo: put your face in the oval, face a light and hold still. The camera tells you if the
+              picture is too dark or blurred before you press.
+            </>,
+            <>
+              If finding your location takes long, Xtend checks your phone and lists what is fine and what is not
+              (location allowed, Location turned on, internet, signal), with the steps to fix it. Do those steps and
+              tap <Ui>Try again</Ui>.
+            </>,
           ]}
         />
         <GuideShot

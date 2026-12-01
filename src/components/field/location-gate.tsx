@@ -7,6 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { LocationHelp, useLocationPermission } from '@/components/field/location-help'
 import type { GateStatus } from '@/components/field/use-location-gate'
 import type { GeoBlockReason } from '@/lib/geo'
+import type { LocationDiagnosis } from '@/lib/location-diagnosis'
+import { LocationDiagnosisCard } from '@/components/field/location-diagnosis'
 
 const HELP: Record<GeoBlockReason, string> = {
   permission_denied:
@@ -23,12 +25,15 @@ export function LocationGate({
   reason,
   message,
   onRetry,
+  diagnosis = null,
   children,
 }: {
   status: GateStatus
   reason: GeoBlockReason | null
   message: string | null
   onRetry: () => void
+  /** Why the location is slow, and what to do (shown once it is slow). */
+  diagnosis?: LocationDiagnosis | null
   children: React.ReactNode
 }) {
   const permission = useLocationPermission()
@@ -51,7 +56,7 @@ export function LocationGate({
           <LocateFixed className="h-4 w-4 animate-pulse" />
           Getting your location…
         </div>
-        <Skeleton className="h-14 w-full" />
+        {diagnosis ? <LocationDiagnosisCard diagnosis={diagnosis} onRetry={onRetry} /> : <Skeleton className="h-14 w-full" />}
       </div>
     )
   }
@@ -70,10 +75,14 @@ export function LocationGate({
             </div>
           </div>
 
-          {reason && (
-            <p className="rounded-2xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
-              {HELP[reason]}
-            </p>
+          {diagnosis ? (
+            <LocationDiagnosisCard diagnosis={diagnosis} />
+          ) : (
+            reason && (
+              <p className="rounded-2xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
+                {HELP[reason]}
+              </p>
+            )
           )}
 
           <LocationHelp

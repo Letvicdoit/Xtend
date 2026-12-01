@@ -758,7 +758,7 @@ Exports: `STAFF_GUIDE_TEXT`
 
 A fix worse than this is not evidence of anything.
 
-Exports: `ACCURACY_CEILING_M`, `HEARTBEAT_INTERVAL_MS`, `HEARTBEAT_GEOFENCE_M`, `GeoBlockReason`, `Fix`, `GeoBlocked`, `readPosition`, `LocationProbe`, `probeLocation`, `FixOptions`, `SampledFix`, `combineFixes`, `fixesAgree`, `NATIVE_FIRST_WAIT_MS`, `bestFix`, `requireFix`, `followPosition`, `positionCheck`
+Exports: `ACCURACY_CEILING_M`, `HEARTBEAT_INTERVAL_MS`, `HEARTBEAT_GEOFENCE_M`, `GeoBlockReason`, `Fix`, `GeoBlocked`, `readPosition`, `LocationProbe`, `probeLocation`, `FixOptions`, `SampledFix`, `combineFixes`, `fixesAgree`, `NATIVE_FIRST_WAIT_MS`, `bestFix`, `requireFix`, `freshFix`, `followPosition`, `positionCheck`
 
 ## `src/lib/geocode.ts`
 
@@ -861,6 +861,17 @@ Leaflet, fetched from a CDN only when a map is opened, so pages without a
 map (and the phone app) never pay for it.
 
 Exports: `loadLeaflet`, `hasGoogleMapsKey`, `onGoogleAuthFailure`, `loadGoogleMutant`
+
+## `src/lib/location-diagnosis.ts`
+
+Why is the location slow? While the app waits for the phone's location
+(on Home, or with the camera open), it gathers what the phone can tell
+it and turns that into a short checklist in plain words: what is fine,
+what is wrong, and exactly what to do. Pure, so
+scripts/check-location-diagnosis.ts can test it. Staff are told what to
+fix on their phone, never how they are monitored.
+
+Exports: `SLOW_LOCATION_MS`, `LocationSigns`, `CheckState`, `LocationCheck`, `LocationDiagnosis`, `diagnoseLocation`
 
 ## `src/lib/location-off-words.ts`
 
@@ -2421,7 +2432,17 @@ Ask for leave: the type, the first and last day, and why.
 
 Exports: `STATUS_BADGE`, `LeaveForm`, `LeaveList`
 
+## `src/components/field/location-diagnosis.tsx`
+
+"Why is my location slow?" (lib/location-diagnosis.ts): the most likely
+reason first, then each thing checked with a tick or a cross, and the
+steps to fix whatever is wrong. It updates by itself as things change.
+
+Exports: `LocationDiagnosisCard`
+
 ## `src/components/field/location-gate.tsx`
+
+Why the location is slow, and what to do (shown once it is slow).
 
 Exports: `LocationGate`
 
@@ -2659,13 +2680,17 @@ At scale (thousands of field staff on shift at once) three things matter:
 
 Exports: `useDashboardRefresh`
 
+## `src/components/field/use-location-diagnosis.ts`
+
+When the search started (ms), null when nothing is being searched for.
+
+Exports: `LocationProgress`, `useLocationDiagnosis`
+
 ## `src/components/field/use-location-gate.ts`
 
-The location gate. A user who cannot produce a live, accurate fix never
-reaches the clock-in screen, and every block is reported to the server so
-the admin sees it.
+A location this recent is used again for a clock-in, without waiting (and refreshed when older).
 
-Exports: `GateStatus`, `useLocationGate`
+Exports: `REUSE_FIX_MS`, `GateStatus`, `useLocationGate`
 
 ## `src/components/field/use-place.ts`
 

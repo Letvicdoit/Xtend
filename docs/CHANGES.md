@@ -47,6 +47,33 @@ the old app).
 
 ---
 
+## 2026-12-01
+
+### The camera opens faster, helps with the photo, and the app says why the location is slow
+- **What was done:**
+  - The camera opens the same camera the phone used last time straight
+    away, and is ready as soon as the first picture shows.
+  - On the selfie camera there is now an oval to put your face in, and a tip
+    at the top: "Put your face in the oval, face a light and hold still". If
+    the picture is too dark, too bright or blurred, the tip says so before
+    the person presses, so the first photo is a good one.
+  - Home's location is reused when someone clocks in within 45 seconds of
+    opening the app, so the camera button works at once instead of waiting
+    for the GPS again. When the app comes back to the screen, Home quietly
+    reads the location again.
+  - When finding the location takes more than 6 seconds, Home shows a
+    checklist instead of the grey loading bar. It covers whether Xtend is
+    allowed to use the location, whether Location is turned on, the
+    internet, the GPS signal and how rough the location is, and battery
+    saver in the phone app. Each item gets a tick or a cross, and every
+    cross comes with numbered steps for Android or iPhone. The camera shows
+    the main reason and the first thing to do.
+- **The impact:** fewer staff stuck on "Getting your location…" without
+  knowing why, fewer calls to the office about it, and fewer selfies
+  refused for being too dark or blurred.
+- **What you need to do:** nothing but deploy. No migration, no new app
+  build.
+
 ## 2026-11-27
 
 ### All migrations run (no code change)

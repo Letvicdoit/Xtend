@@ -11,6 +11,27 @@ export const HELD_LONG_MS = 10_000
 
 type Facing = 'user' | 'environment'
 
+/** How often the live view is checked for light and blur, to warn before the shot. */
+const LIVE_CHECK_MS = 1500
+
+/** The camera this phone used last time for each side, to open it straight away. */
+const cameraKey = (facing: Facing) => `xt-camera-${facing}`
+function rememberedCamera(facing: Facing): string | null {
+  try {
+    return localStorage.getItem(cameraKey(facing))
+  } catch {
+    return null
+  }
+}
+function rememberCamera(facing: Facing, id: string | undefined) {
+  try {
+    if (id) localStorage.setItem(cameraKey(facing), id)
+    else localStorage.removeItem(cameraKey(facing))
+  } catch {
+    // Private mode: nothing remembered.
+  }
+}
+
 /**
  * In-app camera. The selfie is taken here, from a live stream, and never
  * chosen from the gallery: there is deliberately no file input anywhere in
@@ -24,8 +45,11 @@ export function CameraCapture({
   onClose,
   locate = false,
   shutterHeld = false,
+  heldHelp = null,
   facing: startFacing = 'user',
 }: {
+  /** Why the location is slow and the first thing to do (2026-12-01), shown while the shutter waits. */
+  heldHelp?: { headline: string; firstStep: string } | null
   /** Keep the shutter off while something else (the location) is still being found. */
   shutterHeld?: boolean
   open: boolean
@@ -77,17 +101,44 @@ export function CameraCapture({
       return
     }
 
+    // Modest size: starts faster on entry-level phones, and the photo is
+    // compressed before sending anyway.
+    const size = { width: { ideal: 720 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 } }
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        // Modest size: starts faster on entry-level phones, and the photo is
-        // compressed before sending anyway.
-        video: { facingMode: { ideal: facing }, width: { ideal: 720 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 } },
-        audio: false,
-      })
+      // The camera this phone used last time for this side opens straight
+      // away; asking by side alone makes some phones try each camera first.
+      const known = rememberedCamera(facing)
+      let media: MediaStream | null = null
+      if (known) {
+        media = await navigator.mediaDevices
+          .getUserMedia({ video: { deviceId: { exact: known }, ...size }, audio: false })
+          .catch(() => {
+            rememberCamera(facing, undefined)
+            return null
+          })
+      }
+      if (!media) {
+        media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, ...size }, audio: false })
+        const settings = media.getVideoTracks()[0]?.getSettings()
+        // Only a camera that really faces the right way is remembered.
+        if (settings?.deviceId && (!settings.facingMode || settings.facingMode === facing)) rememberCamera(facing, settings.deviceId)
+      }
       stream.current = media
-      if (video.current) {
-        video.current.srcObject = media
-        await video.current.play().catch(() => {})
+      const el = video.current
+      if (el) {
+        el.srcObject = media
+        // Ready as soon as the first picture is there, not when play() settles.
+        await new Promise<void>((resolve) => {
+          if (el.readyState >= 2) return resolve()
+          const done = () => {
+            el.removeEventListener('loadeddata', done)
+            resolve()
+          }
+          el.addEventListener('loadeddata', done)
+          window.setTimeout(done, 3000)
+          void el.play().catch(() => {})
+        })
+        void el.play().catch(() => {})
       }
       setReady(true)
     } catch (err) {
@@ -137,6 +188,24 @@ export function CameraCapture({
       position.current = null
     }
   }, [open, locate])
+
+  // A look at the live picture every moment or so: too dark, too bright or
+  // blurred is said before they press, so the first photo is a good one.
+  const [liveTip, setLiveTip] = useState<string | null>(null)
+  useEffect(() => {
+    setLiveTip(null)
+    if (!open || !ready || busy) return
+    const t = window.setInterval(() => {
+      const el = video.current
+      if (!el || !el.videoWidth || document.visibilityState !== 'visible') return
+      try {
+        setLiveTip(assessFrame(el, el.videoWidth, el.videoHeight).problem)
+      } catch {
+        setLiveTip(null)
+      }
+    }, LIVE_CHECK_MS)
+    return () => window.clearInterval(t)
+  }, [open, ready, busy])
 
   // Freeze the current frame and hand it back as a JPEG.
   const shoot = useCallback(() => {
@@ -232,6 +301,18 @@ export function CameraCapture({
           className={`h-full w-full object-cover ${facing === 'user' ? 'scale-x-[-1]' : ''}`}
         />
 
+        {/* Where to put the face: an oval to fill, for the selfie camera. */}
+        {ready && !error && facing === 'user' && (
+          <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="h-[58%] w-[62%] max-w-[18rem] rounded-[50%] border-2 border-dashed border-white/60" />
+          </div>
+        )}
+        {ready && !error && !hint && (
+          <p className="pointer-events-none absolute inset-x-4 top-3 rounded-full bg-black/55 px-3 py-1.5 text-center text-xs text-white">
+            {liveTip ?? (facing === 'user' ? 'Put your face in the oval, face a light and hold still.' : 'Hold the phone still and fill the frame.')}
+          </p>
+        )}
+
         {hint && ready && !error && (
           <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-black/75 px-4 py-3 text-center text-sm text-white">
             {hint}
@@ -271,9 +352,16 @@ export function CameraCapture({
 
       {shutterHeld && ready && !error ? (
         <p role="status" className="safe-bottom bg-black px-4 pb-4 text-center text-xs text-white/90">
-          {heldLong
-            ? 'Still finding your location. Move near the door or a window, or step outside for a moment. The button turns on by itself.'
-            : 'Finding your location. The button turns on as soon as it is found.'}
+          {heldHelp ? (
+            <>
+              <span className="block font-semibold">{heldHelp.headline}</span>
+              <span className="block">{heldHelp.firstStep} The button turns on by itself.</span>
+            </>
+          ) : heldLong ? (
+            'Still finding your location. Move near the door or a window, or step outside for a moment. The button turns on by itself.'
+          ) : (
+            'Finding your location. The button turns on as soon as it is found.'
+          )}
         </p>
       ) : (
         <p className="safe-bottom bg-black pb-4 text-center text-[0.6875rem] text-white/60">

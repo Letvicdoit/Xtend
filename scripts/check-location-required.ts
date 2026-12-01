@@ -42,13 +42,15 @@ check('before: the clock panel also blocks while the phone’s location is off',
   assert.match(clock, /probe === 'off'/)
 })
 check('before: the gate needs a live, accurate fix and re-checks when Xtend comes back', () => {
-  assert.match(gate, /await requireFix\(\)/)
+  assert.match(gate, /await requireFix\(/)
   assert.match(gate, /visibilitychange/)
 })
 
 // At the moment of each action: a fresh, accurate fix, or nothing is sent.
-check('clock in and out: a fresh fix before the camera opens', () => {
-  assert.match(block(clock, 'const start = useCallback'), /await requireFix\(\)/)
+check('clock in and out: a fresh fix before the camera opens (Home\'s own when under 45 s old)', () => {
+  assert.match(block(clock, 'const start = useCallback'), /await readFix\(\)/)
+  assert.match(block(clock, 'const readFix = useCallback'), /freshFix\(recentRef\.current, REUSE_FIX_MS\)[\s\S]*?await requireFix\(/)
+  assert.match(read('src/components/field/use-location-gate.ts'), /REUSE_FIX_MS = 45_000/)
 })
 check('clock in and out: read again if the camera was left open', () => {
   assert.match(block(clock, 'const onSelfie = useCallback'), /STALE_FIX_MS[\s\S]*?await requireFix\(\)/)
