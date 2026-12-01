@@ -38,13 +38,12 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-8. **Run migrations `0118_no_location_alert.sql` and
-   `0119_force_app_at_once.sql`** in the Supabase SQL editor (paste each
-   whole file and run it once, 0118 first).
+8. **Run migration `0119_force_app_at_once.sql`** in the Supabase SQL
+   editor (paste the whole file and run it once).
 
 Done: the scheduled jobs are set up in Dokploy (you confirmed on
-2026-11-27); every migration up to `0117_error_log.sql` (you confirmed on
-2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
+2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
+2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over
 the old app).
 
