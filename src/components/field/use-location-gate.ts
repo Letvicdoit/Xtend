@@ -1,13 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { GeoBlocked, requireFix, type Fix, type GeoBlockReason } from '@/lib/geo'
+import { GeoBlocked, freshFix, requireFix, type Fix, type GeoBlockReason, type SampledFix } from '@/lib/geo'
+import type { LocationProgress } from '@/components/field/use-location-diagnosis'
+
+/** A location this recent is used again for a clock-in, without waiting (and refreshed when older). */
+export const REUSE_FIX_MS = 45_000
 
 export type GateStatus = 'checking' | 'ready' | 'blocked'
 
 interface GateState {
   status: GateStatus
-  fix: Fix | null
+  fix: SampledFix | null
   reason: GeoBlockReason | null
   message: string | null
 }
@@ -25,6 +29,9 @@ export function useLocationGate() {
     message: null,
   })
   const reported = useRef<string | null>(null)
+  // How the search is going, for "why is my location slow?".
+  const [progress, setProgress] = useState<LocationProgress>({ startedAt: null, readings: 0, bestAccuracyM: null })
+  const searching = useRef(false)
 
   const report = useCallback(async (reason: GeoBlockReason, accuracy?: number) => {
     // One report per reason per mount. The server also throttles.
@@ -41,14 +48,25 @@ export function useLocationGate() {
     }
   }, [])
 
-  const check = useCallback(async () => {
-    setState((s) => ({ ...s, status: 'checking' }))
+  const check = useCallback(async (quiet = false) => {
+    if (searching.current) return null
+    searching.current = true
+    // A quiet refresh keeps the screen as it is while it reads again.
+    if (!quiet) setState((s) => ({ ...s, status: 'checking' }))
+    setProgress({ startedAt: Date.now(), readings: 0, bestAccuracyM: null })
+    const onReading = (fix: Fix) =>
+      setProgress((p) => ({
+        ...p,
+        readings: p.readings + 1,
+        bestAccuracyM: p.bestAccuracyM === null ? fix.accuracy_m : Math.min(p.bestAccuracyM, fix.accuracy_m),
+      }))
     try {
-      const fix = await requireFix()
+      const fix = await requireFix(undefined, onReading)
       reported.current = null
       setState({ status: 'ready', fix, reason: null, message: null })
       return fix
     } catch (error) {
+      if (quiet) return null
       const blocked =
         error instanceof GeoBlocked
           ? error
@@ -61,6 +79,9 @@ export function useLocationGate() {
         message: blocked.message,
       })
       return null
+    } finally {
+      searching.current = false
+      setProgress((p) => ({ ...p, startedAt: null }))
     }
   }, [report])
 
@@ -80,5 +101,19 @@ export function useLocationGate() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [blocked, check])
 
-  return { ...state, retry: check }
+  // Back on the screen with an old location: read it again quietly, so a
+  // clock-in straight after does not wait for the GPS.
+  const ready = state.status === 'ready'
+  const fixRef = useRef<SampledFix | null>(null)
+  fixRef.current = state.fix
+  useEffect(() => {
+    if (!ready) return
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !freshFix(fixRef.current, REUSE_FIX_MS)) void check(true)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [ready, check])
+
+  return { ...state, progress, retry: () => check() }
 }

@@ -555,7 +555,26 @@ the authoritative distance is computed by the database.
 - Every block is reported to `POST /api/location-block { reason, accuracy_m
   }` → RPC `log_location_block`, at most once per reason per mount (server
   throttles too). Offline: silently skipped.
-- While checking: "Getting your location…" with a skeleton.
+- While checking: "Getting your location…" with a skeleton. After
+  `SLOW_LOCATION_MS` (**6 s**) the skeleton becomes the **location
+  checklist** (`LocationDiagnosisCard`, `src/lib/location-diagnosis.ts`,
+  `use-location-diagnosis.ts`): a warning box with the headline (the first
+  problem found, else "Still finding your location") and "Here is what Xtend
+  checked on your phone, and what to do.", then a row per check with a green
+  tick, red cross, amber warning or spinner: **permission** ("Xtend is (not)
+  allowed to use your location"; browser permission, the quick probe, or the
+  phone app's `location`), **switch** ("Location is turned off on this
+  phone" when `probeLocation` says off), **network** (offline / weak /
+  working), **signal** ("The phone cannot find a signal for your location
+  yet", or "Your location is too rough (about N m); it needs 100 m or
+  better", from the readings so far via `requireFix(…, onReading)`),
+  **battery** (phone app with battery saving on: a warning). Each problem
+  gets a "To fix:" box of numbered steps for Android or iPhone (battery adds
+  **Open battery settings**), and **Try again**. The last checklist stays on
+  the blocked card in place of the one-line help. Home reads the location
+  again quietly when the app comes back with one older than `REUSE_FIX_MS`
+  (**45 s**); a clock-in uses Home's location without waiting when it is
+  that recent (`freshFix`).
 - Blocked card: title **"Location required"**, the message, and a help line
   per reason:
   - permission_denied: "Location permission is off for Xtend. Turn it on and
@@ -861,8 +880,17 @@ switched off by the office (0111, `profiles.hold_clock_out = false`),
 - Full-screen black dialog. Top: cancel (X, Escape also closes), title
   ("Clock in selfie" / "Clock out selfie"), subtitle with a pin = the place
   label, and a switch-camera button. Starts on the front camera (`user`).
-- `getUserMedia({ video: { facingMode, width ideal 1280, height ideal 960 },
-  audio: false })`. Front preview is mirrored; the saved frame is not.
+- `getUserMedia({ video: { facingMode, width ideal 720, height ideal 540,
+  frameRate ideal 24 max 30 }, audio: false })`; the camera used last time
+  for each side is remembered (`localStorage` `xt-camera-user` /
+  `xt-camera-environment`) and opened by `deviceId` first (forgotten if it
+  fails). Ready on the video's first frame (`loadeddata`, at most 3 s).
+  Front preview is mirrored; the saved frame is not.
+- Help for a good photo: on the selfie camera a dashed oval (62% wide, 58%
+  high); a pill at the top "Put your face in the oval, face a light and hold
+  still." (back camera: "Hold the phone still and fill the frame."), replaced
+  every `LIVE_CHECK_MS` (**1.5 s**) by the live check's problem
+  (`assessFrame` on the live picture) when there is one.
 - Errors: no API "This browser cannot open the camera. Use Chrome on your
   phone."; `NotAllowedError` "Camera permission is off. Allow the camera for
   this site, then try again."; `NotFoundError` "No camera found on this
@@ -876,6 +904,9 @@ switched off by the office (0111, `profiles.hold_clock_out = false`),
   location. The button turns on as soon as it is found." and after
   `HELD_LONG_MS` (**10 s**) "Still finding your location. Move near the door
   or a window, or step outside for a moment. The button turns on by itself."
+  When the clock panel's location check is slow (`heldHelp`, from the same
+  checklist after 6 s), the line is instead its headline in bold and its
+  first step, then "The button turns on by itself."
 - **Client quality check** (`src/lib/photo-quality.ts`): frame downscaled to
   160 px wide, grayscale. In order:
   - mean brightness < 35: "The photo is too dark. Move to better light, or

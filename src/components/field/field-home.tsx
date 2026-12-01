@@ -9,6 +9,8 @@ import { TodayFocus } from '@/components/field/today-focus'
 import { GreetingHeader } from '@/components/field/greeting-header'
 import { LocationGate } from '@/components/field/location-gate'
 import { useLocationGate } from '@/components/field/use-location-gate'
+import { useLocationDiagnosis } from '@/components/field/use-location-diagnosis'
+import type { LocationDiagnosis } from '@/lib/location-diagnosis'
 import { useHeartbeat } from '@/components/field/heartbeat'
 import { useDashboardRefresh } from '@/components/field/use-dashboard-refresh'
 import { ShiftTracker } from '@/components/field/shift-tracker'
@@ -80,6 +82,13 @@ export function FieldHome({
   const reportAllowed = canFileReport ?? day.can_file_report
   const router = useRouter()
   const gate = useLocationGate()
+  // Why the location is slow, kept after a failed search so the steps stay.
+  const liveDiagnosis = useLocationDiagnosis(gate.progress)
+  const [diagnosis, setDiagnosis] = useState<LocationDiagnosis | null>(null)
+  useEffect(() => {
+    if (liveDiagnosis) setDiagnosis(liveDiagnosis)
+    else if (gate.status === 'ready') setDiagnosis(null)
+  }, [liveDiagnosis, gate.status])
   // Marketers work store to store, so that is their first screen.
   const visitsStore = canVisitStores
   const [tab, setTab] = useState<Tab>(visitsStore ? 'stores' : 'day')
@@ -220,6 +229,7 @@ export function FieldHome({
         reason={gate.reason}
         message={gate.message}
         onRetry={() => void gate.retry()}
+        diagnosis={diagnosis}
       >
         <ClockPanel
           day={day}
@@ -227,6 +237,7 @@ export function FieldHome({
           startStores={startStores}
           siteStores={siteStores}
           currentFix={gate.fix ? { lat: gate.fix.lat, lng: gate.fix.lng } : null}
+          recentFix={gate.fix}
           clockOutOpensAt={clockOutOpens}
           canVisitStores={visitsStore}
           openVisit={openVisit ? (openVisit.store_label ?? openVisit.outlet_name) : null}
@@ -274,6 +285,7 @@ export function FieldHome({
           reason={gate.reason}
           message={gate.message}
           onRetry={() => void gate.retry()}
+          diagnosis={diagnosis}
         >
           <StoreVisits
             outlets={outlets}

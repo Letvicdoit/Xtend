@@ -22,6 +22,7 @@ import { processSelfie } from '@/lib/image'
 import { deviceInfo } from '@/lib/device'
 import { nativeDeviceSignals, visitChanged } from '@/lib/native'
 import {
+  freshFix,
   requireFix,
   probeLocation,
   GeoBlocked,
@@ -38,6 +39,8 @@ import { supabase } from '@/lib/supabase/client'
 import { formatLagos, metres } from '@/lib/utils'
 import type { AttendanceType, DayState } from '@/lib/types'
 import { everyWhileVisible } from '@/lib/visible'
+import { REUSE_FIX_MS } from '@/components/field/use-location-gate'
+import { useLocationDiagnosis, type LocationProgress } from '@/components/field/use-location-diagnosis'
 
 /*
  * Opened only when needed (2026-11-27): the camera and the pop-ups are not
@@ -163,6 +166,7 @@ export function ClockPanel({
   startStores = null,
   siteStores = null,
   currentFix = null,
+  recentFix = null,
   clockOutOpensAt = null,
   canVisitStores = false,
   openVisit = null,
@@ -179,6 +183,8 @@ export function ClockPanel({
   /** Their own stores (0106): a clock-in from outside them is stopped before the camera. */
   siteStores?: SiteStore[] | null
   currentFix?: { lat: number; lng: number } | null
+  /** Home's own location (2026-12-01): used without waiting when it is recent. */
+  recentFix?: SampledFix | null
   /** From when they may clock out, "HH:MM" (0109); null: not held back here. */
   clockOutOpensAt?: string | null
   /** Marketers: offered their store work while it is too early to clock out. */
@@ -273,6 +279,29 @@ export function ClockPanel({
   // the held-back button alone would not stop it.
   const heldBack = useRef(false)
   heldBack.current = backgroundHeld
+  // The location for a clock-in: Home's, when it was read moments ago, so
+  // the camera's button is ready at once; else a fresh one, with how the
+  // search is going for "why is my location slow?".
+  const recentRef = useRef(recentFix)
+  recentRef.current = recentFix
+  const [fixProgress, setFixProgress] = useState<LocationProgress>({ startedAt: null, readings: 0, bestAccuracyM: null })
+  const heldDiagnosis = useLocationDiagnosis(fixProgress)
+  const readFix = useCallback(async (): Promise<SampledFix> => {
+    const recent = freshFix(recentRef.current, REUSE_FIX_MS)
+    if (recent) return recent
+    setFixProgress({ startedAt: Date.now(), readings: 0, bestAccuracyM: null })
+    try {
+      return await requireFix(undefined, (f) =>
+        setFixProgress((p) => ({
+          ...p,
+          readings: p.readings + 1,
+          bestAccuracyM: p.bestAccuracyM === null ? f.accuracy_m : Math.min(p.bestAccuracyM, f.accuracy_m),
+        })),
+      )
+    } finally {
+      setFixProgress((p) => ({ ...p, startedAt: null }))
+    }
+  }, [])
   const dayDate = useRef(day.date)
   dayDate.current = day.date
 
@@ -292,7 +321,7 @@ export function ClockPanel({
     const run = ++startRun.current
     setOpening(type)
     try {
-      const fix = preFix ?? (await requireFix())
+      const fix = preFix ?? (await readFix())
       if (run !== startRun.current) return
       // 0106: not at the store, no clock-in. Said now, before the selfie; a
       // marketer is measured against the store they picked.
@@ -331,7 +360,7 @@ export function ClockPanel({
         }
       }
     }
-  }, [])
+  }, [readFix])
 
   /**
    * A marketer's clock-in: their location first, matched against their own
@@ -361,7 +390,7 @@ export function ClockPanel({
     setOpening('opening')
     let fix: SampledFix
     try {
-      fix = await requireFix()
+      fix = await readFix()
     } catch (err) {
       if (run !== startRun.current) return
       setOpening(null)
@@ -397,7 +426,7 @@ export function ClockPanel({
     setMatchFix(fix)
     setNoMatch(true)
     setPicking(true)
-  }, [start])
+  }, [start, readFix])
 
   // A marketer with no stores allocated is told straight away, once per day
   // on this phone, to ask the admin for one: they cannot clock in until then.
@@ -747,6 +776,7 @@ export function ClockPanel({
         title={opening === 'closing' ? 'Clock out selfie' : startStoreName ? `Clock in at ${startStoreName}` : 'Clock in selfie'}
         subtitle={pending ? (pending.place.label ?? null) : 'Getting your location…'}
         shutterHeld={pending === null}
+        heldHelp={heldDiagnosis}
         onCapture={(photo, at) => void onSelfie(photo, at)}
         onClose={() => {
           startRun.current++

@@ -99,6 +99,8 @@ export interface FixOptions {
   minSamples?: number
   /** Give up if no reading at all arrives in this time. */
   timeoutMs?: number
+  /** Told about each reading as it comes in, to say how the search is going. */
+  onReading?: (fix: Fix) => void
 }
 
 /** A fix built from several readings, with how much they agreed. */
@@ -110,7 +112,8 @@ export interface SampledFix extends Fix {
   spread_m: number
 }
 
-const DEFAULTS: Required<FixOptions> = { targetAccuracyM: 30, settleMs: 4000, minSamples: 1, timeoutMs: 20000 }
+type Settings = Required<Omit<FixOptions, 'onReading'>> & Pick<FixOptions, 'onReading'>
+const DEFAULTS: Settings = { targetAccuracyM: 30, settleMs: 4000, minSamples: 1, timeoutMs: 20000 }
 /** A reading this good, held for GOOD_HOLD_MS, is taken without waiting out the full settle time. */
 const GOOD_ENOUGH_M = 50
 const GOOD_HOLD_MS = 1500
@@ -181,7 +184,7 @@ export function fixesAgree(a: Pick<Fix, 'lat' | 'lng' | 'accuracy_m'>, b: Pick<F
   return { apart, agree: apart <= Math.max(50, a.accuracy_m + b.accuracy_m) }
 }
 
-function browserReadings(o: Required<FixOptions>): Promise<Fix[]> {
+function browserReadings(o: Settings): Promise<Fix[]> {
   return new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       reject(new GeoBlocked('unsupported', 'This browser cannot report your location.'))
@@ -204,6 +207,7 @@ function browserReadings(o: Required<FixOptions>): Promise<Fix[]> {
         // A cached position from before we asked is not where they are now.
         if (pos.timestamp && pos.timestamp < started - 2000) return
         readings.push(fromPosition(pos))
+        o.onReading?.(readings[readings.length - 1])
         if (!firstAt) firstAt = Date.now()
         const best = Math.min(...readings.map((r) => r.accuracy_m))
         if (readings.length >= o.minSamples && best <= o.targetAccuracyM) finish()
@@ -235,6 +239,7 @@ function browserReadings(o: Required<FixOptions>): Promise<Fix[]> {
           if (done) return
           if (pos.timestamp && pos.timestamp < started - 2000) return
           readings.push(fromPosition(pos))
+          o.onReading?.(readings[readings.length - 1])
           if (!firstAt) firstAt = Date.now()
         },
         () => undefined,
@@ -284,7 +289,7 @@ function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
  */
 export const NATIVE_FIRST_WAIT_MS = 6000
 
-async function nativeReadings(o: Required<FixOptions>): Promise<Fix[] | null> {
+async function nativeReadings(o: Settings): Promise<Fix[] | null> {
   const started = Date.now()
   const readings: Fix[] = []
   while (readings.length < 6) {
@@ -305,6 +310,7 @@ async function nativeReadings(o: Required<FixOptions>): Promise<Fix[] | null> {
       compromised: n.compromised,
       native_platform: n.platform,
     })
+    o.onReading?.(readings[readings.length - 1])
     const best = Math.min(...readings.map((r) => r.accuracy_m))
     if (readings.length >= o.minSamples && best <= o.targetAccuracyM) break
     const spent = Date.now() - started
@@ -345,8 +351,17 @@ export async function bestFix(options: FixOptions = {}): Promise<SampledFix> {
 }
 
 /** Throws GeoBlocked unless we hold a live fix inside the accuracy ceiling. */
-export async function requireFix(timeoutMs?: number): Promise<SampledFix> {
-  return bestFix(timeoutMs ? { timeoutMs } : {})
+export async function requireFix(timeoutMs?: number, onReading?: (fix: Fix) => void): Promise<SampledFix> {
+  return bestFix({ ...(timeoutMs ? { timeoutMs } : {}), ...(onReading ? { onReading } : {}) })
+}
+
+/** A fix read within the last `maxAgeMs`, good enough to use again without waiting. */
+export function freshFix<T extends Fix>(fix: T | null | undefined, maxAgeMs: number, now = Date.now()): T | null {
+  if (!fix) return null
+  const at = Date.parse(fix.captured_at)
+  if (!Number.isFinite(at) || now - at > maxAgeMs || now - at < -60_000) return null
+  if (fix.accuracy_m > ACCURACY_CEILING_M) return null
+  return fix
 }
 
 /**
