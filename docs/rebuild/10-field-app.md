@@ -2456,7 +2456,8 @@ the update bar only until Xtend is opened again or comes back to the screen
 update Xtend now"). Once someone has had all three for a build and the grace
 time (24 hours, set on Updates) has passed, `/api/version` gives that build as
 their lowest allowed (0113), so the app shows "Install the new Xtend app" until
-it is installed. The `/download` page is never covered. Prompts such as "Update Xtend to carry on" and "Install
+it is installed. With "install at once" on (0119, the default), the newest
+published build is everyone's lowest allowed as soon as it is out. The `/download` page is never covered. Prompts such as "Update Xtend to carry on" and "Install
 the new Xtend app" ("This version of the app is too old to keep using.
 Install the new one; your account and anything waiting to upload are
 kept."). Full spec belongs to the platform file.

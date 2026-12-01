@@ -2742,6 +2742,13 @@ Testable statements, grouped by area. They mirror the assertions in
 - `set_force_app_update(p_on boolean, p_hours int)` (SECURITY DEFINER): not admin → "Only an admin can change this"; null or outside 0–720 → "Give the hours as a number from 0 to 720".
 - `/api/version` sets `minimum = lowestAllowed(app_minimum_builds, my_required_app_builds())` per platform; `PATCH /api/admin/updates {force_old_app, force_app_after_hours}` (admins, audit `app.force_update`).
 
+### New phone app required at once (0119)
+
+- `system_settings.force_app_at_once boolean not null default true`.
+- `app_force_at_once()` (SECURITY DEFINER, stable, authenticated only; missing row → true).
+- `set_force_app_at_once(p_on boolean)` (SECURITY DEFINER): not admin → "Only an admin can change this"; null → "Say on or off".
+- `/api/version` reads it with the shared rows (missing function → off) and sets `minimum = requiredBuild({minimum: app_minimum_builds, forced: my_required_app_builds(), latest: newest published build, atOnce})` = the highest of the three (latest only when on). `PATCH /api/admin/updates {force_app_at_once}` (admins, audit `app.force_update_at_once`). The Updates page uses the same rule for **Must update**.
+
 ### New phone app notices (0082)
 
 - Table `app_update_notices (user_id → profiles ON DELETE CASCADE, platform 'android'|'ios', build ≥ 0, times 1–10 default 1, first_at, last_at; PK (user_id, platform, build))`, RLS: admins read (`is_admin()`), nobody writes directly.

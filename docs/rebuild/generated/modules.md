@@ -192,7 +192,7 @@ Two kinds of update:
     installing. Only needed when something native changed, such as the
     shift tracker. An admin can set the lowest build still allowed.
 
-Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`
+Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`
 
 ## `src/lib/assistant-action-types.ts`
 
@@ -2225,7 +2225,7 @@ Exports: `TeamMember`, `TeamSupervisor`, `TeamManager`
 
 Publishing "What's new", with an optional required update or lowest app build.
 
-Exports: `PublishUpdate`, `WithdrawRelease`, `RemindToUpdate`, `ForceUpdateSetting`
+Exports: `PublishUpdate`, `WithdrawRelease`, `RemindToUpdate`, `ForceUpdateSetting`, `AtOnceSetting`
 
 ## `src/components/admin/visit-filters.tsx`
 

@@ -38,8 +38,9 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-8. **Run migration `0118_no_location_alert.sql`** in the Supabase SQL
-   editor (paste the whole file and run it once).
+8. **Run migrations `0118_no_location_alert.sql` and
+   `0119_force_app_at_once.sql`** in the Supabase SQL editor (paste each
+   whole file and run it once, 0118 first).
 
 Done: the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0117_error_log.sql` (you confirmed on
@@ -50,6 +51,24 @@ the old app).
 ---
 
 ## 2026-12-01
+
+### New: the new phone app must be installed as soon as it is released
+- **What was done:** before, an old phone app was only stopped after three
+  "Please update Xtend" reminders (about six days) plus 24 hours. Now, the
+  moment a new Android or iPhone app is published, anyone still on an older
+  one sees only **Install the new Xtend app** with a **Get the new app**
+  button, until they install it. This is a switch on **Updates → Make
+  people update → Require the new app as soon as it is released**, on by
+  default. Switch it off to go back to the reminders-then-stop rule.
+- **The impact:** everyone runs the newest app (with the latest tracking and
+  fixes) from the day it is out. Installing it opens Xtend again straight
+  away; their account and anything waiting to send are kept. The download
+  page is never blocked. People on an older app show as **Must update** on
+  the Updates page.
+- **What you need to do:** run migration **0119** (see "Waiting on you").
+  Until you do, the old reminders rule stays. No new app build. Note: on
+  iPhone this only works once `IOS_APP_URL` and `IOS_LATEST_BUILD` are
+  set, as before.
 
 ### Fixed: "no signal" alerts no longer called "location permission off"
 - **What was done:** when a phone allowed Xtend but could not find where it

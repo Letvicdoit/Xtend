@@ -649,6 +649,18 @@ $$;
 
 
 --
+-- Name: app_force_at_once(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_force_at_once() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select s.force_app_at_once from public.system_settings s where s.id), true);
+$$;
+
+
+--
 -- Name: app_update_reminders(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8757,6 +8769,26 @@ $$;
 
 
 --
+-- Name: set_force_app_at_once(boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_force_app_at_once(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_on is null then
+    raise exception 'Say on or off';
+  end if;
+  update public.system_settings set force_app_at_once = p_on, updated_at = now() where id;
+end;
+$$;
+
+
+--
 -- Name: set_force_app_update(boolean, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11583,6 +11615,7 @@ CREATE TABLE public.system_settings (
     force_old_app boolean DEFAULT true NOT NULL,
     force_app_after_hours integer DEFAULT 24 NOT NULL,
     location_off_alert_minutes integer DEFAULT 15 NOT NULL,
+    force_app_at_once boolean DEFAULT true NOT NULL,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
     CONSTRAINT system_settings_id_check CHECK (id),
@@ -11623,6 +11656,13 @@ COMMENT ON COLUMN public.system_settings.force_app_after_hours IS 'Hours after t
 --
 
 COMMENT ON COLUMN public.system_settings.location_off_alert_minutes IS 'Minutes a phone''s location may stay off during a shift before the supervisor is told (0115); 0 never.';
+
+
+--
+-- Name: COLUMN system_settings.force_app_at_once; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.force_app_at_once IS 'On: a phone app older than the newest published build must be replaced at once (0119).';
 
 
 --
@@ -18133,6 +18173,15 @@ GRANT ALL ON FUNCTION public.alert_watchers(p_user uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION app_force_at_once(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.app_force_at_once() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.app_force_at_once() TO authenticated;
+GRANT ALL ON FUNCTION public.app_force_at_once() TO service_role;
+
+
+--
 -- Name: FUNCTION apply_leave(p_kind text, p_from date, p_to date, p_reason text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20126,6 +20175,15 @@ GRANT ALL ON FUNCTION public.set_clock_out_hold(p_user uuid, p_hold boolean) TO 
 REVOKE ALL ON FUNCTION public.set_count_sheet_template(p_path text, p_file_name text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_count_sheet_template(p_path text, p_file_name text) TO authenticated;
 GRANT ALL ON FUNCTION public.set_count_sheet_template(p_path text, p_file_name text) TO service_role;
+
+
+--
+-- Name: FUNCTION set_force_app_at_once(p_on boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) TO authenticated;
+GRANT ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) TO service_role;
 
 
 --

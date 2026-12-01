@@ -241,3 +241,61 @@ export function ForceUpdateSetting({ on, hours }: { on: boolean | null; hours: n
     </div>
   )
 }
+
+/** "The new phone app must be installed as soon as it is released" (0119). */
+export function AtOnceSetting({ on }: { on: boolean | null }) {
+  const router = useRouter()
+  const [enabled, setEnabled] = useState(on ?? true)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+
+  if (on === null) {
+    return <p className="text-sm text-muted-foreground">Run migration 0119 in Supabase to require the new app at once.</p>
+  }
+
+  async function save(nextOn: boolean) {
+    setBusy(true)
+    setMessage(null)
+    try {
+      const res = await fetch('/api/admin/updates', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ force_app_at_once: nextOn }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) throw new Error(json.error ?? 'It could not be saved.')
+      setEnabled(nextOn)
+      setMessage({
+        ok: true,
+        text: nextOn
+          ? 'Saved. Old apps must install the new one as soon as it is released.'
+          : 'Saved. Old apps keep working until the rule below stops them.',
+      })
+      router.refresh()
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : 'It could not be saved.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-2 text-sm">
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          checked={enabled}
+          disabled={busy}
+          onChange={(e) => void save(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-[hsl(var(--brand))]"
+        />
+        <span>
+          <span className="font-medium">Require the new app as soon as it is released.</span> The moment a new phone app is
+          published, anyone on an older one sees only &ldquo;Install the new Xtend app&rdquo; until they install it. Their
+          account and anything waiting to send are kept.
+        </span>
+      </label>
+      {message && <p className={message.ok ? 'text-success' : 'text-destructive'}>{message.text}</p>}
+    </div>
+  )
+}

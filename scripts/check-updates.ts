@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildNumber, decideUpdate, installStatus, lowestAllowed, shouldShowNotes, type VersionInfo } from '@/lib/app-update'
+import { buildNumber, decideUpdate, installStatus, lowestAllowed, requiredBuild, shouldShowNotes, type VersionInfo } from '@/lib/app-update'
 import { lagosHour, noticeHour, updateNoticeMessage } from '@/lib/app-update-notice'
 
 let failed = 0
@@ -71,6 +71,17 @@ check(s.app === 'required', 'reminded three times and still on the old app: it m
 s = decideUpdate(info({ android: { latest_build: 61, latest_version: '1.0.61', minimum: lowestAllowed(null, 60), url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 60 })
 check(s.app === 'available', 'once installed it works again; a newer build is only offered', s)
 
+// --- Required at once (0119).
+check(requiredBuild({ minimum: null, forced: null, latest: 61, atOnce: true }) === 61, 'at once: the newest build is the lowest allowed')
+check(requiredBuild({ minimum: null, forced: null, latest: 61, atOnce: false }) === null, 'switched off: only the other rules')
+check(requiredBuild({ minimum: 55, forced: 58, latest: 61, atOnce: false }) === 58, 'switched off: the reminders rule still applies')
+check(requiredBuild({ minimum: 63, forced: null, latest: 61, atOnce: true }) === 63, 'the office\'s lowest build still wins when higher')
+check(requiredBuild({ minimum: null, forced: null, latest: null, atOnce: true }) === null, 'no published app: nobody is forced')
+s = decideUpdate(info({ android: { latest_build: 61, latest_version: '1.0.61', minimum: requiredBuild({ minimum: null, forced: null, latest: 61, atOnce: true }), url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 60 })
+check(s.app === 'required', 'at once: one build behind and the new app must be installed', s)
+s = decideUpdate(info({ android: { latest_build: 61, latest_version: '1.0.61', minimum: requiredBuild({ minimum: null, forced: null, latest: 61, atOnce: true }), url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 61 })
+check(s.app === 'current', 'at once: the newest app carries on', s)
+
 // --- Telling people about a new phone app (0082).
 check(lagosHour(new Date('2026-11-10T05:59:00Z')) === 6 && lagosHour(new Date('2026-11-10T23:30:00Z')) === 0,
   'Lagos is an hour ahead of UTC')
@@ -103,8 +114,15 @@ check(!noticeHour(new Date('2026-11-10T05:30:00Z')) && noticeHour(new Date('2026
     'the five-minute job sends the new-app notices')
   // After the last reminder (0113): their lowest build is the one they were told about.
   const version = read('src/app/api/version/route.ts')
-  check(/my_required_app_builds/.test(version) && /lowestAllowed\(rows\.minimum\?\.android \?\? null, forced\.android\)/.test(version),
+  check(/my_required_app_builds/.test(version) && /forced: forced\.android/.test(version) && /forced: forced\.ios/.test(version),
     'the version check raises the lowest build for someone reminded three times')
+  // At once (0119): the newest app is the lowest allowed while the switch is on.
+  check(/rpc\('app_force_at_once'\)/.test(version) && /latest: info\.android\.latest_build,\s*atOnce: rows\.atOnce/.test(version)
+    && /latest: info\.ios\.latest_build,\s*atOnce: rows\.atOnce/.test(version),
+    'the version check requires the newest app at once when the office says so')
+  check(/rpc\('set_force_app_at_once'/.test(read('src/app/api/admin/updates/route.ts'))
+    && /app\.force_update_at_once/.test(read('src/app/api/admin/updates/route.ts')),
+    'switching "at once" goes through the database and is audited')
   check(/row\.times >= LAST_REMINDER \? 'last'/.test(read('src/lib/app-update-notices.ts')),
     'the last reminder is sent with its own words, not grouped with the others')
 }

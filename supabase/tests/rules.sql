@@ -7739,6 +7739,30 @@ begin
     if sqlerrm <> 'force-0113-done' then raise; end if;
   end;
 
+  -- 0119: the new phone app at once. Rolled back.
+  begin
+    perform assert(public.app_force_at_once(), 'force app 0119: on by default');
+    perform assert(has_function_privilege('authenticated', 'public.app_force_at_once()', 'execute'),
+      'force app 0119: anyone signed in can read the switch');
+    perform assert(not has_function_privilege('anon', 'public.set_force_app_at_once(boolean)', 'execute'),
+      'force app 0119: signed-out callers cannot change it');
+    perform act_as(ada);
+    begin
+      perform public.set_force_app_at_once(false);
+      perform assert(false, 'force app 0119: staff cannot change the switch');
+    exception when raise_exception then
+      perform assert(sqlerrm = 'Only an admin can change this', 'force app 0119: staff cannot change the switch');
+    end;
+    perform act_as(boss);
+    perform public.set_force_app_at_once(false);
+    perform assert(not public.app_force_at_once(), 'force app 0119: an admin switches it off');
+    perform public.set_force_app_at_once(true);
+    perform assert(public.app_force_at_once(), 'force app 0119: and on again');
+    raise exception 'force-0119-done';
+  exception when others then
+    if sqlerrm <> 'force-0119-done' then raise; end if;
+  end;
+
   -- 0114: before "off site", Google's confirmed spot for the store. Rolled back.
   begin
     declare
