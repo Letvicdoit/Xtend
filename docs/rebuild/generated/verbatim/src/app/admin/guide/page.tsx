@@ -772,9 +772,11 @@ export default async function AdminGuidePage() {
             iPhone build to make people install a new phone app. The page shows who is on which version and
             reminds those on an older app. When a new phone app is published, everyone on an older one also
             gets a phone notification (in the day, Lagos time), and again every two days while they stay on
-            it, three times in all; the third says it is the last reminder. With <Ui>Make people update</Ui> on
-            (it is on by default), anyone still on the old app 24 hours after the last reminder can only see
-            <Ui>Install the new Xtend app</Ui> until they install it; change the hours or switch it off there.
+            it, three times in all; the third says it is the last reminder. Under <Ui>Make people update</Ui>,
+            <Ui>Require the new app as soon as it is released</Ui> (on by default) means that the moment a new
+            phone app is published, anyone on an older one can only see <Ui>Install the new Xtend app</Ui> until
+            they install it. Switch that off to give people time instead: then anyone still on the old app 24
+            hours after the last reminder is stopped (change the hours or switch that off too).
             They show as <Ui>Must update</Ui> on the list. In Xtend, <Ui>Later</Ui> hides the update bar only
             until Xtend is opened again.
           </p>

@@ -84,11 +84,31 @@ const forceSchema = z.object({
   force_app_after_hours: z.number().int().min(0).max(720),
 })
 
-/** Switches "the old app must update after three reminders" on or off, and its grace time. */
+const atOnceSchema = z.object({
+  /** A phone app older than the newest must be replaced at once (0119). */
+  force_app_at_once: z.boolean(),
+})
+
+/**
+ * Switches "the new app is required at once" (0119), or "the old app must
+ * update after three reminders" and its grace time (0113).
+ */
 export async function PATCH(request: Request) {
   try {
     await requireApiSession(['admin'])
-    const parsed = forceSchema.safeParse(await request.json().catch(() => null))
+    const body = await request.json().catch(() => null)
+    const atOnce = atOnceSchema.safeParse(body)
+    if (atOnce.success) {
+      const supabase = await createServerSupabase()
+      const { error } = await supabase.rpc('set_force_app_at_once', { p_on: atOnce.data.force_app_at_once })
+      if (error) {
+        const missing = /set_force_app_at_once/.test(error.message) && /function|schema cache/i.test(error.message)
+        return Response.json({ error: missing ? 'This needs migration 0119 run in Supabase.' : dbErrorMessage(error) }, { status: 400 })
+      }
+      await audit(supabase, 'app.force_update_at_once', 'system_settings', null, { ...atOnce.data })
+      return Response.json({ ok: true })
+    }
+    const parsed = forceSchema.safeParse(body)
     if (!parsed.success) {
       return Response.json({ error: 'Give the hours as a number from 0 to 720' }, { status: 400 })
     }

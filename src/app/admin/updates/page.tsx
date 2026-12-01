@@ -3,9 +3,9 @@ import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { ForceUpdateSetting, PublishUpdate, RemindToUpdate, WithdrawRelease } from '@/components/admin/update-tools'
+import { AtOnceSetting, ForceUpdateSetting, PublishUpdate, RemindToUpdate, WithdrawRelease } from '@/components/admin/update-tools'
 import { publishedAndroidApk } from '@/lib/app-release'
-import { installStatus, lowestAllowed, type InstallStatus } from '@/lib/app-update'
+import { installStatus, lowestAllowed, requiredBuild, type InstallStatus } from '@/lib/app-update'
 import { cn, formatLagos } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -47,7 +47,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const supabase = await createServerSupabase()
   const build = process.env.NEXT_PUBLIC_BUILD_ID ?? ''
 
-  const [{ data: releases, error }, { data: installs }, { data: minimum }, apk, { data: forcedRows }, { data: settings, error: settingsError }] = await Promise.all([
+  const [{ data: releases, error }, { data: installs }, { data: minimum }, apk, { data: forcedRows }, { data: settings, error: settingsError }, { data: atOnceRow, error: atOnceError }] = await Promise.all([
     supabase.from('app_releases').select('*').order('created_at', { ascending: false }).limit(30),
     supabase.from('app_installs').select('*').order('last_seen', { ascending: false }).limit(2000),
     supabase.from('app_minimum_builds').select('android, ios').maybeSingle(),
@@ -55,7 +55,11 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
     // Reminded three times and past the grace time (0113): their old app has stopped.
     supabase.from('app_forced_builds').select('user_id, platform, build'),
     supabase.from('system_settings').select('force_old_app, force_app_after_hours').maybeSingle(),
+    // Read apart, so a database before 0119 still shows the 0113 switch.
+    supabase.from('system_settings').select('force_app_at_once').maybeSingle(),
   ])
+  // null: migration 0119 not run yet.
+  const atOnce = atOnceError ? null : ((atOnceRow as { force_app_at_once?: boolean } | null)?.force_app_at_once ?? true)
   const forced = new Map(((forcedRows ?? []) as { user_id: string; platform: string; build: number }[]).map((f) => [`${f.user_id}|${f.platform}`, f.build]))
   const force = settingsError ? null : ((settings ?? null) as { force_old_app: boolean; force_app_after_hours: number } | null)
   const rows = (installs ?? []) as Install[]
@@ -70,8 +74,9 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const min = (minimum ?? { android: null, ios: null }) as { android: number | null; ios: number | null }
   const live = {
     build,
-    android: { latest: androidLatest, minimum: min.android },
-    ios: { latest: iosLatest, minimum: min.ios },
+    // With "install at once" on (0119), anything older than the newest app must update.
+    android: { latest: androidLatest, minimum: requiredBuild({ minimum: min.android, forced: null, latest: androidLatest, atOnce: atOnce === true }) },
+    ios: { latest: iosLatest, minimum: requiredBuild({ minimum: min.ios, forced: null, latest: iosLatest, atOnce: atOnce === true }) },
   }
 
   // One line per person and device, the most recent first; the browser line
@@ -175,12 +180,15 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
         <CardHeader>
           <CardTitle>Make people update</CardTitle>
           <CardDescription>
-            For a new phone app. Anyone still on the old app after the last reminder must install the new one to keep using
-            Xtend. Installing it opens Xtend again at once; their account and anything waiting to send are kept.
+            For a new phone app. Anyone still on an old app must install the new one to keep using Xtend: as soon as it is
+            released, or (with that switched off) after the last reminder. Installing it opens Xtend again at once; their account and anything waiting to send are kept.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ForceUpdateSetting on={force ? force.force_old_app : null} hours={force?.force_app_after_hours ?? 24} />
+          <AtOnceSetting on={atOnce} />
+          <div className="mt-4 border-t border-border pt-4">
+            <ForceUpdateSetting on={force ? force.force_old_app : null} hours={force?.force_app_after_hours ?? 24} />
+          </div>
         </CardContent>
       </Card>
 
@@ -190,7 +198,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
           <CardDescription>
             Recorded each time someone opens Xtend. {counts.current} up to date, {counts.old_site} not reloaded onto the
             newest site yet (it happens by itself next time they open it), {counts.old_app} on an older app,{' '}
-            {counts.must_update} must update (below the lowest app allowed, or past their last reminder).
+            {counts.must_update} must update (below the lowest app allowed, on an older app while new apps are required at once, or past their last reminder).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

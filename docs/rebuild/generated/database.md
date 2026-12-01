@@ -1125,6 +1125,7 @@ Policies:
 | force_old_app | boolean(bool) |  | true |
 | force_app_after_hours | integer(int4) |  | 24 |
 | location_off_alert_minutes | integer(int4) |  | 15 |
+| force_app_at_once | boolean(bool) |  | true |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1519,6 +1520,7 @@ Policies:
 - `address_at(p_lat double precision, p_lng double precision)` → text · definer · 0068_place_lookups.sql
 - `admin_overview()` → jsonb · definer · 0100_shift_times_per_person.sql
 - `alert_watchers(p_user uuid)` → TABLE(user_id uuid, full_name text, role user_role) · definer · 0036_supervisor_alerts.sql
+- `app_force_at_once()` → boolean · definer · 0119_force_app_at_once.sql
 - `app_update_reminders()` → integer · 0113_force_app_update.sql
 - `apply_leave(p_kind text, p_from date, p_to date, p_reason text)` → uuid · definer · 0059_schedules_leave.sql
 - `armor(bytea)` → text
@@ -1824,6 +1826,7 @@ Policies:
 - `session_aal()` → text · definer · 0080_zero_trust.sql
 - `set_clock_out_hold(p_user uuid, p_hold boolean)` → boolean · definer · 0111_clock_out_hold.sql
 - `set_count_sheet_template(p_path text, p_file_name text)` → uuid · definer · 0035_store_count_sheets.sql
+- `set_force_app_at_once(p_on boolean)` → void · definer · 0119_force_app_at_once.sql
 - `set_force_app_update(p_on boolean, p_hours integer)` → void · definer · 0113_force_app_update.sql
 - `set_location_off_alert_minutes(p_minutes integer)` → void · definer · 0115_location_off.sql
 - `set_my_avatar(p_path text)` → void · definer · 0062_user_activity.sql

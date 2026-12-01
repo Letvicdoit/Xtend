@@ -108,3 +108,13 @@ export function installStatus(
   if (install.web_build && live.build && install.web_build !== live.build) return 'old_site'
   return 'current'
 }
+
+/**
+ * The lowest build one person may use, all rules together: the office's
+ * lowest build, the build they were reminded about three times (0113), and,
+ * while "install the new app at once" is on (0119), the newest published
+ * build itself.
+ */
+export function requiredBuild(rule: { minimum: number | null; forced: number | null; latest: number | null; atOnce: boolean }): number | null {
+  return lowestAllowed(lowestAllowed(rule.minimum, rule.forced), rule.atOnce ? rule.latest : null)
+}

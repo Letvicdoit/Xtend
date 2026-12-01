@@ -1317,9 +1317,14 @@ const forceSchema = z.object({
   force_old_app: z.boolean(),
   force_app_after_hours: z.number().int().min(0).max(720),
 })
+
+const atOnceSchema = z.object({
+  /** A phone app older than the newest must be replaced at once (0119). */
+  force_app_at_once: z.boolean(),
+})
 ```
 
-- Database functions: `set_force_app_update`
+- Database functions: `set_force_app_at_once`, `set_force_app_update`
 - Tables and views: `app_releases`
 
 ## `PATCH, DELETE /api/admin/users/[id]`
@@ -2392,14 +2397,9 @@ const schema = z.object({ platform: z.enum(['android', 'ios']) })
 - File: `src/app/api/version/route.ts`
 - Who: public / own check
 
-What is live now, for UpdateManager: this deploy's build id, the newest
-phone apps and the lowest builds still allowed, and (signed in) the
-newest "What's new" for this person. A person who had all three update
-reminders (0082) and let the grace time pass gets the newest build they
-were told about as their lowest allowed (0113). Public: a signed-out page still
-needs to know it is out of date.
+The newest phone app must be installed at once (0119).
 
-- Database functions: `my_required_app_builds`
+- Database functions: `app_force_at_once`, `my_required_app_builds`
 - Tables and views: `profiles`, `app_minimum_builds`, `app_releases`
 
 ## `POST /api/version/seen`
