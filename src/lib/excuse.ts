@@ -51,6 +51,7 @@ export function atStore(p: MoreEvidence['positions'][number]) {
 
 const PROBLEM: Record<string, string> = {
   permission_denied: 'location permission was off',
+  no_location: 'the phone could not find its location',
   low_accuracy: 'the location was too rough',
   left_geofence: 'it left the store',
   off_site_clock: 'it clocked in away from the store',
@@ -330,7 +331,7 @@ function judgeMore(e: ExcuseEvidence, claim: 'gps_failed' | 'at_store' | 'app_fa
   if (e.contacts.length) points.push(`Xtend heard from the phone ${e.contacts.length} time${e.contacts.length === 1 ? '' : 's'}.`)
 
   if (claim === 'gps_failed') {
-    const blocked = m.location_problems.filter((p) => p.kind === 'permission_denied' || p.kind === 'low_accuracy')
+    const blocked = m.location_problems.filter((p) => p.kind === 'permission_denied' || p.kind === 'no_location' || p.kind === 'low_accuracy')
     if (fixes.length) {
       const first = fixes[0]
       return {
@@ -404,6 +405,7 @@ function judgeMore(e: ExcuseEvidence, claim: 'gps_failed' | 'at_store' | 'app_fa
   }
   const reasons: string[] = []
   if (m.location_problems.some((p) => p.kind === 'permission_denied')) reasons.push('location permission was off')
+  if (m.location_problems.some((p) => p.kind === 'no_location')) reasons.push('the phone could not find its location')
   if (m.location_problems.some((p) => p.kind === 'low_accuracy')) reasons.push('the location was too rough')
   if (m.photos_refused.length) reasons.push(`the selfie was refused ${m.photos_refused.length === 1 ? 'once' : `${m.photos_refused.length} times`}`)
   if (m.queued?.most) reasons.push('work was waiting on the phone without network')

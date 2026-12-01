@@ -480,8 +480,9 @@ export default async function AdminGuidePage() {
 
         <GuideSection topic={T.alerts} intro="What needs a person today.">
           <p>
-            <Ui>Alerts</Ui>: someone left their store during a shift, clocked in away from it, or had
-            location off. Filter by kind, open or resolved, person, store and dates. Each alert shows how
+            <Ui>Alerts</Ui>: someone left their store during a shift, clocked in away from it, refused Xtend
+            the location permission (<Ui>Permission off</Ui>), or their phone could not find its location
+            because Location was switched off or there was no signal (<Ui>No location</Ui>). Filter by kind, open or resolved, person, store and dates. Each alert shows how
             long it has been open and links to Movement, Check an excuse, a phone check and a call. People
             with three or more alerts are listed at the top. Tick several and resolve them together with one
             note; each is still written to the audit log.

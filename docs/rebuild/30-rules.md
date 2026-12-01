@@ -855,8 +855,10 @@ in are told to get ready to clock out.
 ### 3.3 Location blocked (`log_location_block`, 0002)
 
 When the app cannot get a location it calls `/api/location-block`.
-Reason `low_accuracy` → `low_accuracy` alert, anything else →
-`permission_denied` alert. At most **one per person per kind per 15
+Reason `low_accuracy` → `low_accuracy` alert; `permission_denied` →
+`permission_denied` alert; `position_unavailable` or `unsupported` (the
+phone allowed Xtend but found no location: Location off or no signal) →
+`no_location` alert (0118); any other reason is refused. At most **one per person per kind per 15
 minutes**, so retry loops do not flood the queue.
 
 ### 3.4 Positions kept offline (`record_offline_pings`, 0029)
@@ -1759,7 +1761,7 @@ Verdicts: `false` (not true), `doubtful`, `fits`, `unknown`.
   else battery before ≥ **25%**, after known, not charging after, and after
   ≥ before − **15** points → **doubtful** ("switched off"); else **unknown**.
 - **gps_failed**: positions with accuracy ≤ 100 m exist → **false**, or
-  **doubtful** if a `permission_denied`/`low_accuracy` problem was also
+  **doubtful** if a `permission_denied`/`no_location`/`low_accuracy` problem was also
   reported; no good positions but such problems → **fits**; only positions
   rougher than 100 m → **fits**; else **unknown**.
 - **at_store**: no pinned store → **unknown**; a good position is "at the
@@ -1805,7 +1807,8 @@ other.
 | `off_site_clock` | clock event or store visit off site (not unknown shops) |
 | `low_accuracy` | clock event or visit with accuracy > 100 m; `log_location_block('low_accuracy')` |
 | `left_geofence` | live ping more than 300 m from the clock-in point, max one per 30 min |
-| `permission_denied` | `log_location_block` with any other reason, max one per 15 min |
+| `permission_denied` | `log_location_block('permission_denied')`, max one per 15 min |
+| `no_location` | `log_location_block('position_unavailable' or 'unsupported')`, max one per 15 min (0118) |
 
 Labels: `ALERT_LABEL` / `ALERT_SHORT` in `src/lib/alert-review.ts`.
 `alert_detail` adds the place where a clock-related alert happened.

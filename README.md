@@ -139,6 +139,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0115_location_off.sql                   # location turned off during a shift: asked to turn it on, supervisor told
    supabase/migrations/0116_clock_in_photo_checks_in.sql       # the clock-in selfie is the store check-in photo too
    supabase/migrations/0117_error_log.sql                      # problems recorded for System, scheduled jobs' last runs
+   supabase/migrations/0118_no_location_alert.sql              # "no signal" alerts no longer filed as "permission off"
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):
