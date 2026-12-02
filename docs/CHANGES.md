@@ -51,6 +51,20 @@ the old app).
 
 ## 2026-12-02
 
+### Store search ignores spaces, and the same store cannot be added twice (no migration)
+- **What was done:** searching Outlets (and Store allocation) now finds a store
+  whether or not you type the spaces: "justriteogba", "just rite" and
+  "Justrite Ogba" all find Justrite Ogba. Capitals, dashes and commas do not
+  matter either. Adding a store now compares its name with every store
+  already added in the same way. If it is already there, Xtend says so and
+  shows that store with **Edit this store**, so you can set its location
+  instead. The same rule applies when a store is renamed, when Ask Xtend adds
+  a store and when a list is imported.
+- **The impact:** no more duplicate stores because of a space or a capital
+  letter; the existing store is one tap away.
+- **What you need to do:** deploy. If you already have duplicates, use
+  Delete on the extra one (or deactivate it).
+
 ### A live monitor page: where everybody is, and are they all right (migration 0120)
 - **What was done:** a new page, **Live monitor** (in the side menu under
   Attendance), for you and for supervisors (supervisors see only their own

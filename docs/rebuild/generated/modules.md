@@ -1184,13 +1184,21 @@ sameSiteRedirect, which lets the browser keep the address it is on.
 
 Exports: `publicOrigin`, `isLocalHost`, `sameSiteRedirect`
 
+## `src/lib/outlet-duplicates.ts`
+
+A store with this name already added (ignoring spacing, case and
+punctuation), so the office edits that one instead of adding another.
+Returns the message, or null when the name is free.
+
+Exports: `duplicateStoreMessage`
+
 ## `src/lib/outlet-search.ts`
 
 Finding shops in a long list (Store allocation): every word typed must
 appear in the shop's name or address, in any order, ignoring case and
 accents. Pure, so scripts/check-allocate.ts can test it.
 
-Exports: `SearchableOutlet`, `searchOutlets`
+Exports: `SearchableOutlet`, `squash`, `sameName`, `matchesOutlet`, `searchOutlets`, `sameNamed`
 
 ## `src/lib/password-check.ts`
 

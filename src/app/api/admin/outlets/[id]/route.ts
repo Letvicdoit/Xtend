@@ -3,6 +3,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { apiError, requireApiSession, dbErrorMessage } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { address, thingName } from '@/lib/fields'
+import { duplicateStoreMessage } from '@/lib/outlet-duplicates'
 
 const schema = z.object({
   name: thingName(160, 'store name').optional(),
@@ -25,6 +26,10 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     }
 
     const supabase = await createServerSupabase()
+    if (parsed.data.name) {
+      const duplicate = await duplicateStoreMessage(supabase, parsed.data.name, id)
+      if (duplicate) return Response.json({ error: duplicate, duplicate: true }, { status: 409 })
+    }
     const { error } = await supabase.from('outlets').update(parsed.data).eq('id', id)
     if (error) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
 

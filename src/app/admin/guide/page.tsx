@@ -703,7 +703,11 @@ export default async function AdminGuidePage() {
           <Steps
             items={[
               <>
-                Click <Ui>Add outlet</Ui> and fill in the <Ui>Name</Ui> and <Ui>Address</Ui>.
+                Click <Ui>Add outlet</Ui> and fill in the <Ui>Name</Ui> and <Ui>Address</Ui>. Xtend will not add a
+                store that is already there: it compares the name ignoring spaces, capitals and dashes
+                (&quot;Just Rite Ogba&quot; and &quot;justriteogba&quot; are the same), and shows the store that is
+                already added with <Ui>Edit this store</Ui>, so you can set its location instead. The search box on
+                Outlets also ignores spaces.
               </>,
               <>
                 Fill in the position in one of three ways. Click <Ui>Find on map</Ui> next to the address:
