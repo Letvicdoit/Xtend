@@ -71,6 +71,19 @@
     font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
 
+  /*
+   * 2026-12-02: "hidden" on the page makes it a scroll box that never scrolls,
+   * and "sticky" parts (the dashboard's side menu and top bars) then never
+   * stick. "clip" cuts the same overflow without that, where the browser
+   * knows it; older ones keep "hidden" above.
+   */
+  @supports (overflow: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
+  }
+
   /* The PWA runs full-bleed; keep content off the notch and the home bar. */
   .safe-top {
     padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);

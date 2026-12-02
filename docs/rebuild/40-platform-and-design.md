@@ -1573,7 +1573,7 @@ Shell overrides:
 Hex values used directly: theme colour `#d1531b` (manifest, viewport); Android `#D1511A`;
 logo gradient `#C1572A` → `#C49420`; field nav bar `hsl(24 14% 11%)`; Select chevron stroke `#997b6b`.
 
-Base layer: `* { @apply border-border }`, `html { -webkit-text-size-adjust: 100% }`,
+Base layer: `* { @apply border-border }`, `html { -webkit-text-size-adjust: 100% }` (and, where `overflow: clip` is known, `html, body { overflow-x: clip }` over the `hidden` fallback, so `sticky` works),
 `body { @apply bg-background text-foreground antialiased }`.
 
 ### 6.2 Typography

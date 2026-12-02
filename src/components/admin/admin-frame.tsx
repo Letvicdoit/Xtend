@@ -71,17 +71,20 @@ export function AdminFrame({
   return (
     <div className="admin-shell min-h-dvh bg-canvas">
       <a href="#dashboard-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-card focus:p-4">Skip to dashboard content</a>
-      {/* Desktop: the menu down the left, edge to edge, beside a grey workspace. */}
+      {/* Desktop: the menu down the left, edge to edge, beside a grey workspace.
+          2026-12-02: the menu is as tall as the page and scrolls with it (no
+          box of its own to scroll inside, which held the page back when it was
+          touched); the account block stays at the bottom of the screen. */}
       <div className="lg:flex lg:min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
           <div className="px-5 pb-4 pt-6">
             <Brand />
           </div>
-          <div className="flex-1 overflow-y-auto px-3 pb-4">
+          <div className="px-3 pb-4">
             <AdminSidebarNav readOnly={readOnly} xmEnabled={xmEnabled} hr={hr} badges={badges} />
           </div>
 
-          <div className="space-y-3 border-t border-border p-3">
+          <div className="sticky bottom-0 z-10 mt-auto space-y-3 border-t border-border bg-card p-3">
             {isAdmin && (
               <div className="space-y-1.5">
                 <p className="px-1 text-[0.6875rem] font-bold uppercase tracking-wider text-muted-foreground">View as</p>
