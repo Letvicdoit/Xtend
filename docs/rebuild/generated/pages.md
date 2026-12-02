@@ -2,7 +2,7 @@
 
 # Pages
 
-67 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+68 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -217,6 +217,14 @@ On screen: Every delivery to a store, by batch, in units or cartons. Log one by 
 - Components: `admin/xm/switched-off`, `ui/card`, `ui/table`, `admin/xm/widgets`, `admin/xm/forms`
 
 On screen: A monthly target in units, for a person or a store. A person's own target is used for their grade; without one, the targets of their stores are.
+
+## `/admin/monitor` — Live monitor — Xtend
+
+- File: `src/app/admin/monitor/page.tsx`
+- Who: ['admin', 'supervisor']
+- Components: `admin/page-kit`, `admin/movement-map`, `ui/button`
+
+On screen: &ldquo;Not heard&rdquo; means nothing came from the phone for the whole window: it is off, has no data, or the app was closed. &ldquo;Data off&rdquo; means uploads are waiting on the phone, or it said it had no network. Someone is &ldquo;on the move&rdquo; when their positions in the window spread 150 metres or more.
 
 ## `/admin/notifications` — Notifications — Xtend
 

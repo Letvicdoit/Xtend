@@ -186,6 +186,13 @@ export default async function SupervisorGuidePage() {
 
         <GuideSection topic={T.movement} intro="Where your team is during the shift.">
           <p>
+            <Ui>Live monitor</Ui> lists your team on shift with where each one is, whether they are on the
+            move, still, not heard (phone off, no data or the app closed) or have location off, how long ago they
+            were last heard, their battery and whether data is on. It judges on the last 15 minutes (choose 10 or 30)
+            and refreshes by itself every 5 minutes. Use <Ui>Follow live</Ui> or <Ui>Call</Ui> on someone who has
+            not been heard.
+          </p>
+          <p>
             <Ui>Movement</Ui> shows your team on shift on a map, each as their profile photo; click a photo
             to follow that person. Pick a person and up to 7 days to see where
             they went: the places they stopped, the time at their store and away, and when nothing came in.

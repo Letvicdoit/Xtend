@@ -141,6 +141,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0117_error_log.sql                      # problems recorded for System, scheduled jobs' last runs
    supabase/migrations/0118_no_location_alert.sql              # "no signal" alerts no longer filed as "permission off"
    supabase/migrations/0119_force_app_at_once.sql              # a new phone app must be installed as soon as it is released
+   supabase/migrations/0120_live_monitor.sql                  # the live monitor: who is where, moving, still, not heard, location off
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):
