@@ -51,6 +51,20 @@ the old app).
 
 ## 2026-12-02
 
+### The dashboard's side menu is full length and scrolls with the page (no migration)
+- **What was done:** the side menu on the dashboard was a box of its own,
+  one screen tall: scrolling over it moved only the menu, and below the
+  first screen of a long page the menu stopped. Now the menu is as tall as
+  the page and scrolls with it, so the whole page moves as one. The account
+  block (your name, View as, sign out) stays at the bottom of the screen so
+  it is always in reach. The cause was a page style that stopped anything
+  "sticky" from sticking; fixing it also makes the bars that were meant to
+  stay in view do so: the bulk-action bars on Alerts and Integrity, the
+  save bar on the stock count form and the dashboard's top bar on phones.
+- **The impact:** a long page (Attendance, Staff, Outlets) scrolls smoothly
+  with one swipe anywhere, including over the menu.
+- **What you need to do:** redeploy. It is a website change; no app update.
+
 ### The camera no longer hangs on slow phones, and offers the back camera when the front one fails (no migration)
 - **What was done:** an Infinix Hot 7 Pro sat on "Starting the camera…" and,
   when it did open, showed only black with "The photo is too dark". Now: the

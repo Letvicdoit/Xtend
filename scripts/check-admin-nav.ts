@@ -31,6 +31,12 @@ const frame = read('src/components/admin/admin-frame.tsx')
 const account = read('src/components/admin/account-menu.tsx')
 check(/href="\/mfa\/setup"/.test(account) && /href="\/admin\/sign-in-methods"/.test(account) && /href="\/change-password"/.test(account) && /<SignOutButton/.test(account),
   'the account menu keeps two-step sign-in, fingerprint and passkeys, password and sign out')
+// 2026-12-02: the menu is as tall as the page and scrolls with it.
+check(!/<aside[^>]*(sticky|h-dvh|h-screen)/.test(frame) && !/<div className="flex-1 overflow-y-auto px-3 pb-4">\s*<AdminSidebarNav/.test(frame),
+  'the side menu is not a box of its own: it is as tall as the page and scrolls with it')
+check(/@supports \(overflow: clip\) \{\s*html,\s*body \{\s*overflow-x: clip;/.test(read('src/app/globals.css')),
+  'the page clips sideways overflow instead of hiding it, so sticky parts really stick')
+check(/<div className="sticky bottom-0 z-10 mt-auto[^"]*bg-card/.test(frame), 'the account block stays at the bottom of the screen')
 check(['sidebar', 'topbar', 'phone'].every((v) => frame.includes(`variant="${v}"`)), 'the name in the sidebar, the top bar and the phone bar opens the account menu')
 check(/pointerdown/.test(account) && /Escape/.test(account) && /pathname/.test(account), 'the account menu closes on a tap outside, Escape or a new page')
 check(/href="\/admin\/users\?new=1"/.test(frame), 'Add staff links to the new-staff form')
