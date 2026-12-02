@@ -179,6 +179,16 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    q: 'The camera will not open, or it shows only black',
+    a: (
+      <>
+        Some phones are slow to start the front camera. Wait a few seconds, then tap <Ui>Try again</Ui>. If it still shows
+        nothing, tap <Ui>Use the back camera</Ui> and take the selfie with it: hold the phone at arm&apos;s length with
+        the back camera facing you. Close other apps that use the camera, and restart the phone if it keeps happening.
+      </>
+    ),
+  },
+  {
     q: 'My selfie was not accepted',
     a: (
       <>

@@ -914,8 +914,24 @@ switched off by the office (0111, `profiles.hold_clock_out = false`),
   When the clock panel's location check is slow (`heldHelp`, from the same
   checklist after 6 s), the line is instead its headline in bold and its
   first step, then "The button turns on by itself."
+- **Slow or black camera (2026-12-02, `src/lib/camera-start.ts`)**: every
+  `getUserMedia` request is limited to `START_TIMEOUT_MS = 9000` (`startWithin`;
+  a stream that arrives late is switched off). Order: the remembered camera,
+  then `facingMode: { ideal }` with the modest size, then the side alone. A
+  start that is closed or repeated meanwhile is dropped (`run` counter). On a
+  timeout, a failure or a black picture (`blank`: brightness < 4 and contrast
+  < 3, seen on 2 live checks or at the shutter; or no first frame) the
+  `trouble` state shows "This camera is not showing a picture." / "This camera
+  is slow to start on this phone." with **Use the back camera** (or **Use the
+  front camera** when on the back); on an error screen the same button sits
+  beside **Try again**. Never offered otherwise, nor when permission is off.
+  `onCapture(photo, at, camera)` passes the side used; a clock-in selfie from
+  the back camera adds `device_info.selfie_camera: 'back'`.
 - **Client quality check** (`src/lib/photo-quality.ts`): frame downscaled to
   160 px wide, grayscale. In order:
+  - black (brightness < 4 and contrast < 3, `blank`): "The camera is not
+    showing a picture. Use the other camera, or close other apps using the
+    camera, and try again."
   - mean brightness < 35: "The photo is too dark. Move to better light, or
     face the light, and try again."
   - brightness > 235: "The photo is washed out. Move away from the direct

@@ -455,6 +455,16 @@ Never blocked, whatever they send:
 
 Exports: `OPEN_PATH_PREFIXES`, `OPEN_FILES`, `BOT_AGENT_PATTERNS`, `BotDecision`, `isOpenPath`, `isBotUserAgent`, `botDecision`, `BOT_BLOCKED_BODY`
 
+## `src/lib/camera-start.ts`
+
+Opening a camera that may never answer (2026-12-02). Some entry-level
+phones (an Infinix Hot 7 Pro, for one) wait for ever for the front camera.
+The request is given up after `ms`; a stream that arrives after that is
+switched off, so no camera is left running with nobody looking.
+Pure, so scripts/check-camera.ts can test it.
+
+Exports: `START_TIMEOUT_MS`, `startWithin`
+
 ## `src/lib/chart-colours.ts`
 
 What each kind of day is drawn in.

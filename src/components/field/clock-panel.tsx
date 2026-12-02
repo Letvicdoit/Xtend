@@ -221,6 +221,7 @@ export function ClockPanel({
   // A marketer's start-of-day store (0101): picked before the camera opens.
   const [picking, setPicking] = useState(false)
   const startStore = useRef<StartStore | null>(null)
+  const cameraUsed = useRef<'user' | 'environment'>('user')
   const [startStoreName, setStartStoreName] = useState<string | null>(null)
   // Where they were when Xtend tried to match a store (shown in the picker).
   const [matchFix, setMatchFix] = useState<SampledFix | null>(null)
@@ -508,6 +509,8 @@ export function ClockPanel({
           device_info: {
             ...deviceInfo(),
             selfie_source: 'in_app_camera',
+            // Which side took it, when it was not the selfie camera.
+            ...(cameraUsed.current === 'environment' ? { selfie_camera: 'back' } : {}),
             // The store a marketer picked to start at (0101): the clock-in
             // is measured against it and checks them in there.
             ...(type === 'opening' && startStore.current ? { start_store_id: startStore.current.id } : {}),
@@ -777,7 +780,11 @@ export function ClockPanel({
         subtitle={pending ? (pending.place.label ?? null) : 'Getting your location…'}
         shutterHeld={pending === null}
         heldHelp={heldDiagnosis}
-        onCapture={(photo, at) => void onSelfie(photo, at)}
+        onCapture={(photo, at, camera) => {
+          // The back camera is offered only when the front one gives no picture (camera-capture.tsx).
+          cameraUsed.current = camera
+          void onSelfie(photo, at)
+        }}
         onClose={() => {
           startRun.current++
           setPending(null)

@@ -13,6 +13,8 @@ export interface FrameQuality {
   brightness: number
   contrast: number
   sharpness: number
+  /** Pure black: the camera is showing nothing (not just a dark room). */
+  blank: boolean
 }
 
 const SAMPLE_WIDTH = 160
@@ -24,7 +26,7 @@ export function assessFrame(source: CanvasImageSource, width: number, height: nu
   canvas.width = w
   canvas.height = h
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return { ok: true, problem: null, brightness: 0, contrast: 0, sharpness: 0 }
+  if (!ctx) return { ok: true, problem: null, brightness: 0, contrast: 0, sharpness: 0, blank: false }
   ctx.drawImage(source, 0, 0, w, h)
   const { data } = ctx.getImageData(0, 0, w, h)
 
@@ -56,8 +58,13 @@ export function assessFrame(source: CanvasImageSource, width: number, height: nu
   const mean = n ? lapSum / n : 0
   const sharpness = n ? lapSq / n - mean * mean : 0
 
-  const problem =
-    brightness < 35
+  // A black frame (some entry-level phones' front cameras give only this) is
+  // not a dark room: the advice is another camera, not more light.
+  const blank = brightness < 4 && contrast < 3
+
+  const problem = blank
+    ? 'The camera is not showing a picture. Use the other camera, or close other apps using the camera, and try again.'
+    : brightness < 35
       ? 'The photo is too dark. Move to better light, or face the light, and try again.'
       : brightness > 235
         ? 'The photo is washed out. Move away from the direct light and try again.'
@@ -67,5 +74,5 @@ export function assessFrame(source: CanvasImageSource, width: number, height: nu
             ? 'The photo is blurry. Hold the phone still and try again.'
             : null
 
-  return { ok: problem === null, problem, brightness, contrast, sharpness }
+  return { ok: problem === null, problem, brightness, contrast, sharpness, blank }
 }
