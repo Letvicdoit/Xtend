@@ -38,8 +38,9 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-8. **Run migration `0119_force_app_at_once.sql`** in the Supabase SQL
-   editor (paste the whole file and run it once).
+8. **Run migrations `0119_force_app_at_once.sql` and
+   `0120_live_monitor.sql`** in the Supabase SQL editor (paste each whole
+   file and run it once, 0119 first). 0120 powers the new Monitor page.
 
 Done: the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
