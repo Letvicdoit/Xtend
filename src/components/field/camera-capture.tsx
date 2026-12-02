@@ -1,10 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, MapPin, RefreshCw, X } from 'lucide-react'
+import { Camera, MapPin, RefreshCw, SwitchCamera, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { assessFrame } from '@/lib/photo-quality'
 import { followPosition, type SampledFix } from '@/lib/geo'
+import { START_TIMEOUT_MS, startWithin } from '@/lib/camera-start'
 
 /** After this long waiting for the location, say how to help it. */
 export const HELD_LONG_MS = 10_000
@@ -31,6 +32,9 @@ function rememberCamera(facing: Facing, id: string | undefined) {
     // Private mode: nothing remembered.
   }
 }
+
+/** Why the other camera is offered (2026-12-02): the usual one is not giving a picture. */
+type Trouble = 'slow' | 'blank' | 'failed'
 
 /**
  * In-app camera. The selfie is taken here, from a live stream, and never
@@ -62,7 +66,7 @@ export function CameraCapture({
    * The second argument is where the photo was taken, read from the GPS at
    * the shutter when `locate` is set: null if no reading came in time.
    */
-  onCapture: (photo: Blob, at: SampledFix | null) => void
+  onCapture: (photo: Blob, at: SampledFix | null, camera: Facing) => void
   /** Follow the GPS while the camera is open, and stamp the photo with it. */
   locate?: boolean
   onClose: () => void
@@ -70,7 +74,19 @@ export function CameraCapture({
   const video = useRef<HTMLVideoElement | null>(null)
   const cancelButton = useRef<HTMLButtonElement | null>(null)
   const stream = useRef<MediaStream | null>(null)
-  const facing: Facing = startFacing
+  // The side asked for, until that camera gives no picture: then the other
+  // side is offered (2026-12-02) and used only if the person taps for it.
+  const [side, setSide] = useState<Facing>(startFacing)
+  const facing = side
+  const [trouble, setTrouble] = useState<Trouble | null>(null)
+  const run = useRef(0)
+  const blankChecks = useRef(0)
+  useEffect(() => {
+    if (open) {
+      setSide(startFacing)
+      setTrouble(null)
+    }
+  }, [open, startFacing])
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -86,15 +102,20 @@ export function CameraCapture({
   }, [open, shutterHeld])
 
   const stop = useCallback(() => {
+    // A start still waiting for its stream is dropped (and its stream switched off).
+    run.current++
     stream.current?.getTracks().forEach((track) => track.stop())
     stream.current = null
     setReady(false)
   }, [])
 
   const start = useCallback(async () => {
+    const mine = ++run.current
     setError(null)
     setHint(null)
     setReady(false)
+    setTrouble(null)
+    blankChecks.current = 0
 
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setError('This browser cannot open the camera. Use Chrome on your phone.')
@@ -104,25 +125,36 @@ export function CameraCapture({
     // Modest size: starts faster on entry-level phones, and the photo is
     // compressed before sending anyway.
     const size = { width: { ideal: 720 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 } }
+    const ask = (video: MediaTrackConstraints) => startWithin(navigator.mediaDevices.getUserMedia({ video, audio: false }), START_TIMEOUT_MS)
+    let media: MediaStream | null = null
     try {
       // The camera this phone used last time for this side opens straight
       // away; asking by side alone makes some phones try each camera first.
       const known = rememberedCamera(facing)
-      let media: MediaStream | null = null
       if (known) {
-        media = await navigator.mediaDevices
-          .getUserMedia({ video: { deviceId: { exact: known }, ...size }, audio: false })
-          .catch(() => {
-            rememberCamera(facing, undefined)
-            return null
-          })
+        media = await ask({ deviceId: { exact: known }, ...size }).catch(() => {
+          rememberCamera(facing, undefined)
+          return null
+        })
       }
-      if (!media) {
-        media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, ...size }, audio: false })
-        const settings = media.getVideoTracks()[0]?.getSettings()
-        // Only a camera that really faces the right way is remembered.
-        if (settings?.deviceId && (!settings.facingMode || settings.facingMode === facing)) rememberCamera(facing, settings.deviceId)
+      // Then by side with the modest size, and last by side alone (some
+      // phones refuse any size they cannot do): each given a fair time.
+      if (!media && mine === run.current) {
+        media = await ask({ facingMode: { ideal: facing }, ...size }).catch((error) => {
+          if (error instanceof DOMException && error.name === 'NotAllowedError') throw error
+          return null
+        })
       }
+      if (!media && mine === run.current) media = await ask({ facingMode: { ideal: facing } })
+      if (!media) throw new DOMException('No camera', 'NotFoundError')
+      if (mine !== run.current) {
+        // Closed, or started again, while waiting.
+        media.getTracks().forEach((track) => track.stop())
+        return
+      }
+      const settings = media.getVideoTracks()[0]?.getSettings()
+      // Only a camera that really faces the right way is remembered.
+      if (settings?.deviceId && (!settings.facingMode || settings.facingMode === facing)) rememberCamera(facing, settings.deviceId)
       stream.current = media
       const el = video.current
       if (el) {
@@ -139,17 +171,22 @@ export function CameraCapture({
           void el.play().catch(() => {})
         })
         void el.play().catch(() => {})
+        // Open, but no picture ever came: the same as a camera that will not open.
+        if (mine === run.current && (el.readyState < 2 || !el.videoWidth)) setTrouble('blank')
       }
-      setReady(true)
+      if (mine === run.current) setReady(true)
     } catch (err) {
+      if (mine !== run.current) return
       const name = err instanceof DOMException ? err.name : ''
       setError(
         name === 'NotAllowedError'
           ? 'Camera permission is off. Allow the camera for this site, then try again.'
-          : name === 'NotFoundError'
-            ? 'No camera found on this device.'
+          : name === 'TimeoutError' || name === 'NotFoundError' || name === 'NotReadableError' || name === 'OverconstrainedError'
+            ? 'The camera is slow or would not open. Try again, or use the other camera.'
             : 'The camera could not start. Close other apps using it and try again.',
       )
+      // Permission is a setting, not a broken camera: the other one would fail the same way.
+      if (name !== 'NotAllowedError') setTrouble(name === 'TimeoutError' ? 'slow' : 'failed')
     }
   }, [facing])
 
@@ -194,7 +231,16 @@ export function CameraCapture({
       const el = video.current
       if (!el || !el.videoWidth || document.visibilityState !== 'visible') return
       try {
-        setLiveTip(assessFrame(el, el.videoWidth, el.videoHeight).problem)
+        const q = assessFrame(el, el.videoWidth, el.videoHeight)
+        setLiveTip(q.problem)
+        // Pure black for several checks in a row is a camera showing nothing,
+        // not a dark room: offer the other camera (2026-12-02).
+        if (q.blank) {
+          blankChecks.current += 1
+          if (blankChecks.current >= 2) setTrouble((t) => t ?? 'blank')
+        } else {
+          blankChecks.current = 0
+        }
       } catch {
         setLiveTip(null)
       }
@@ -225,6 +271,7 @@ export function CameraCapture({
       if (!quality.ok) {
         setBusy(false)
         setHint(quality.problem)
+        if (quality.blank) setTrouble((t) => t ?? 'blank')
         return
       }
       setHint(null)
@@ -243,7 +290,7 @@ export function CameraCapture({
             .then((at) => {
               setBusy(false)
               stop()
-              onCapture(blob, at)
+              onCapture(blob, at, facing)
             })
         },
         'image/jpeg',
@@ -253,7 +300,7 @@ export function CameraCapture({
       setBusy(false)
       setError('That frame could not be saved. Try again.')
     }
-  }, [locate, onCapture, ready, shutterHeld, stop])
+  }, [facing, locate, onCapture, ready, shutterHeld, stop])
 
   if (!open) return null
 
@@ -277,8 +324,10 @@ export function CameraCapture({
             </p>
           )}
         </div>
-        {/* No switch: the camera the flow asks for (the selfie camera unless
-            it is a shelf photo); staff cannot turn it round. */}
+        {/* No switch while the camera works: the flow asks for the selfie
+            camera (or the back one for a shelf), and staff cannot turn it
+            round. The other side is offered only when this one gives no
+            picture (see `trouble`). */}
         <span className="w-9" aria-hidden />
       </div>
 
@@ -315,6 +364,24 @@ export function CameraCapture({
           </div>
         )}
 
+        {trouble && !error && (
+          <div className="absolute inset-x-4 bottom-4 space-y-2 rounded-2xl bg-black/80 px-4 py-3 text-center text-sm text-white">
+            <p>
+              {trouble === 'blank'
+                ? 'This camera is not showing a picture.'
+                : 'This camera is slow to start on this phone.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSide(facing === 'user' ? 'environment' : 'user')}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-black"
+            >
+              <SwitchCamera className="h-4 w-4" />
+              {facing === 'user' ? 'Use the back camera' : 'Use the front camera'}
+            </button>
+          </div>
+        )}
+
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/85 px-8 text-center">
             <p className="text-sm text-white">{error}</p>
@@ -322,6 +389,12 @@ export function CameraCapture({
               <RefreshCw className="h-4 w-4" />
               Try again
             </Button>
+            {trouble && (
+              <Button onClick={() => setSide(facing === 'user' ? 'environment' : 'user')} variant="onBrand">
+                <SwitchCamera className="h-4 w-4" />
+                {facing === 'user' ? 'Use the back camera' : 'Use the front camera'}
+              </Button>
+            )}
           </div>
         )}
       </div>

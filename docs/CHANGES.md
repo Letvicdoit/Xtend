@@ -49,6 +49,26 @@ the old app).
 
 ---
 
+## 2026-12-02
+
+### The camera no longer hangs on slow phones, and offers the back camera when the front one fails (no migration)
+- **What was done:** an Infinix Hot 7 Pro sat on "Starting the camera…" and,
+  when it did open, showed only black with "The photo is too dark". Now: the
+  camera is given at most 9 seconds to open (then Xtend says so instead of
+  waiting for ever, and tries a simpler request first); a completely black
+  picture is recognised as a camera showing nothing, not a dark room; and
+  when the front camera is slow, fails or shows nothing, a button **Use the
+  back camera** appears (and **Use the front camera** to go back). It is only
+  offered then, not in the normal flow, so the selfie rule stays: the person
+  still takes the photo live in the app, never from the gallery. A clock-in
+  taken with the back camera is marked "back camera" in the record's details.
+- **The impact:** staff with slow or faulty front cameras can clock in
+  instead of being stuck; nothing changes for phones whose camera works.
+- **What you need to do:** redeploy (it is a website change, so phones get
+  it without a new app). If you want the back-camera button shown to
+  everyone all the time, tell me; it is off by design because the selfie
+  should show the person's face.
+
 ## 2026-12-01
 
 ### New: the new phone app must be installed as soon as it is released
