@@ -51,6 +51,16 @@ the old app).
 
 ## 2026-12-02
 
+### Internal: the camera check now matches the "back camera when it fails" button (no migration)
+- **What was done:** the camera now offers **Use the back camera** only when
+  the front one is slow, fails or shows black (added in the last two
+  changes). The automatic check that guards "staff cannot switch cameras"
+  said there must be no switch at all, so it was failing. It now checks the
+  real rule: the front camera is the default and the only switch is the
+  one that appears when the camera has trouble.
+- **The impact:** nothing changes for staff; it keeps the check green.
+- **What you need to do:** nothing.
+
 ### The dashboard's side menu is full length and scrolls with the page (no migration)
 - **What was done:** the side menu on the dashboard was a box of its own,
   one screen tall: scrolling over it moved only the menu, and below the

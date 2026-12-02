@@ -88,7 +88,11 @@ import('node:fs').then(({ readFileSync }) => {
   check(/status === 'blocked' && reason === 'permission_denied'\) wasBlocked\.current = true/.test(gate),
     'the gate retries by itself only after a refused permission is allowed (no endless search when Location is off or there is no signal)')
   const camera = readFileSync('src/components/field/camera-capture.tsx', 'utf8')
-  check(!/Switch camera|SwitchCamera|setFacing/.test(camera), 'the camera has no switch: staff cannot turn it round')
+  // 2026-12-02: a switch exists only when the camera is slow, fails or shows black (never in the top bar).
+  const switches = camera.match(/<SwitchCamera /g) ?? []
+  check(!/setFacing/.test(camera) && switches.length === 2 && /trouble && !error && \(/.test(camera) && /\{trouble && \(\s*<Button onClick=\{\(\) => setSide/.test(camera)
+    && /<span className="w-9" aria-hidden \/>/.test(camera),
+    'the camera has no switch for staff to use, only the "use the back camera" button when this camera is slow, fails or shows black')
   check(/facing: startFacing = 'user'/.test(camera), 'the camera is the front (selfie) one unless the flow asks for a shelf photo')
   console.log(`\nALL ${passed} LOCATION DIAGNOSIS CHECKS PASSED`)
 })
