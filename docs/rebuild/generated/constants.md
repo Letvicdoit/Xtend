@@ -314,6 +314,11 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 
 - `MAX_IMPORT_BYTES` = `10 * 1024 * 1024`
 
+## `src/lib/monitor.ts`
+
+- `MONITOR_STATES` = `['moving', 'still', 'silent', 'location_off']`
+- `WINDOW_CHOICES` = `[10, 15, 30]`
+
 ## `src/lib/movement-server.ts`
 
 - `MAX_DAYS` = `7` — The longest stretch the Movement page and its download cover at once.

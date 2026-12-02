@@ -51,6 +51,25 @@ the old app).
 
 ## 2026-12-02
 
+### A live monitor page: where everybody is, and are they all right (migration 0120)
+- **What was done:** a new page, **Live monitor** (in the side menu under
+  Attendance), for you and for supervisors (supervisors see only their own
+  team). It lists everyone clocked in right now and says, judged on the last
+  15 minutes (you can choose 10 or 30): who is **on the move**, who is
+  **still**, who has **not been heard** (phone off, no data or the app
+  closed) and who has **location off**. Each person shows the store they are
+  at, when they were last heard, battery, whether their data is on (it says
+  off when uploads are waiting on the phone) and a short line on the likeliest
+  reason. A strip of 15-minute blocks shows their day so far, and each card
+  has Follow live, Today's trail and Call. It refreshes by itself every 5
+  minutes. Staff are not told about it.
+- **The impact:** you can look at one page and see the whole field team. A
+  phone that is off and a phone with no data look the same from the office,
+  so the page says "Phone off, no data, or the app is closed", unless the
+  battery was nearly flat or the phone last said its data was off.
+- **What you need to do:** run migration `0120_live_monitor.sql` in Supabase,
+  then deploy. Tell me what else you want on this page and I will add it.
+
 ### Internal: the camera check now matches the "back camera when it fails" button (no migration)
 - **What was done:** the camera now offers **Use the back camera** only when
   the front one is slow, fails or shows black (added in the last two

@@ -8008,5 +8008,108 @@ begin
     if sqlerrm <> 'errors-0117-done' then raise; end if;
   end;
 
+  -- 0120: the live monitor. Rolled back.
+  begin
+    declare
+      sup uuid := gen_random_uuid();
+      other uuid := gen_random_uuid();
+      mv uuid := gen_random_uuid();
+      st uuid := gen_random_uuid();
+      si uuid := gen_random_uuid();
+      lf uuid := gen_random_uuid();
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      u uuid;
+      r record;
+      n integer;
+      s0 timestamptz := to_timestamp(floor(extract(epoch from now() - interval '1 hour') / 900) * 900);
+    begin
+      update public.system_settings set block_off_site = false;
+      insert into auth.users (id, email) values (sup, 'mon.sup@xpel.ng'), (other, 'mon.other@xpel.ng'),
+        (mv, 'mon.mv@xpel.ng'), (st, 'mon.st@xpel.ng'), (si, 'mon.si@xpel.ng'), (lf, 'mon.lf@xpel.ng');
+      insert into public.profiles (id, full_name, email, role) values
+        (sup, 'Mon Sup', 'mon.sup@xpel.ng', 'supervisor'), (other, 'Mon Other', 'mon.other@xpel.ng', 'supervisor');
+      insert into public.profiles (id, full_name, email, role, supervisor_id, push_exempt) values
+        (mv, 'Mon Moving', 'mon.mv@xpel.ng', 'merchandiser', sup, true),
+        (st, 'Mon Still', 'mon.st@xpel.ng', 'merchandiser', sup, true),
+        (si, 'Mon Silent', 'mon.si@xpel.ng', 'merchandiser', sup, true),
+        (lf, 'Mon LocOff', 'mon.lf@xpel.ng', 'merchandiser', sup, true);
+      foreach u in array array[mv, st, si, lf] loop
+        perform act_as(u);
+        insert into public.attendance (type, lat, lng, accuracy_m, selfie_path, client_captured_at, place_name)
+        values ('opening', 6.5, 3.3, 10, fresh_photo('selfies', 'mon-' || left(u::text, 6) || '.jpg'), now(), 'Shop');
+      end loop;
+      perform set_config('request.jwt.claim.sub', '', false);
+      -- Positions are written as the server stamps them; here the times are set directly.
+      perform set_config('session_replication_role', 'replica', true);
+      update public.attendance set created_at = s0 + interval '1 minute'
+       where user_id in (mv, st, si, lf) and type = 'opening';
+
+      -- Moving: 600 m apart within 10 minutes. Still: two pings 20 m apart.
+      insert into public.location_pings (user_id, lat, lng, accuracy_m, created_at) values
+        (mv, 6.5000, 3.3000, 10, now() - interval '8 minutes'), (mv, 6.5054, 3.3000, 10, now() - interval '1 minute'),
+        (st, 6.5000, 3.3000, 10, now() - interval '8 minutes'), (st, 6.50018, 3.3000, 10, now() - interval '1 minute');
+      update public.location_pings set created_at = now() - interval '8 minutes' where user_id in (mv, st) and lat = 6.5000;
+      update public.location_pings set created_at = now() - interval '1 minute' where user_id in (mv, st) and lat <> 6.5000;
+      -- Silent: last heard long ago, battery nearly flat. Data off: uploads waiting.
+      insert into public.location_pings (user_id, lat, lng, accuracy_m) values (si, 6.5, 3.3, 10);
+      update public.location_pings set created_at = now() - interval '40 minutes' where user_id = si;
+      insert into public.device_beacons (user_id, reason, connection, battery_pct, charging, received_at)
+      values (si, 'interval', 'wifi', 3, false, now() - interval '40 minutes');
+      update public.attendance set created_at = now() - interval '2 hours' where user_id = si and type = 'opening';
+      insert into public.device_beacons (user_id, reason, connection, battery_pct, charging, outbox_count, received_at)
+      values (st, 'interval', 'offline', 80, false, 3, now() - interval '2 minutes');
+      -- Location off.
+      insert into public.location_pings (user_id, lat, lng, accuracy_m) values (lf, 6.5, 3.3, 10);
+      insert into public.location_off_spells (user_id, started_at) values (lf, now() - interval '20 minutes');
+
+      perform set_config('session_replication_role', 'origin', true);
+      perform act_as(sup);
+      select count(*) into n from public.monitor_now();
+      perform assert(n = 4, 'monitor 0120: a supervisor sees the whole team on shift');
+      perform assert((select state from public.monitor_now() where user_id = mv) = 'moving', 'monitor 0120: spread over 150 m is moving');
+      perform assert((select state from public.monitor_now() where user_id = st) = 'still', 'monitor 0120: heard and within 150 m is still');
+      perform assert((select state from public.monitor_now() where user_id = si) = 'silent', 'monitor 0120: nothing for the window is silent');
+      perform assert((select state from public.monitor_now() where user_id = lf) = 'location_off', 'monitor 0120: an open spell is location off');
+      perform assert((select hint from public.monitor_now() where user_id = si) like 'The battery was almost flat%',
+        'monitor 0120: a near-flat battery is the hint for a silent phone');
+      select * into r from public.monitor_now() where user_id = st;
+      perform assert(r.data_off and r.queued = 3 and r.hint like 'Data is off: 3 uploads%', 'monitor 0120: waiting uploads mean data off');
+      perform assert(not (select data_off from public.monitor_now() where user_id = mv), 'monitor 0120: data on is not flagged');
+      perform assert((select count(*) from public.monitor_now() where state = 'silent') = 1
+                     and (select count(*) from public.monitor_now(60) where state = 'silent') = 0
+                     and (select count(*) from public.monitor_now(1) where state = 'silent') >= 1,
+        'monitor 0120: the window is clamped and used');
+
+      -- The 15-minute blocks.
+      perform set_config('session_replication_role', 'replica', true);
+      insert into public.location_pings (user_id, lat, lng, accuracy_m, created_at) values
+        (mv, 6.5000, 3.3000, 10, s0 + interval '2 minutes'), (mv, 6.5030, 3.3000, 10, s0 + interval '10 minutes'),
+        (st, 6.5000, 3.3000, 10, s0 + interval '2 minutes'), (st, 6.50005, 3.3000, 10, s0 + interval '10 minutes');
+      perform set_config('session_replication_role', 'origin', true);
+      select count(*) into n from public.monitor_slots() where user_id = mv;
+      perform assert(n >= 4, 'monitor 0120: a block for each quarter hour since clock-in');
+      perform assert((select state from public.monitor_slots() where user_id = mv and slot_start = s0) = 'moving',
+        'monitor 0120: a block with a 100 m spread is moving');
+      perform assert((select state from public.monitor_slots() where user_id = st and slot_start = s0) = 'still',
+        'monitor 0120: a block heard and close together is still');
+      perform assert((select state from public.monitor_slots() where user_id = lf order by slot_start desc limit 1) = 'off',
+        'monitor 0120: a block with location off says off');
+
+      -- Another team, staff and the admin.
+      perform act_as(other);
+      perform assert((select count(*) from public.monitor_now()) = 0 and (select count(*) from public.monitor_slots()) = 0,
+        'monitor 0120: a supervisor sees only their own team');
+      perform act_as(mv);
+      perform assert((select count(*) from public.monitor_now()) = 0 and (select count(*) from public.monitor_slots()) = 0,
+        'monitor 0120: staff see nobody');
+      perform act_as(boss_id);
+      perform assert((select count(*) from public.monitor_now() where user_id in (mv, st, si, lf)) = 4, 'monitor 0120: an admin sees everyone');
+      perform assert(not has_function_privilege('anon', 'public.monitor_now(integer)', 'execute'), 'monitor 0120: not open to the public');
+      raise exception 'monitor-0120-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'monitor-0120-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

@@ -81,6 +81,7 @@ Groups and items, exactly in this order (label, path, icon, flags):
 | | Admin guide | `/admin/guide` | BookOpen | adminOnly |
 | | Guide | `/admin/supervisor-guide` | BookOpen | supervisorOnly |
 | Attendance | Attendance | `/admin/attendance` | ClipboardList | — |
+| | Live monitor | `/admin/monitor` | Radio | — |
 | | Movement | `/admin/tracking` | Route | — |
 | | Store visits | `/admin/visits` | MapPin | — |
 | | Marketer reports | `/admin/marketer-reports` | FileText | — |
@@ -159,6 +160,7 @@ Invisible. On mount, and then every 15 minutes (`REFRESH_MS = 15 * 60_000`), it 
 | Admin guide | full | hidden (menu shows "Guide" instead) | — (HR reads it) |
 | Supervisor guide ("Guide") | can open by URL (not in menu) | full | — |
 | Attendance | full | team (read) | Nothing to change: clock records are never editable by anyone |
+| Live monitor | full | team | — |
 | Movement | full | team | — |
 | Store visits | full | team | No Team filter; coverage limited to their team's stores |
 | Marketer reports | full | team | — (lists and downloads their team only) |
@@ -555,6 +557,19 @@ None in the UI; everything (people, stores in the choices, downloads) is their t
 - Every export link carries the same filter as the page.
 
 ---
+
+## 7b. Live monitor — `/admin/monitor`
+
+Admins and supervisors (`requireSession(['admin','supervisor'])`). Reads only through the RPCs `monitor_now(p_window_minutes)` and `monitor_slots(p_date)` (migration 0120; `SECURITY DEFINER`, but they return only the people the caller may see: all for admins, `supervises_user` for supervisors, nobody for staff). `AutoRefresh seconds={300}`.
+
+- Header: eyebrow "Live", title "Monitor", a note "Everyone on shift now, judged on the last N minutes…" with the Lagos time, a button to Movement.
+- Window: 10, 15 or 30 minutes (`?window=`, 15 when anything else); the RPC clamps to 5–60.
+- Six figures (`StatGrid`, 3 across from `lg`, 6 from `xl`): On shift; At a store; On the move; Still, away; Not heard (warn when any); Location off (bad when any; note "N with data off").
+- Tabs (`?state=`): Everyone, On the move, Still, Not heard, Location off, each with its count.
+- A card per person (two columns from `lg`): name, role · home store · in-at time, a state badge; Where (the open store visit, else the store whose area holds the last position, else the last place name, else "Away from any store"); Last heard ("Just now", "12 min ago", "2 h 5 min ago"); Data (Off when uploads are waiting, the phone said offline, or offline positions arrived in the window; "N waiting"); Battery (red at 15 % or less, not charging); a hint line; a strip of 15-minute blocks for the day (red location off, amber not heard, orange moving, green still at a store, grey still away; hover gives the time and what); buttons Follow live, Today's trail, Call.
+- State rules: `location_off` an open `location_off_spells` row; else `silent` nothing heard (ping, beacon or clock-in) within the window; else `moving` positions in the window spread 150 m or more; else `still`. Blocks use the same rules per quarter hour, moving at 100 m.
+- Hints: location off; battery 5 % or less and not charging when silent; data off when last heard; "Phone off, no data, or the app is closed"; "Data is off: N uploads waiting"; data was off a while ago.
+- A legend panel explains the colours and the words.
 
 ## 8. Movement — `/admin/tracking`
 

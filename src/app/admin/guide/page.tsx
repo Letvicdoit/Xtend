@@ -350,6 +350,18 @@ export default async function AdminGuidePage() {
 
         <GuideSection topic={T.movement} intro="Where staff are during their shift.">
           <p>
+            <Ui>Live monitor</Ui> (migration 0120): one page for &quot;where is everybody, and are they all
+            right&quot;. Everyone on shift is listed with their state, judged on the last 15 minutes (you can pick
+            10 or 30): <Ui>On the move</Ui> (their positions spread 150 metres or more), <Ui>Still</Ui>,{' '}
+            <Ui>Not heard</Ui> (nothing came from the phone for the whole time: it is off, has no data, or the app
+            was closed) and <Ui>Location off</Ui>. Each person shows the store they are at, when they were last heard,
+            their battery, whether data is on (<Ui>Off</Ui> when uploads are waiting on the phone or it said it had no
+            network) and a line on the likeliest reason. A strip of 15-minute blocks shows their day so far. The page
+            refreshes by itself every 5 minutes. A phone that is off and a phone with no data look the same from here,
+            so the line says &quot;Phone off, no data, or the app is closed&quot; unless the battery was nearly flat or
+            the phone last said data was off. Tap a state or the top figures to filter.
+          </p>
+          <p>
             <Ui>Location off</Ui>: a phone&apos;s location cannot be read while it is switched off, by Xtend or any
             app. Instead, if someone switches it off while clocked in, the Xtend app asks them to turn it back on
             (again every ten minutes) and Xtend records when it went off, with the last place it had. On{' '}

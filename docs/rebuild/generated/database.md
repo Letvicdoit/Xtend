@@ -1668,6 +1668,8 @@ Policies:
 - `mfa_required_for(p_role user_role)` → boolean · definer · 0080_zero_trust.sql
 - `mfa_satisfied()` → boolean · definer · 0080_zero_trust.sql
 - `minutes_label(p_minutes integer)` → text · 0036_supervisor_alerts.sql
+- `monitor_now(p_window_minutes integer)` → TABLE(user_id uuid, full_name text, phone text, role text, home_outlet text, clocked_in_at timestamp with time zone, state text, at_store text, place text, last_lat double precision, last_lng double precision, last_heard_at timestamp with time zone, minutes_since_heard integer, moved_m double precision, connection text, battery_pct smallint, charging boolean, queued integer, data_off boolean, location_off_since timestamp with time zone, hint text) · definer · 0120_live_monitor.sql
+- `monitor_slots(p_date date)` → TABLE(user_id uuid, slot_start timestamp with time zone, state text, at_store text) · definer · 0120_live_monitor.sql
 - `month_end_count_days()` → integer · 0020_count_requests.sql
 - `movement_trail(p_user uuid, p_date date)` → jsonb · definer · 0029_offline_positions.sql
 - `my_calendar(p_from date, p_to date)` → TABLE(day date, kind text, clocked_in boolean, missed boolean) · definer · 0059_schedules_leave.sql

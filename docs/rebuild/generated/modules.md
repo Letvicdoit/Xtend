@@ -1047,6 +1047,12 @@ A whole number from "1,200", "24 pcs", "12.0"; null if there is none.
 
 Exports: `ImportKind`, `ReadLine`, `ReadFile`, `MAX_IMPORT_BYTES`, `importKind`, `wholeNumber`, `isoDate`, `fromGrid`, `docxText`, `invoiceReadingConfigured`, `readSupplyFile`, `likeness`, `bestMatch`
 
+## `src/lib/monitor.ts`
+
+The window asked for (10, 15 or 30 minutes); 15 when anything else.
+
+Exports: `MonitorRow`, `Block`, `MONITOR_STATES`, `WINDOW_CHOICES`, `stateLabel`, `windowFrom`, `ago`, `blockClass`, `blockTitle`
+
 ## `src/lib/movement-server.ts`
 
 The longest stretch the Movement page and its download cover at once.
