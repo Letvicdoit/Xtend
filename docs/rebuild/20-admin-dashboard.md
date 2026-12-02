@@ -1917,6 +1917,8 @@ They can only reach their own team (the RPC decides); the audience chips are the
 
 ## 25. Outlets — `/admin/outlets` (and `/admin/outlets/import`)
 
+**Search and duplicates (2026-12-02):** the search box (and Store allocation's) matches when every typed word is in the name or address, or when the typed text with spaces and punctuation removed is in the name and address with those removed (`matchesOutlet` in `src/lib/outlet-search.ts`). A store whose name equals an existing one ignoring spacing, case, accents and punctuation (`sameName`) cannot be added or renamed to: the routes answer 409 naming the existing store (`duplicateStoreMessage`, `src/lib/outlet-duplicates.ts`), import marks the row, and the Add form lists the existing store with **Edit this store**.
+
 Files: `src/app/admin/outlets/page.tsx`, `src/app/admin/outlets/import/page.tsx`, `src/components/admin/outlet-manager.tsx`, `store-importer.tsx`; geocoding `src/lib/geocode.ts`; the July stockist list `src/lib/stockists-july.ts`. Title "Outlets — Xtend".
 
 Heading **"Outlets"**. Admin intro: "The geofence radius is per outlet: a mall kiosk is not a standalone store." Supervisor intro: "The stores field staff work in. Only an admin can add or change them." Admins also get an outline button **Add stores in bulk** → `/admin/outlets/import`.

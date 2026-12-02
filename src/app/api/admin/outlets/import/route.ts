@@ -1,3 +1,4 @@
+import { squash } from '@/lib/outlet-search'
 import { z } from 'zod'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
     const admin = createAdminSupabase()
     const { data: existing } = await admin.from('outlets').select('name')
     const taken = new Set(
-      (existing ?? []).map((o: { name: string }) => o.name.trim().toLowerCase()),
+      (existing ?? []).map((o: { name: string }) => squash(o.name)),
     )
 
     const seen = new Set<string>()
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
     // second one no matter how the lookups below interleave.
     for (const [index, row] of rows.entries()) {
       const name = row.name.trim()
-      const key = name.toLowerCase()
+      const key = squash(name)
       const result: OutletImportRow = {
         line: index + 1,
         name,
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
         error: null,
       }
 
-      if (taken.has(key)) result.error = 'A store with that name already exists'
+      if (taken.has(key)) result.error = 'A store with that name is already added (spacing and capitals do not matter)'
       else if (seen.has(key)) result.error = 'That store appears twice in this list'
       else seen.add(key)
 

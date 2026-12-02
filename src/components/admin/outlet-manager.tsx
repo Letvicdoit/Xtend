@@ -14,6 +14,7 @@ import type { Outlet } from '@/lib/types'
 import { address, thingName } from '@/lib/fields'
 import { problemWith } from '@/lib/field-check'
 import { mapsLink, readMapLink } from '@/lib/map-link'
+import { sameNamed, searchOutlets } from '@/lib/outlet-search'
 import { StoreStaff, type StoreStaffPerson } from '@/components/admin/store-staff'
 import { DeleteForGoodDialog } from '@/components/admin/delete-for-good'
 
@@ -91,12 +92,9 @@ export function OutletManager({
   const [forGood, setForGood] = useState<Outlet | null>(null)
   const [done, setDone] = useState<string | null>(null)
 
-  const q = query.trim().toLowerCase()
-  const shown = q
-    ? outlets.filter(
-        (o) => o.name.toLowerCase().includes(q) || (o.address ?? '').toLowerCase().includes(q),
-      )
-    : outlets
+  const shown = searchOutlets(outlets, query)
+  // Stores already added with the name being typed (spacing and capitals ignored).
+  const alreadyThere = adding && !editing ? sameNamed(outlets, draft.name) : []
 
   /**
    * Standing in the shop is the most accurate way there is to place a
@@ -285,6 +283,10 @@ export function OutletManager({
       setError(problem)
       return
     }
+    if (!editing && alreadyThere.length > 0) {
+      setError(`"${alreadyThere[0].name}" is already added. Use Edit this store to set its location.`)
+      return
+    }
     setBusy(true)
 
     const payload = {
@@ -400,7 +402,7 @@ export function OutletManager({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search outlets by name or address"
+            placeholder="Search outlets by name or address (spaces do not matter)"
             className="h-11 bg-card pl-9"
             aria-label="Search outlets"
           />
@@ -436,6 +438,25 @@ export function OutletManager({
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 />
+                {alreadyThere.length > 0 && (
+                  <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm" role="alert">
+                    <p className="font-semibold text-warning">Already added. Edit it instead of adding it again.</p>
+                    <ul className="mt-2 space-y-2">
+                      {alreadyThere.map((o) => (
+                        <li key={o.id} className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="min-w-0">
+                            <span className="font-semibold">{o.name}</span>
+                            {o.address ? <span className="text-muted-foreground"> · {o.address}</span> : null}
+                            {o.lat === null ? <span className="text-muted-foreground"> · no location yet</span> : null}
+                          </span>
+                          <Button type="button" size="sm" variant="outline" onClick={() => edit(o)}>
+                            Edit this store
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
               <div className="space-y-1 lg:col-span-2">
                 <Label>Address</Label>
@@ -610,7 +631,7 @@ export function OutletManager({
 
       {shown.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          {q ? 'No outlets match your search.' : 'No outlets yet.'}
+          {query.trim() ? 'No outlets match your search.' : 'No outlets yet.'}
         </p>
       )}
 
