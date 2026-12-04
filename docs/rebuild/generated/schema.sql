@@ -2887,6 +2887,77 @@ $$;
 
 
 --
+-- Name: decide_store_request(uuid, boolean, text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.decide_store_request(p_id uuid, p_approve boolean, p_note text DEFAULT NULL::text, p_radius integer DEFAULT 150) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r public.store_requests;
+  existing public.outlets;
+  oid uuid;
+  was boolean := false;
+  note text := nullif(btrim(coalesce(p_note, '')), '');
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can answer a store request';
+  end if;
+  select * into r from public.store_requests where id = p_id for update;
+  if r.id is null then
+    raise exception 'That request no longer exists';
+  end if;
+  if r.status <> 'pending' then
+    raise exception 'That request has already been answered';
+  end if;
+
+  if not coalesce(p_approve, false) then
+    update public.store_requests
+       set status = 'rejected', decision_note = left(note, 400), decided_by = auth.uid(), decided_at = now()
+     where id = p_id;
+    insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+    values (auth.uid(), 'store_request.reject', 'store_requests', p_id,
+            jsonb_build_object('name', r.name, 'user_id', r.user_id));
+    return jsonb_build_object('outlet_id', null, 'already_added', false);
+  end if;
+
+  if p_radius is null or p_radius < 25 or p_radius > 2000 then
+    raise exception 'Give the store''s area as 25 to 2000 metres';
+  end if;
+
+  select * into existing from public.outlets o
+   where public.store_name_key(o.name) = public.store_name_key(r.name)
+   order by o.is_active desc, o.created_at limit 1;
+  if existing.id is not null then
+    if not existing.is_active then
+      raise exception '"%" is already added but switched off. Turn it on from Outlets, then approve this request', existing.name;
+    end if;
+    oid := existing.id;
+    was := true;
+  else
+    insert into public.outlets (name, address, lat, lng, geofence_radius_m)
+    values (r.name, r.address, r.lat, r.lng, p_radius)
+    returning id into oid;
+  end if;
+
+  insert into public.staff_outlets (user_id, outlet_id, assigned_by)
+  values (r.user_id, oid, auth.uid())
+  on conflict (user_id, outlet_id) do nothing;
+
+  update public.store_requests
+     set status = 'approved', outlet_id = oid, already_added = was, decision_note = left(note, 400),
+         decided_by = auth.uid(), decided_at = now()
+   where id = p_id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.approve', 'store_requests', p_id,
+          jsonb_build_object('name', r.name, 'user_id', r.user_id, 'outlet_id', oid, 'already_added', was));
+  return jsonb_build_object('outlet_id', oid, 'already_added', was);
+end;
+$$;
+
+
+--
 -- Name: default_work_days(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7977,7 +8048,7 @@ CREATE FUNCTION public.reset_category_tables() RETURNS TABLE(category text, tabl
     'support:message_threads', 'support:support_messages', 'support:support_threads',
     'notifications:app_update_notices', 'notifications:notification_deliveries', 'notifications:scheduled_notifications',
     'notifications:notifications', 'activity:user_activity', 'ask:assistant_conversations',
-    'stores:xm_stores', 'stores:outlets', 'audit:audit_log'
+    'stores:store_requests', 'stores:xm_stores', 'stores:outlets', 'audit:audit_log'
   ]) with ordinality as v(x, n);
 $$;
 
@@ -9131,6 +9202,28 @@ $$;
 
 
 --
+-- Name: set_store_requests_on(boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_store_requests_on(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_on is null then
+    raise exception 'Say on or off';
+  end if;
+  update public.system_settings set store_requests_on = p_on, updated_at = now() where id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.switch', 'system_settings', null, jsonb_build_object('on', p_on));
+end;
+$$;
+
+
+--
 -- Name: set_store_staff(uuid, uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9618,6 +9711,29 @@ $$;
 
 
 --
+-- Name: store_name_key(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_name_key(p_name text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    AS $$
+  select regexp_replace(lower(coalesce(p_name, '')), '[^a-z0-9]+', '', 'g')
+$$;
+
+
+--
+-- Name: store_requests_enabled(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_requests_enabled() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select s.store_requests_on from public.system_settings s where s.id), true)
+$$;
+
+
+--
 -- Name: store_visit_alert(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10071,6 +10187,53 @@ begin
   return saved;
 end;
 $_$;
+
+
+--
+-- Name: submit_store_request(text, text, text, double precision, double precision); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  me uuid := auth.uid();
+  nm text := btrim(coalesce(p_name, ''));
+  ad text := btrim(coalesce(p_address, ''));
+  new_id uuid;
+begin
+  if me is null or not exists (
+    select 1 from public.profiles p where p.id = me and p.is_active and public.is_field_role(p.role)
+  ) then
+    raise exception 'Only field staff can suggest a store';
+  end if;
+  if not public.store_requests_enabled() then
+    raise exception 'Suggesting a store is switched off right now';
+  end if;
+  if length(nm) < 2 or length(nm) > 160 then
+    raise exception 'Type the store''s name';
+  end if;
+  if length(ad) < 3 or length(ad) > 400 then
+    raise exception 'Type the store''s address';
+  end if;
+  if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
+    raise exception 'The map link did not give a position';
+  end if;
+  if (select count(*) from public.store_requests r where r.user_id = me and r.status = 'pending') >= 5 then
+    raise exception 'You already have 5 stores waiting for the office. Wait for an answer first';
+  end if;
+  if exists (select 1 from public.store_requests r
+             where r.user_id = me and r.status = 'pending'
+               and public.store_name_key(r.name) = public.store_name_key(nm)) then
+    raise exception 'You already sent that store. The office has not answered yet';
+  end if;
+  insert into public.store_requests (user_id, name, address, map_link, lat, lng)
+  values (me, nm, ad, left(p_link, 2000), p_lat, p_lng)
+  returning id into new_id;
+  return new_id;
+end;
+$$;
 
 
 --
@@ -11794,6 +11957,7 @@ CREATE TABLE public.system_settings (
     force_app_after_hours integer DEFAULT 24 NOT NULL,
     location_off_alert_minutes integer DEFAULT 15 NOT NULL,
     force_app_at_once boolean DEFAULT true NOT NULL,
+    store_requests_on boolean DEFAULT true NOT NULL,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
     CONSTRAINT system_settings_id_check CHECK (id),
@@ -11841,6 +12005,13 @@ COMMENT ON COLUMN public.system_settings.location_off_alert_minutes IS 'Minutes 
 --
 
 COMMENT ON COLUMN public.system_settings.force_app_at_once IS 'On: a phone app older than the newest published build must be replaced at once (0119).';
+
+
+--
+-- Name: COLUMN system_settings.store_requests_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.store_requests_on IS 'On: merchandisers and marketers can suggest a store with a Google Maps link, for an admin to approve (0121).';
 
 
 --
@@ -13180,6 +13351,36 @@ CREATE TABLE public.store_google_spots (
 --
 
 COMMENT ON TABLE public.store_google_spots IS 'Where Google puts each store (0114): used when the pin says off site.';
+
+
+--
+-- Name: store_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_requests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    name text NOT NULL,
+    address text NOT NULL,
+    map_link text,
+    lat double precision NOT NULL,
+    lng double precision NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    outlet_id uuid,
+    already_added boolean DEFAULT false NOT NULL,
+    decision_note text,
+    decided_by uuid,
+    decided_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT store_requests_address_check CHECK (((length(address) >= 3) AND (length(address) <= 400))),
+    CONSTRAINT store_requests_check CHECK ((public.text_is_clean(name) AND public.text_is_clean(address))),
+    CONSTRAINT store_requests_decision_note_check CHECK (((decision_note IS NULL) OR (length(decision_note) <= 400))),
+    CONSTRAINT store_requests_lat_check CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))),
+    CONSTRAINT store_requests_lng_check CHECK (((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))),
+    CONSTRAINT store_requests_map_link_check CHECK (((map_link IS NULL) OR (length(map_link) <= 2000))),
+    CONSTRAINT store_requests_name_check CHECK (((length(name) >= 2) AND (length(name) <= 160))),
+    CONSTRAINT store_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))
+);
 
 
 --
@@ -14525,6 +14726,14 @@ ALTER TABLE ONLY public.store_google_spots
 
 
 --
+-- Name: store_requests store_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_requests
+    ADD CONSTRAINT store_requests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: store_visits store_visits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15269,6 +15478,20 @@ CREATE INDEX store_counts_by_date ON public.store_counts USING btree (count_date
 --
 
 CREATE INDEX store_counts_by_outlet ON public.store_counts USING btree (outlet_id, count_date);
+
+
+--
+-- Name: store_requests_by_person; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX store_requests_by_person ON public.store_requests USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: store_requests_waiting; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX store_requests_waiting ON public.store_requests USING btree (created_at) WHERE (status = 'pending'::text);
 
 
 --
@@ -16547,6 +16770,30 @@ ALTER TABLE ONLY public.store_counts
 
 ALTER TABLE ONLY public.store_google_spots
     ADD CONSTRAINT store_google_spots_outlet_id_fkey FOREIGN KEY (outlet_id) REFERENCES public.outlets(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_requests store_requests_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_requests
+    ADD CONSTRAINT store_requests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+
+--
+-- Name: store_requests store_requests_outlet_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_requests
+    ADD CONSTRAINT store_requests_outlet_id_fkey FOREIGN KEY (outlet_id) REFERENCES public.outlets(id) ON DELETE SET NULL;
+
+
+--
+-- Name: store_requests store_requests_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_requests
+    ADD CONSTRAINT store_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
 
 --
@@ -17908,6 +18155,19 @@ CREATE POLICY store_google_spots_admin_read ON public.store_google_spots FOR SEL
 
 
 --
+-- Name: store_requests; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.store_requests ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: store_requests store_requests_read; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY store_requests_read ON public.store_requests FOR SELECT TO authenticated USING (((user_id = auth.uid()) OR public.is_admin() OR public.supervises_user(user_id)));
+
+
+--
 -- Name: store_visits; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -18899,6 +19159,14 @@ GRANT ALL ON FUNCTION public.day_kind(p_user uuid, p_day date) TO service_role;
 
 REVOKE ALL ON FUNCTION public.decide_leave(p_id uuid, p_approve boolean, p_note text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.decide_leave(p_id uuid, p_approve boolean, p_note text) TO authenticated;
+
+
+--
+-- Name: FUNCTION decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer) TO authenticated;
 
 
 --
@@ -20422,6 +20690,14 @@ GRANT ALL ON FUNCTION public.set_staff_outlets(p_user_id uuid, p_outlet_ids uuid
 
 
 --
+-- Name: FUNCTION set_store_requests_on(p_on boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_store_requests_on(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_store_requests_on(p_on boolean) TO authenticated;
+
+
+--
 -- Name: FUNCTION set_store_staff(p_outlet uuid, p_user uuid, p_on boolean); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20577,6 +20853,14 @@ GRANT ALL ON FUNCTION public.store_google_spot(p_outlet uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION store_requests_enabled(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_requests_enabled() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_requests_enabled() TO authenticated;
+
+
+--
 -- Name: FUNCTION store_visit_alert(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20629,6 +20913,14 @@ GRANT ALL ON FUNCTION public.submit_count_sheet(p_outlet_id uuid, p_path text, p
 REVOKE ALL ON FUNCTION public.submit_store_count(p_outlet_id uuid, p_lines jsonb, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_photo_path text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.submit_store_count(p_outlet_id uuid, p_lines jsonb, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_photo_path text) TO authenticated;
 GRANT ALL ON FUNCTION public.submit_store_count(p_outlet_id uuid, p_lines jsonb, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_photo_path text) TO service_role;
+
+
+--
+-- Name: FUNCTION submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) TO authenticated;
 
 
 --
@@ -21242,6 +21534,13 @@ GRANT SELECT ON TABLE public.store_coverage TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.store_google_spots TO authenticated;
+
+
+--
+-- Name: TABLE store_requests; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.store_requests TO authenticated;
 
 
 --

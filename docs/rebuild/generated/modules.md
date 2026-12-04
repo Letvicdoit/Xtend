@@ -2217,6 +2217,12 @@ The server geocodes a few at a time; this keeps each request short.
 
 Exports: `StoreImporter`
 
+## `src/components/admin/store-requests-panel.tsx`
+
+The switch: can staff suggest a store from their phones?
+
+Exports: `AdminStoreRequest`, `StoreRequestsSwitch`, `RequestCard`
+
 ## `src/components/admin/store-staff.tsx`
 
 One field person as Store allocation sees them (staff_allocation).
@@ -2640,6 +2646,12 @@ Exports: `StartStore`, `StartStoreSheet`
 The rule the server applies to a typed product name.
 
 Exports: `SheetProduct`, `CountLine`, `StoreCountForm`
+
+## `src/components/field/store-request-form.tsx`
+
+Suggest a store: its Google Maps link, name and address. The office approves it.
+
+Exports: `StoreRequestRow`, `StoreRequestForm`, `StoreRequestList`
 
 ## `src/components/field/store-visits.tsx`
 

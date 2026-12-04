@@ -2275,6 +2275,10 @@ reached from the home week row, History ("Your month") and You.
 
 ---
 
+### 11.x Add a store (`/field/store-request`, migration 0121)
+
+On **You**, a "Stores" section with a row **Add a store** appears only while `store_requests_enabled()` is true. The page (field roles only) is a `SheetScreen` titled "Add a store" with a header of the person's name and "Waiting for the office". With the switch off it says "Adding a store is not open right now. Ask your supervisor." and shows only the list. Otherwise: a form with **Google Maps link** (url keyboard; help: "In Google Maps open the store, press Share, then Copy link."), **Store name**, **Address**, and a full-width **Send to the office** button. `POST /api/store-requests` (field roles, rate limited like map lookups) reads the position from the link (`placeFromMapLink`), saves with `submit_store_request` (5 waiting at most, the same name not twice while waiting, a position required) and tells the admins and the person's supervisor ("<name> suggested a store"). Success: "Sent. You will get a message when the office answers." Below, **Your stores sent**: cards with the name, a badge (Waiting / Approved / Not added), the address, the office's note and when it was sent. The admin approves or declines on `/admin/store-requests`; an approved store is added to Outlets and allocated to the sender, who gets a notification.
+
 ## 12. Field screens summary (build checklist)
 
 | Path | Who | Notes |

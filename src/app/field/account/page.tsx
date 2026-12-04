@@ -57,6 +57,9 @@ export default async function AccountPage() {
     supabase.rpc('unread_messages'),
   ])
   const unreadMessages = (unread as number | null) ?? 0
+  // Whether the office has switched on suggesting a store (0121).
+  const { data: storeRequestsOn } = await supabase.rpc('store_requests_enabled')
+  const storeRequests = storeRequestsOn === true
   // Their own working hours (0100), or their store's before that ran.
   const start = session.profile.shift_start ?? outlet?.shift_start ?? '08:00'
   const end = session.profile.shift_end ?? outlet?.shift_end ?? '18:00'
@@ -160,6 +163,20 @@ export default async function AccountPage() {
               hasTemplate={(sheet[2].count ?? 0) > 0 || (sheet[3].count ?? 0) > 0}
               month={countMonth(businessDate)}
             />
+          </section>
+        )}
+
+        {storeRequests && (
+          <section className="space-y-3">
+            <SectionHeader title="Stores" />
+            <Link href="/field/store-request" className="block">
+              <TaskRow
+                icon={<MapPin className="h-5 w-5" />}
+                title="Add a store"
+                meta="Found a store that is not on Xtend? Send its Google Maps link, name and address."
+                trailing={<span className="text-xs font-semibold text-brand">Open</span>}
+              />
+            </Link>
           </section>
         )}
 

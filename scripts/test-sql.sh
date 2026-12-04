@@ -139,5 +139,6 @@ run supabase/migrations/0117_error_log.sql
 run supabase/migrations/0118_no_location_alert.sql
 run supabase/migrations/0119_force_app_at_once.sql
 run supabase/migrations/0120_live_monitor.sql
+run supabase/migrations/0121_store_requests.sql
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql 2>&1 | grep -E 'NOTICE|ERROR' | sed 's/^psql:[^ ]*: //'
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_counts.sql 2>&1 | grep -E 'NOTICE|ERROR|PASSED' | sed 's/^psql:[^ ]*: //'

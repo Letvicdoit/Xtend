@@ -999,5 +999,26 @@ end $$;
 reset role;
 delete from public.ai_knowledge;
 
+-- Store requests (0121): staff see their own, an admin all; nobody writes directly.
+reset role;
+delete from public.store_requests;
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'bala', false);
+select public.submit_store_request('RLS Test Store', '1 Test Road, Lagos', null, 6.5, 3.3);
+select assert((select count(*) from public.store_requests) = 1, 'rls: a person sees their own store request');
+select set_config('request.jwt.claim.sub', :'tunde', false);
+select assert((select count(*) from public.store_requests) = 0, 'rls: other staff do not see it');
+select set_config('request.jwt.claim.sub', :'boss', false);
+select assert((select count(*) from public.store_requests where name = 'RLS Test Store') = 1, 'rls: an admin sees every store request');
+do $$
+begin
+  insert into public.store_requests (user_id, name, address, lat, lng) values (auth.uid(), 'Direct', 'Direct road', 1, 1);
+  perform assert(false, 'rls: nobody adds a store request directly');
+exception when insufficient_privilege then
+  perform assert(true, 'rls: nobody adds a store request directly');
+end $$;
+reset role;
+delete from public.store_requests;
+
 reset role;
 select 'ALL RLS CHECKS PASSED';
