@@ -50,6 +50,29 @@ the old app).
 
 ---
 
+## 2026-12-04
+
+### Staff can suggest a store; you approve it and it is allocated to them (migration 0121)
+- **What was done:** merchandisers and marketers now have **You → Add a store**
+  on their phones. They paste the store's Google Maps link and type its name
+  and address. You and their supervisor get a notification. On the new
+  **Store requests** page (Setup menu, admins) you check the pin on Google
+  Maps, set the store's area (150 m unless you change it) and press
+  **Approve and allocate**: the store is added to Outlets and allocated to
+  the person who sent it, and they get a message. **Decline** adds nothing and
+  sends your note. If the store name is already added (spacing and capitals
+  ignored), nothing is added twice: they are allocated to the existing store.
+  A switch at the top of Store requests turns the whole feature on or off.
+  Off: staff no longer see **Add a store** and new requests are refused;
+  requests already sent can still be answered. Each person can have 5 waiting.
+- **The impact:** stores found in the field reach Xtend without you typing
+  them, and the person who found it is the one allocated, so their clock-in
+  and store check-ins work there at once.
+- **What you need to do:** run migration `0121_store_requests.sql` in
+  Supabase, deploy, and give the people the new app page (it is part of the
+  web app, no new phone build). It is on by default; use the switch on Store
+  requests to turn it off.
+
 ## 2026-12-02
 
 ### Store search ignores spaces, and the same store cannot be added twice (no migration)

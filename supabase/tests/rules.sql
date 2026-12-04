@@ -6302,6 +6302,7 @@ begin
     -- Rows for the two tables the earlier tests leave empty.
     insert into public.assistant_conversations (user_id, title) values (boss, 'Test run questions');
     insert into public.location_off_spells (user_id, started_at, ended_at) values (ada, now() - interval '1 hour', now());
+    insert into public.store_requests (user_id, name, address, lat, lng) values (ada, 'Test Run Request', '1 Test Road', 6.5, 3.3);
     insert into public.follow_sessions (watcher_id, subject_id, expires_at, ended_at, end_reason)
     values (boss, ada, now(), now(), 'stopped');
     insert into public.field_corrections (user_id, action, reason, requested_by, status, done_at)
@@ -8109,6 +8110,131 @@ begin
     end;
   exception when others then
     if sqlerrm <> 'monitor-0120-done' then raise; end if;
+  end;
+
+  -- 0121: staff suggest a store, the admin approves it. Rolled back.
+  begin
+    declare
+      sup uuid := gen_random_uuid();
+      pe uuid := gen_random_uuid();
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      rid uuid;
+      rid2 uuid;
+      res jsonb;
+      oid uuid;
+      n integer;
+    begin
+      insert into auth.users (id, email) values (sup, 'sr.sup@xpel.ng'), (pe, 'sr.pe@xpel.ng');
+      insert into public.profiles (id, full_name, email, role) values (sup, 'SR Sup', 'sr.sup@xpel.ng', 'supervisor');
+      insert into public.profiles (id, full_name, email, role, supervisor_id, push_exempt)
+      values (pe, 'SR Person', 'sr.pe@xpel.ng', 'marketer', sup, true);
+
+      perform act_as(pe);
+      rid := public.submit_store_request('  Just Rite Ogba ', '124 Oba Akran Ave, Lagos', 'https://maps.app.goo.gl/x', 6.6, 3.34);
+      perform assert((select name from public.store_requests where id = rid) = 'Just Rite Ogba', 'store request 0121: a person sends a store, name tidied');
+      begin
+        perform public.submit_store_request('justriteogba', 'Somewhere road', null, 6.6, 3.34);
+        perform assert(false, 'store request 0121: the same store is not sent twice');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'You already sent that store%', 'store request 0121: the same store is not sent twice');
+      end;
+      begin
+        perform public.submit_store_request('X', 'Somewhere road', null, 6.6, 3.34);
+        perform assert(false, 'store request 0121: a name is needed');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Type the store''s name', 'store request 0121: a name is needed');
+      end;
+      begin
+        perform public.submit_store_request('Some Store', 'Somewhere road', null, null, null);
+        perform assert(false, 'store request 0121: a position is needed');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'The map link did not give a position', 'store request 0121: a position is needed');
+      end;
+      for n in 1..4 loop
+        perform public.submit_store_request('Limit Store ' || n, 'Limit road ' || n, null, 6.6, 3.34);
+      end loop;
+      begin
+        perform public.submit_store_request('Limit Store 9', 'Limit road 9', null, 6.6, 3.34);
+        perform assert(false, 'store request 0121: five waiting at most');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'You already have 5 stores waiting%', 'store request 0121: five waiting at most');
+      end;
+
+      -- Staff and supervisors cannot answer.
+      begin
+        perform public.decide_store_request(rid, true);
+        perform assert(false, 'store request 0121: staff cannot approve');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can answer a store request', 'store request 0121: staff cannot approve');
+      end;
+      perform act_as(sup);
+      perform assert((select count(*) from public.store_requests where user_id = pe) = 5, 'store request 0121: five waiting for the person');
+      begin
+        perform public.decide_store_request(rid, true);
+        perform assert(false, 'store request 0121: a supervisor cannot approve');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can answer a store request', 'store request 0121: a supervisor cannot approve');
+      end;
+
+      -- Approved: the store is added and allocated.
+      perform act_as(boss_id);
+      res := public.decide_store_request(rid, true, 'Welcome', 120);
+      oid := (res->>'outlet_id')::uuid;
+      perform assert(oid is not null and not (res->>'already_added')::boolean, 'store request 0121: approving adds the store');
+      perform assert((select geofence_radius_m from public.outlets where id = oid) = 120
+                     and (select lat from public.outlets where id = oid) = 6.6, 'store request 0121: at the link''s position with the chosen area');
+      perform assert(exists (select 1 from public.staff_outlets where user_id = pe and outlet_id = oid),
+        'store request 0121: and it is allocated to the person who sent it');
+      perform assert((select status from public.store_requests where id = rid) = 'approved', 'store request 0121: the request is marked approved');
+      begin
+        perform public.decide_store_request(rid, false);
+        perform assert(false, 'store request 0121: answered once only');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'That request has already been answered', 'store request 0121: answered once only');
+      end;
+      perform assert(exists (select 1 from public.audit_log where action = 'store_request.approve' and target_id = rid), 'store request 0121: the answer is audited');
+
+      -- The same store again, by name: allocated to the existing one, not added twice.
+      perform act_as(pe);
+      rid2 := public.submit_store_request('JUST-RITE  OGBA', 'Another address', null, 6.7, 3.4);
+      perform act_as(boss_id);
+      delete from public.staff_outlets where user_id = pe and outlet_id = oid;
+      res := public.decide_store_request(rid2, true);
+      perform assert((res->>'outlet_id')::uuid = oid and (res->>'already_added')::boolean, 'store request 0121: an existing store is not added twice');
+      perform assert((select count(*) from public.outlets where public.store_name_key(name) = 'justriteogba') = 1, 'store request 0121: still one store of that name');
+      perform assert(exists (select 1 from public.staff_outlets where user_id = pe and outlet_id = oid), 'store request 0121: the person is allocated to the existing store');
+
+      -- Declined.
+      select id into rid from public.store_requests where name = 'Limit Store 1';
+      res := public.decide_store_request(rid, false, 'Already covered');
+      perform assert((select status from public.store_requests where id = rid) = 'rejected'
+                     and (select decision_note from public.store_requests where id = rid) = 'Already covered'
+                     and not exists (select 1 from public.outlets where name = 'Limit Store 1'),
+        'store request 0121: declining adds nothing and keeps the note');
+
+      -- Switched off.
+      perform public.set_store_requests_on(false);
+      perform act_as(pe);
+      perform assert(not public.store_requests_enabled(), 'store request 0121: the switch shows to the phone');
+      begin
+        perform public.submit_store_request('Off Store', 'Off road', null, 6.6, 3.34);
+        perform assert(false, 'store request 0121: off means no new requests');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Suggesting a store is switched off%', 'store request 0121: off means no new requests');
+      end;
+      begin
+        perform public.set_store_requests_on(true);
+        perform assert(false, 'store request 0121: staff cannot switch it');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'store request 0121: staff cannot switch it');
+      end;
+      perform act_as(boss_id);
+      perform public.set_store_requests_on(true);
+      perform assert(public.store_requests_enabled(), 'store request 0121: an admin switches it back on');
+      raise exception 'storereq-0121-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'storereq-0121-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

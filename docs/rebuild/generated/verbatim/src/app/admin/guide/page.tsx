@@ -699,6 +699,18 @@ export default async function AdminGuidePage() {
         </GuideSection>
 
         <GuideSection topic={T.setup} intro="The Setup part of the menu.">
+          <p className="font-semibold">Stores sent by staff (Store requests)</p>
+          <p>
+            <Ui>Store requests</Ui> (migration 0121): a merchandiser or marketer who finds a store that is not on Xtend
+            opens <Ui>You</Ui> then <Ui>Add a store</Ui> on their phone, pastes its Google Maps link and types its name and
+            address. You and their supervisor get a notification. On <Ui>Store requests</Ui> check the pin (the link goes
+            to Google Maps), set the store&apos;s area (150 m unless you change it), and press <Ui>Approve and allocate</Ui>:
+            the store is added to Outlets and allocated to the person who sent it, and they are told. If the same store
+            name is already added (spacing and capitals ignored), nobody is added twice: they are allocated to the
+            existing store. <Ui>Decline</Ui> adds nothing and sends your note. The switch at the top turns the feature off
+            for everyone (staff no longer see <Ui>Add a store</Ui>) and back on; requests already sent can still be
+            answered. Each person can have 5 waiting at a time.
+          </p>
           <p className="font-semibold">Add a store (Outlets)</p>
           <Steps
             items={[

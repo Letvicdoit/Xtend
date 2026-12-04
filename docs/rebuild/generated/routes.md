@@ -2,7 +2,7 @@
 
 # API routes
 
-145 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+148 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1158,6 +1158,39 @@ const schema = z.object({
 ```
 - Tables and views: `staff_roles`
 
+## `POST /api/admin/store-requests/[id]`
+
+- File: `src/app/api/admin/store-requests/[id]/route.ts`
+- Who: ['admin']
+
+The admin approves or declines a suggested store (decide_store_request,
+0121: the store is added and allocated in one step, and audited there).
+The person who sent it is told.
+
+```ts
+const schema = z.object({
+  approve: z.boolean(),
+  note: z.string().trim().max(400).optional(),
+  radius: z.number().int().min(25).max(2000).default(150),
+})
+```
+
+- Database functions: `decide_store_request`
+- Tables and views: `store_requests`
+
+## `PATCH /api/admin/store-requests`
+
+- File: `src/app/api/admin/store-requests/route.ts`
+- Who: ['admin']
+
+Switches "staff can suggest a store" on or off (set_store_requests_on, 0121; audited there).
+
+```ts
+const schema = z.object({ on: z.boolean() })
+```
+
+- Database functions: `set_store_requests_on`
+
 ## `POST /api/admin/support/[id]/reply`
 
 - File: `src/app/api/admin/support/[id]/reply/route.ts`
@@ -2284,6 +2317,27 @@ table, read as the caller, has said which file it is.
 
 - Database functions: `business_date`, `my_outlets`
 - Tables and views: `count_sheet_templates`, `reports`
+
+## `POST /api/store-requests`
+
+- File: `src/app/api/store-requests/route.ts`
+- Who: FIELD_ROLES
+
+A merchandiser or marketer suggests a store: its Google Maps link, name
+and address. The position is read from the link here; the admin approves
+or declines it on Store requests (decide_store_request, migration 0121),
+and an approved store is allocated to the person who sent it. The admins
+and the person's supervisor are told.
+
+```ts
+const schema = z.object({
+  link: z.string().trim().min(3, 'Paste the store’s Google Maps link').max(2000),
+  name: thingName(160, 'store name'),
+  address: address.refine((v) => (v ?? '').trim().length >= 3, 'Type the store’s address'),
+})
+```
+
+- Database functions: `store_requests_enabled`, `submit_store_request`
 
 ## `POST /api/support/[id]/message`
 

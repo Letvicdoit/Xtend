@@ -2,7 +2,7 @@
 
 # Pages
 
-68 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+70 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -298,6 +298,12 @@ On screen: Sign in to Xtend without typing your password. If your role uses two-
 
 On screen: Merchandisers count every product on the Xpel stock count sheet: how many are in the back store and on the shop floor, the expiry date, and how many sold since their last count. They count when a supervisor asks, and at the end of every month. Marketers count too, unless an admin switches them off.
 
+## `/admin/store-requests` — Store requests — Xtend
+
+- File: `src/app/admin/store-requests/page.tsx`
+- Who: ['admin']
+- Components: `admin/page-kit`, `admin/store-requests-panel`, `ui/badge`
+
 ## `/admin/supervisor-guide` — Supervisor guide — Xtend
 
 - File: `src/app/admin/supervisor-guide/page.tsx`
@@ -485,6 +491,14 @@ Metrics. Both work offline and are sent when there is signal.
 How far back a report can be written (0094, report_days_back()).
 
 On screen: Write it the same evening, or the next morning before you clock in. Pick the day you visited the stores.
+
+## `/field/store-request` — Add a store — Xtend
+
+- File: `src/app/field/store-request/page.tsx`
+- Who: FIELD_ROLES
+- Components: `field/screen`, `field/store-request-form`, `ui/alert`
+
+On screen: Found a store that is not on Xtend? Send its Google Maps link, name and address. When the office approves it, it is added and put in your stores, and you get a message.
 
 ## `/field/support` — Message support — Xtend
 

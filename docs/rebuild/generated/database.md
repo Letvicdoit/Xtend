@@ -1004,6 +1004,28 @@ Policies:
 Policies:
 - `store_google_spots_admin_read` SELECT to authenticated: using `is_admin()`
 
+### `store_requests`
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| id | uuid(uuid) |  | gen_random_uuid() |
+| user_id | uuid(uuid) |  |  |
+| name | text(text) |  |  |
+| address | text(text) |  |  |
+| map_link | text(text) | yes |  |
+| lat | double precision(float8) |  |  |
+| lng | double precision(float8) |  |  |
+| status | text(text) |  | 'pending'::text |
+| outlet_id | uuid(uuid) | yes |  |
+| already_added | boolean(bool) |  | false |
+| decision_note | text(text) | yes |  |
+| decided_by | uuid(uuid) | yes |  |
+| decided_at | timestamp with time zone(timestamptz) | yes |  |
+| created_at | timestamp with time zone(timestamptz) |  | now() |
+
+Policies:
+- `store_requests_read` SELECT to authenticated: using `((user_id = auth.uid()) OR is_admin() OR supervises_user(user_id))`
+
 ### `store_visits`
 
 | Column | Type | Null | Default |
@@ -1126,6 +1148,7 @@ Policies:
 | force_app_after_hours | integer(int4) |  | 24 |
 | location_off_alert_minutes | integer(int4) |  | 15 |
 | force_app_at_once | boolean(bool) |  | true |
+| store_requests_on | boolean(bool) |  | true |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1594,6 +1617,7 @@ Policies:
 - `day_kind(p_user uuid, p_day date)` → text · definer · 0059_schedules_leave.sql
 - `dearmor(text)` → bytea
 - `decide_leave(p_id uuid, p_approve boolean, p_note text)` → jsonb · definer · 0072_hr_role.sql
+- `decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer)` → jsonb · definer · 0121_store_requests.sql
 - `decrypt(bytea, bytea, text)` → bytea
 - `decrypt_iv(bytea, bytea, bytea, text)` → bytea
 - `default_work_days()` → smallint[] · 0059_schedules_leave.sql
@@ -1798,7 +1822,7 @@ Policies:
 - `request_phone_check(p_user uuid)` → uuid · definer · 0026_phone_evidence.sql
 - `request_store_count(p_user_ids uuid[], p_due_date date, p_note text)` → uuid · definer · 0046_role_store_counts.sql
 - `reset_category_keys()` → text[] · 0066_test_mode_reset.sql
-- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0115_location_off.sql
+- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0121_store_requests.sql
 - `reset_files_done(p_bucket text, p_names text[])` → integer · definer · 0066_test_mode_reset.sql
 - `reset_files_next(p_limit integer)` → TABLE(bucket text, name text) · definer · 0066_test_mode_reset.sql
 - `reset_files_pending()` → integer · definer · 0066_test_mode_reset.sql
@@ -1834,6 +1858,7 @@ Policies:
 - `set_my_avatar(p_path text)` → void · definer · 0062_user_activity.sql
 - `set_schedule_override(p_user uuid, p_day date, p_working boolean, p_note text)` → uuid · definer · 0059_schedules_leave.sql
 - `set_staff_outlets(p_user_id uuid, p_outlet_ids uuid[])` → SETOF uuid · definer · 0011_store_allocation.sql
+- `set_store_requests_on(p_on boolean)` → void · definer · 0121_store_requests.sql
 - `set_store_staff(p_outlet uuid, p_user uuid, p_on boolean)` → boolean · definer · 0097_allocate_from_store.sql
 - `set_work_pattern(p_users uuid[], p_days smallint[])` → integer · definer · 0059_schedules_leave.sql
 - `shift_end_for(p_user uuid)` → time without time zone · definer · 0100_shift_times_per_person.sql
@@ -1853,6 +1878,8 @@ Policies:
 - `start_store_of(p_device jsonb)` → uuid · 0101_start_day_at_a_store.sql
 - `store_count_status()` → jsonb · definer · 0020_count_requests.sql
 - `store_google_spot(p_outlet uuid)` → TABLE(lat double precision, lng double precision) · definer · 0114_store_google_check.sql
+- `store_name_key(p_name text)` → text · 0121_store_requests.sql
+- `store_requests_enabled()` → boolean · definer · 0121_store_requests.sql
 - `store_visit_alert()` → trigger · definer · 0016_visits_without_allocation.sql
 - `store_visit_close_stale()` → trigger · definer · 0086_close_stale_visit_on_check_in.sql
 - `store_visit_enforce()` → trigger · definer · 0060_marketer_visits_reports.sql
@@ -1861,6 +1888,7 @@ Policies:
 - `store_visits_today()` → SETOF store_visit_detail · definer · 0016_visits_without_allocation.sql
 - `submit_count_sheet(p_outlet_id uuid, p_path text, p_file_name text)` → uuid · definer · 0064_count_sheets_any_time_report_files.sql
 - `submit_store_count(p_outlet_id uuid, p_lines jsonb, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_photo_path text)` → integer · definer · 0040_xpel_count_sheet.sql
+- `submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision)` → uuid · definer · 0121_store_requests.sql
 - `supervises_user(target uuid)` → boolean · definer · 0017_supervisor_manages_staff.sql
 - `supervisor_covers(p_supervisor uuid, p_user uuid)` → boolean · definer · 0067_report_photos_offline.sql
 - `support_assignees(p_thread uuid)` → TABLE(user_id uuid, full_name text, role user_role) · definer · 0053_support_notifications.sql

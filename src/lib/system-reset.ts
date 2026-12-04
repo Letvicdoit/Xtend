@@ -120,7 +120,7 @@ export const RESET_CATEGORIES: ResetCategory[] = [
     key: 'stores',
     label: 'Stores (outlets)',
     line: 'Every store and its X Metrics enrolment.',
-    tables: ['outlets', 'xm_stores'],
+    tables: ['store_requests', 'outlets', 'xm_stores'],
     requires: {
       keys: ['visits_places', 'stock_counts', 'xm', 'teams'],
       note: 'Stores also clears the visits, counts, X Metrics records and allocations for those stores. Clock-ins and reports are kept without a store name.',
