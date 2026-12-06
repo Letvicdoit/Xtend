@@ -19,6 +19,7 @@ import { OffSiteSheet } from '@/components/field/off-site-sheet'
 import { googleSaysAtStore } from '@/lib/site-check'
 import { offSite as offSiteFrom, offSiteFromServer, type OffSite, type SiteStore } from '@/lib/on-site'
 import { processSelfie } from '@/lib/image'
+import { imageExt, imageType } from '@/lib/image-type'
 import { supabase } from '@/lib/supabase/client'
 import { checkPhoto } from '@/lib/offline/sync'
 import { formatLagos, lagosDateString, metres } from '@/lib/utils'
@@ -115,11 +116,11 @@ async function uploadVisitSelfie(photo: Blob, step: (label: string) => void) {
   if (!user) throw new Error('Signed out')
 
   const id = uuid()
-  const selfie_path = `${user.id}/${id}.jpg`
-  const thumb_path = `${user.id}/${id}_thumb.jpg`
-  const up1 = await client.storage.from('selfies').upload(selfie_path, full, { contentType: 'image/jpeg', upsert: true })
+  const selfie_path = `${user.id}/${id}.${imageExt(full.type)}`
+  const thumb_path = `${user.id}/${id}_thumb.${imageExt(thumb.type)}`
+  const up1 = await client.storage.from('selfies').upload(selfie_path, full, { contentType: imageType(full.type), upsert: true })
   if (up1.error) throw new Error(up1.error.message)
-  const up2 = await client.storage.from('selfies').upload(thumb_path, thumb, { contentType: 'image/jpeg', upsert: true })
+  const up2 = await client.storage.from('selfies').upload(thumb_path, thumb, { contentType: imageType(thumb.type), upsert: true })
   if (up2.error) throw new Error(up2.error.message)
 
   step('Checking the photo')

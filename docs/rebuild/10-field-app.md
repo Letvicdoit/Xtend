@@ -955,9 +955,15 @@ switched off by the office (0111, `profiles.hold_clock_out = false`),
    arrives, re-read the location ("Checking your location again") and
    re-geocode.
 2. "Compressing your selfie": `processSelfie` (`src/lib/image.ts`): width
-   min(640, source) keeping aspect; JPEG quality from 0.82 down in steps of
-   0.12 (not below ~0.35) until ≤ **150 KB**; plus a **200×200** cover-crop
-   thumbnail at quality 0.7.
+   min(640, source) keeping aspect; **WebP** where the phone can make one
+   (`canMakeWebp()`: a 2×2 canvas asked for `image/webp` must really come back
+   as `image/webp`, because Safari/iPhone returns a PNG), else JPEG; quality
+   from 0.82 down in steps of 0.12 (not below ~0.35) until ≤ **110 KB** (WebP)
+   or **150 KB** (JPEG); plus a **200×200** cover-crop thumbnail at quality 0.7
+   in the same format. Files are named by their real format
+   (`<id>.webp` / `<id>_thumb.webp`, else `.jpg`) with the matching content
+   type (`imageExt`/`imageType`, `src/lib/image-type.ts`); the database does
+   not depend on the ending, and older `.jpg` selfies stay as they are.
 3. "Sending": `submitOrQueue({ kind: 'clock', … })`. The job carries type,
    lat, lng, accuracy_m, address, place_name, place_source,
    `client_captured_at` = the fix's capture time, selfie and thumb blobs, and
@@ -2019,7 +2025,7 @@ role name or the base label). Sections:
   because this photo is for recognition only, not attendance.
 - Non-image: "Choose an image file."; over **20 MB**: "That image is too
   large. Pick a smaller one."
-- Processed with `processSelfie` (640 px, ≤ 150 KB), uploaded to bucket
+- Processed with `processSelfie` (640 px, WebP ≤ 110 KB or JPEG ≤ 150 KB), uploaded to bucket
   **`avatars`** at `{uid}/{Date.now()}.jpg` (no upsert), then RPC
   `set_my_avatar(p_path)`. Errors "The photo could not be saved. Check your
   connection and try again." / "The photo could not be saved. Try again."

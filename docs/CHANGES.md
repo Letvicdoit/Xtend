@@ -50,6 +50,24 @@ the old app).
 
 ---
 
+## 2026-12-06
+
+### Selfies are saved smaller, as WebP (no migration, no new app build)
+- **What was done:** the selfie taken for clocking in and out, and for
+  checking in and out of a store, is now compressed on the phone into a WebP
+  picture (about a third smaller than the JPEG it was before, at most about
+  110 KB, 640 pixels wide, plus the small thumbnail) before it is uploaded
+  and stored. iPhones cannot make WebP in the app, so they keep sending JPEG
+  as before (Xtend checks what the phone really produced). Profile photos
+  follow the same rule. Older selfies stay as they are.
+- **The impact:** less mobile data for staff on poor connections, faster
+  uploads from the field, and less storage used on your server over time.
+  The admin pages, the photo check and exports work with both formats.
+  Report, stock-count and place-naming photos are unchanged for now.
+- **What you need to do:** deploy. The phone app loads Xtend from your
+  website, so Android phones start using WebP as soon as they open the app
+  after the deploy. Nothing else to run.
+
 ## 2026-12-04
 
 ### Staff can suggest a store; you approve it and it is allocated to them (migration 0121)

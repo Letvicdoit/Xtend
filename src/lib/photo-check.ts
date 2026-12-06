@@ -1,3 +1,4 @@
+import { sniffImageType } from '@/lib/image-type'
 import 'server-only'
 import Anthropic from '@anthropic-ai/sdk'
 import { anthropicKey } from '@/lib/ai/config'
@@ -126,7 +127,7 @@ export async function judgePhoto(image: ArrayBuffer, kind: PhotoKind): Promise<P
             type: 'image',
             source: {
               type: 'base64',
-              media_type: 'image/jpeg',
+              media_type: sniffImageType(new Uint8Array(image, 0, Math.min(image.byteLength, 16))),
               data: Buffer.from(image).toString('base64'),
             },
           },
