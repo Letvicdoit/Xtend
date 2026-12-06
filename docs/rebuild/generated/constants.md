@@ -244,6 +244,7 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 
 - `SELFIE_WIDTH` = `640`
 - `SELFIE_MAX_BYTES` = `150 * 1024`
+- `SELFIE_WEBP_MAX_BYTES` = `110 * 1024` — WebP is smaller for the same look, so its ceiling is lower.
 - `THUMB_SIZE` = `200`
 
 ## `src/lib/integrity-review.ts`

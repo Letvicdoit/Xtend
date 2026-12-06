@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Camera, ImageUp, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { processSelfie } from '@/lib/image'
+import { imageExt, imageType } from '@/lib/image-type'
 import { CameraCapture } from '@/components/field/camera-capture'
 import { cn } from '@/lib/utils'
 
@@ -51,10 +52,10 @@ export function ProfilePhoto({
       const { data: auth } = await client.auth.getUser()
       if (!auth.user) throw new Error('You are signed out. Sign in and try again.')
       const { full } = await processSelfie(photo)
-      const path = `${auth.user.id}/${Date.now()}.jpg`
+      const path = `${auth.user.id}/${Date.now()}.${imageExt(full.type)}`
       const { error: upload } = await client.storage
         .from('avatars')
-        .upload(path, full, { contentType: 'image/jpeg', upsert: false })
+        .upload(path, full, { contentType: imageType(full.type), upsert: false })
       if (upload) throw new Error('The photo could not be saved. Check your connection and try again.')
       const { error: set } = await client.rpc('set_my_avatar', { p_path: path })
       if (set) throw new Error('The photo could not be saved. Try again.')

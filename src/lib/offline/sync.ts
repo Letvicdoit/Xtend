@@ -1,5 +1,6 @@
 'use client'
 
+import { imageExt, imageType } from '@/lib/image-type'
 import { supabase } from '@/lib/supabase/client'
 import { REPORT_FILE_BUCKET } from '@/lib/report-files'
 import {
@@ -106,17 +107,18 @@ export async function checkPhoto(
 async function uploadSelfie(userId: string, full: Blob, thumb: Blob) {
   const client = supabase()
   const id = uuid()
-  const selfie_path = `${userId}/${id}.jpg`
-  const thumb_path = `${userId}/${id}_thumb.jpg`
+  // WebP where the phone made one, JPEG where it could not (2026-12-06).
+  const selfie_path = `${userId}/${id}.${imageExt(full.type)}`
+  const thumb_path = `${userId}/${id}_thumb.${imageExt(thumb.type)}`
 
   const a = await client.storage.from('selfies').upload(selfie_path, full, {
-    contentType: 'image/jpeg',
+    contentType: imageType(full.type),
     upsert: true,
   })
   if (a.error) throw new Error(a.error.message)
 
   const b = await client.storage.from('selfies').upload(thumb_path, thumb, {
-    contentType: 'image/jpeg',
+    contentType: imageType(thumb.type),
     upsert: true,
   })
   if (b.error) throw new Error(b.error.message)

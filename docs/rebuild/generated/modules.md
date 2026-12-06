@@ -804,12 +804,21 @@ token, because it tells an outsider what to aim at.
 
 Exports: `HealthConfigured`, `healthBody`
 
+## `src/lib/image-type.ts`
+
+Which picture format a stored selfie is in (2026-12-06). Selfies are saved
+as WebP where the phone can make one (about a third smaller than JPEG at
+the same look) and as JPEG where it cannot (iPhones' web view makes no
+WebP), so the file's name and type follow what it really is. Pure, so
+scripts/check-webp.ts can test it.
+
+Exports: `SelfieType`, `imageExt`, `imageType`, `sniffImageType`
+
 ## `src/lib/image.ts`
 
-640px wide under a 150kb ceiling, plus a 200x200 thumbnail. Both are
-produced on the handset: staff pay for their own data.
+WebP is smaller for the same look, so its ceiling is lower.
 
-Exports: `SELFIE_WIDTH`, `SELFIE_MAX_BYTES`, `THUMB_SIZE`, `ProcessedSelfie`, `processSelfie`, `processReportPhoto`
+Exports: `SELFIE_WIDTH`, `SELFIE_MAX_BYTES`, `SELFIE_WEBP_MAX_BYTES`, `THUMB_SIZE`, `canMakeWebp`, `ProcessedSelfie`, `processSelfie`, `processReportPhoto`
 
 ## `src/lib/integrity-review.ts`
 
