@@ -350,15 +350,16 @@ export default async function AdminGuidePage() {
 
         <GuideSection topic={T.movement} intro="Where staff are during their shift.">
           <p>
-            <Ui>Clock-in photos</Ui> (under <Ui>Attendance</Ui> in the menu): everyone&apos;s clock-in and clock-out
-            selfie for the last 7 days (or Today, 3 or 14 days), a column a day, with the time under each. Find
-            someone by name. Click a name to open that person&apos;s whole record: every clock-in, clock-out and
-            store check-in and check-out between two days (up to 31 at a time), by day, with the store, where the
-            phone was and whether it was at the store. Click a photo to open it full size. <Ui>Download photos and
-            record</Ui> gives a ZIP with the pictures (named by day and time) and a <Ui>record.csv</Ui> listing each
-            one; <Ui>Print or save as PDF</Ui> prints the page. Photos are kept 14 days and then deleted, so older
-            days show the record without the picture. Every download is written to the audit log. A supervisor sees
-            only their own team.
+            <Ui>Photos</Ui> (under <Ui>Attendance</Ui> in the menu): every clock-in, clock-out, store check-in and
+            store check-out photo of everyone for the last 7 days (or Today, 3 or 14 days), a column a day, with
+            the time under each. Find someone by name. Click a name to open that person&apos;s whole record: all
+            four kinds of photo between two days (up to 31 at a time), by day, with the store, where the phone was
+            and whether it was at the store, and the daily reports they wrote. Click a photo to open it full size.{' '}
+            <Ui>Download report (PDF)</Ui> gives a branded report with their written reports and the pictures;{' '}
+            <Ui>Photos and lists (ZIP)</Ui> gives the pictures (named by day and time) with <Ui>record.csv</Ui> and{' '}
+            <Ui>reports.csv</Ui> for Excel; <Ui>Print or save as PDF</Ui> prints the page. Photos are kept 14 days and
+            then deleted, so older days show the record without the picture. Every download is written to the audit
+            log. A supervisor sees only their own team.
           </p>
           <p>
             <Ui>Live monitor</Ui> (migration 0120): one page for &quot;where is everybody, and are they all
