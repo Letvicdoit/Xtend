@@ -4,6 +4,7 @@ import { apiError, requireApiSession, dbErrorMessage } from '@/lib/auth'
 import { audit } from '@/lib/audit'
 import { address, thingName } from '@/lib/fields'
 import { duplicateStoreMessage } from '@/lib/outlet-duplicates'
+import { sameName } from '@/lib/outlet-search'
 
 const schema = z.object({
   name: thingName(160, 'store name').optional(),
@@ -27,7 +28,13 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 
     const supabase = await createServerSupabase()
     if (parsed.data.name) {
-      const duplicate = await duplicateStoreMessage(supabase, parsed.data.name, id)
+      // Only when the name itself is being changed to one already taken. The
+      // form sends the name with every save, so a store that already shares
+      // its name with another (added before this check existed) could not
+      // save its location or radius, only be renamed away from the clash.
+      const { data: current } = await supabase.from('outlets').select('name').eq('id', id).maybeSingle()
+      const renamed = !current || !sameName((current as { name: string }).name, parsed.data.name)
+      const duplicate = renamed ? await duplicateStoreMessage(supabase, parsed.data.name, id) : null
       if (duplicate) return Response.json({ error: duplicate, duplicate: true }, { status: 409 })
     }
     const { error } = await supabase.from('outlets').update(parsed.data).eq('id', id)

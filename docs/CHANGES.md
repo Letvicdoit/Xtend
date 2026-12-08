@@ -50,6 +50,18 @@ the old app).
 
 ---
 
+## 2026-12-08
+
+### Saving a store that shares its name with another
+- **What was done:** when two stores had the same name (spacing and
+  punctuation ignored, for example "Market Square, Delta Mall" and "Market
+  Square Delta Mall"), saving changes to either one failed with "is already
+  added", even when the name was not touched. The check now runs only when
+  the name is actually being changed to one already taken.
+- **The impact:** you can save a store's location, address and radius again.
+- **What you need to do:** redeploy Xtend in Dokploy. Then open Outlets,
+  search "delta mall", and delete or merge the extra copy so only one is left.
+
 ## 2026-12-06
 
 ### Selfies are saved smaller, as WebP (no migration, no new app build)
