@@ -76,7 +76,7 @@ export function AdminFrame({
           box of its own to scroll inside, which held the page back when it was
           touched); the account block stays at the bottom of the screen. */}
       <div className="lg:flex lg:min-h-dvh">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card print:hidden lg:flex">
           <div className="px-5 pb-4 pt-6">
             <Brand />
           </div>
@@ -107,7 +107,7 @@ export function AdminFrame({
             </Link>
           )}
           {/* Phone and tablet: a top bar with the menu as a drop-down. */}
-          <header className="safe-top sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur lg:hidden">
+          <header className="safe-top sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur print:hidden lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <Brand />
               <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export function AdminFrame({
           </header>
 
           {/* Desktop: search on the left; alerts, who is signed in and a quick action on the right. */}
-          <div className="hidden flex-wrap items-center justify-between gap-4 px-6 pb-1 pt-5 lg:flex">
+          <div className="hidden flex-wrap items-center justify-between gap-4 px-6 pb-1 pt-5 print:hidden lg:flex">
             <form action="/admin/users" className="relative min-w-48 flex-1 max-w-sm">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input

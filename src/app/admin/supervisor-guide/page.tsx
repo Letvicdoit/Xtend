@@ -186,6 +186,13 @@ export default async function SupervisorGuidePage() {
 
         <GuideSection topic={T.movement} intro="Where your team is during the shift.">
           <p>
+            <Ui>Clock-in photos</Ui> (under <Ui>Attendance</Ui>) shows your team&apos;s clock-in and clock-out selfies
+            for the last 7 days, a column a day. Click a name for that person&apos;s whole record (every clock-in,
+            clock-out and store check-in and check-out, by day, up to 31 days), then{' '}
+            <Ui>Download photos and record</Ui> for a ZIP with the pictures and a list, or{' '}
+            <Ui>Print or save as PDF</Ui>. Photos are kept 14 days.
+          </p>
+          <p>
             <Ui>Live monitor</Ui> lists your team on shift with where each one is, whether they are on the
             move, still, not heard (phone off, no data or the app closed) or have location off, how long ago they
             were last heard, their battery and whether data is on. It judges on the last 15 minutes (choose 10 or 30)

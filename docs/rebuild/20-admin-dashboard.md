@@ -82,6 +82,7 @@ Groups and items, exactly in this order (label, path, icon, flags):
 | | Guide | `/admin/supervisor-guide` | BookOpen | supervisorOnly |
 | Attendance | Attendance | `/admin/attendance` | ClipboardList | — |
 | | Live monitor | `/admin/monitor` | Radio | — |
+| | Clock-in photos | `/admin/photos` | Camera | — |
 | | Movement | `/admin/tracking` | Route | — |
 | | Store visits | `/admin/visits` | MapPin | — |
 | | Marketer reports | `/admin/marketer-reports` | FileText | — |
@@ -417,6 +418,14 @@ The "Your team" section is the plain statement of supervisor rights: they can ad
 - A supervisor's menu shows "Guide" linking here; an admin's does not, but an admin can open the URL and sees the "You are an admin" note.
 
 ---
+
+## 6b. Clock-in photos — `/admin/photos` and `/admin/photos/[id]` (admins, supervisors, HR; menu → Attendance → Clock-in photos)
+
+**List** (`src/app/admin/photos/page.tsx`): "Clock-in photos"; chips Today / 3 / 7 / 14 days (`?days=`, default 7) and a name search (`?q=`). A table, a row per person (sticky name link) and a column per day (newest first): the clock-in and clock-out thumbnails (56 px, `thumb_path`, else the selfie) with "In 08:12" / "Out 17:30" under each, a dash for a day without a clock-in, a broken-image icon when the photo is gone. Read through `attendance_detail` with the caller's own session (RLS: an admin all, a supervisor their team); signed links via `signSelfies`. A name opens the record; a cell opens it at that day.
+
+**Record** (`src/app/admin/photos/[id]/page.tsx`): the person's name, role and "<from> to <to> · N photos"; **Download photos and record** and **Print or save as PDF** (`print:hidden` on the menu and bars, so a printed page is the record only); chips 1/3/7/14 days and a from/to date form (31 days at most, never the future; `recordRange`, `src/lib/photo-range.ts`); a section per day (newest first, anchor `#d<date>`) with a grid of cards: the photo (opens full size in a new tab) or "Photo no longer kept" (photos are kept 14 days, 0067), "<Clock-in|Clock-out|Store check-in|Store check-out> · 08:12", the store, where the phone was, a badge "At the store" / "Away from the store · 300 m" / "Location too rough". Clock-ins and clock-outs come from `attendance_detail`, store check-ins and check-outs from `store_visit_detail` (`loadPhotoRecord`, `src/lib/photo-record.ts`).
+
+**Download** (`GET /api/admin/export/photos/[id]?from&to`): a ZIP (`JSZip`, stored not compressed) with `photos/<date>_<HHMM Lagos>_<event>_<n>.<webp|jpg>` (photos read with the caller's session from the `selfies` bucket, six at a time, over 2 MB skipped) and `record.csv` (BOM, columns Date, Time, What, Store, Where, Status, Metres from the store, Photo file; "photo no longer kept" where gone). More than 400 photos is refused. Audited as `export.photo_record` with the days and counts.
 
 ## 7. Attendance — `/admin/attendance`
 

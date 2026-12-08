@@ -2,7 +2,7 @@
 
 # Pages
 
-70 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+72 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -253,6 +253,27 @@ On screen: Load the July customer list, or paste your own — names and addresse
 - File: `src/app/admin/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
 - Components: `admin/overview-view`, `admin/live-locations`, `admin/overview-charts`
+
+## `/admin/photos/[id]` — Photo record — Xtend
+
+- File: `src/app/admin/photos/[id]/page.tsx`
+- Who: ['admin', 'supervisor', 'hr']
+- Components: `ui/badge`, `ui/button`, `admin/print-button`
+
+One person's whole record of photos: every clock-in, clock-out, store
+check-in and check-out between two days, by day, with where and when.
+It can be downloaded (the photos and the list) or printed.
+
+On screen: No clock-ins, clock-outs or store visits in these days.
+
+## `/admin/photos` — Clock-in photos — Xtend
+
+- File: `src/app/admin/photos/page.tsx`
+- Who: ['admin', 'supervisor', 'hr']
+- Components: `admin/page-kit`
+
+Everyone's clock-in and clock-out photos for the last days (7 by
+default), a column a day. A name opens that person's whole record.
 
 ## `/admin/places` — Places — Xtend
 

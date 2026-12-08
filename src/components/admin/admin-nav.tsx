@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Activity, BadgeCheck, BarChart3, Bell, BookOpen, Bot, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, FileClock, FileText, Gauge, Headset, LayoutDashboard, MapPin, MapPinned, Menu, MessageSquareText, MessagesSquare, PackageSearch, PhoneOff, Radio, RefreshCw, Route, Search, ShieldAlert, Siren, Store, UserCog, Users, UsersRound, Wrench, X, type LucideIcon } from 'lucide-react'
+import { Activity, BadgeCheck, Camera, BarChart3, Bell, BookOpen, Bot, CalendarCheck, CalendarDays, ChevronDown, ClipboardList, FileClock, FileText, Gauge, Headset, LayoutDashboard, MapPin, MapPinned, Menu, MessageSquareText, MessagesSquare, PackageSearch, PhoneOff, Radio, RefreshCw, Route, Search, ShieldAlert, Siren, Store, UserCog, Users, UsersRound, Wrench, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { xmMenuItem, XM_ALL_ON } from '@/lib/metrics/features'
 
@@ -31,6 +31,7 @@ const GROUPS: { title: string | null; links: NavLink[] }[] = [
     title: 'Attendance',
     links: [
       { href: '/admin/attendance', label: 'Attendance', icon: ClipboardList, adminOnly: false },
+      { href: '/admin/photos', label: 'Clock-in photos', icon: Camera, adminOnly: false },
       { href: '/admin/monitor', label: 'Live monitor', icon: Radio, adminOnly: false },
       { href: '/admin/tracking', label: 'Movement', icon: Route, adminOnly: false },
       { href: '/admin/visits', label: 'Store visits', icon: MapPin, adminOnly: false },

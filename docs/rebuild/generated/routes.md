@@ -2,7 +2,7 @@
 
 # API routes
 
-149 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+150 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -369,6 +369,14 @@ own team; anyone else is "not found".
 
 One person's journey, as on the Movement page: stops, travel and silences.
 - Tables and views: `profiles`
+
+## `GET /api/admin/export/photos/[id]`
+
+- File: `src/app/api/admin/export/photos/[id]/route.ts`
+- Who: ['admin', 'supervisor', 'hr']
+
+A photo this big is not a selfie: left out rather than filling the server's memory.
+- Tables and views: `profiles`, `selfies`
 
 ## `GET /api/admin/export/visits/[format]`
 
