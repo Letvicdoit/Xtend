@@ -1139,6 +1139,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Attendance layout**: the "Not clocked in today" and "Late today" panels move below the Day by day list (`src/app/admin/attendance/page.tsx`) | none |
 | 2026-12-09 | **Attendance Day by day shows only people who clocked in**: `loadAttendance` keeps `r.present` rows when no status button is chosen; absent and leave stay under their status buttons and the "Not clocked in today" panel | none |
 | 2026-12-08 | **Store save with a shared name**: `PATCH /api/admin/outlets/[id]` runs the duplicate-name check only when the name changes (compares with the stored name via `sameName`), so stores that already shared a name can still save their location | none |
 | 2026-12-06 | **Selfies saved as WebP**: `processSelfie` (`src/lib/image.ts`) makes the clock-in/out and store check-in/out selfie and thumbnail as WebP (≤ 110 KB) where the phone's browser really produces `image/webp` (`canMakeWebp()`; Safari/iPhone hands back a PNG, so it falls back to JPEG ≤ 150 KB). `src/lib/image-type.ts` (`imageExt`, `imageType`, `sniffImageType`): uploads in `offline/sync.ts`, `store-visits.tsx` and `profile-photo.tsx` name and type the file by what it is; the photo check tells the AI the format read from the bytes. Report, count and place photos stay JPEG (report photo names are fixed to `.jpg` by 0067). New check `scripts/check-webp.ts` | — |

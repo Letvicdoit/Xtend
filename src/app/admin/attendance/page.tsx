@@ -183,28 +183,6 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
 
       <AttendanceStats summary={summary} endsToday={filter.to === today} />
 
-      {filter.to === today && todayRecords.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <TodayPanel
-            title="Not clocked in today"
-            icon={UserX}
-            tone="bad"
-            note={onShift ? `${onShift} on shift now` : undefined}
-            empty="Everybody expected today has clocked in."
-            items={notIn.map((r) => todayItem(r, person.get(r.userId)?.outletName ?? 'No store'))}
-          />
-          <TodayPanel
-            title="Late today"
-            icon={AlarmClock}
-            tone="warn"
-            empty="Nobody was late today."
-            items={lateToday.map((r) =>
-              todayItem(r, `In at ${clock(r.inMinutes)}${r.minutesLate ? `, ${lateness(r.minutesLate)} late` : ''} · ${r.outletName ?? 'No store'}`),
-            )}
-          />
-        </div>
-      )}
-
       <WorthALook items={worryItems} />
 
       {!single && days.length <= GRID_MAX_DAYS && (
@@ -231,6 +209,28 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         />
         <AttendanceTable rows={tableRows} people={tablePeople} total={shown.length} visits={visitsByDay} />
       </section>
+
+      {filter.to === today && todayRecords.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <TodayPanel
+            title="Not clocked in today"
+            icon={UserX}
+            tone="bad"
+            note={onShift ? `${onShift} on shift now` : undefined}
+            empty="Everybody expected today has clocked in."
+            items={notIn.map((r) => todayItem(r, person.get(r.userId)?.outletName ?? 'No store'))}
+          />
+          <TodayPanel
+            title="Late today"
+            icon={AlarmClock}
+            tone="warn"
+            empty="Nobody was late today."
+            items={lateToday.map((r) =>
+              todayItem(r, `In at ${clock(r.inMinutes)}${r.minutesLate ? `, ${lateness(r.minutesLate)} late` : ''} · ${r.outletName ?? 'No store'}`),
+            )}
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -50,6 +50,15 @@ the old app).
 
 ---
 
+## 2026-12-09 (Attendance layout)
+
+### "Not clocked in today" and "Late today" now sit under Day by day
+- **What was done:** the two panels moved from above the calendar to below
+  the Day by day list.
+- **The impact:** the Attendance page opens on the figures, the calendar and
+  the list of who clocked in; the long not-clocked-in list is at the bottom.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration.
+
 ## 2026-12-09
 
 ### Attendance lists only people who clocked in
