@@ -303,6 +303,12 @@ export default async function SupervisorGuidePage() {
             a name or phone number, or deactivate someone who has left (their history stays).
           </p>
           <p>
+            <Ui>Store requests</Ui>: when someone on your team suggests a store from their phone, it appears
+            here (and you get a notification). Check the name and the map link, then <Ui>Approve</Ui> to add
+            the store and put it in that person&apos;s stores, or decline it with a note. You only see your own
+            team&apos;s requests.
+          </p>
+          <p>
             <Ui>Store allocation</Ui>: choose which stores each person works (after <Ui>Allocate stores</Ui>,
             type part of a shop&apos;s name or address in <Ui>Search shops</Ui> to find it). A merchandiser&apos;s clock-in
             is measured against their store, so keep it right. Once someone has stores allocated, they

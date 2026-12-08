@@ -12,7 +12,8 @@ export const metadata = { title: 'Store requests — Xtend' }
 type Row = Omit<AdminStoreRequest, 'person'> & { user: { full_name: string } | { full_name: string }[] | null }
 
 export default async function StoreRequestsPage() {
-  await requireSession(['admin'])
+  const session = await requireSession(['admin', 'supervisor'])
+  const isAdmin = session.profile.role === 'admin'
   const supabase = await createServerSupabase()
   const [{ data, error }, { data: setting }] = await Promise.all([
     supabase
@@ -34,12 +35,14 @@ export default async function StoreRequestsPage() {
       <PageHeader
         eyebrow="Stores"
         title="Store requests"
-        note="Stores that merchandisers and marketers found and sent from their phones. Approve one and it is added to Outlets and allocated to the person who sent it."
+        note="Stores that merchandisers and marketers found and sent from their phones. Approve one and it is added to Outlets and allocated to the person who sent it. Supervisors answer the requests of their own team."
       />
 
-      <Panel icon={MapPinned} title="Switch" note="Turn it off to stop staff sending new stores. Requests already sent can still be answered.">
-        <StoreRequestsSwitch on={setting ? setting.store_requests_on : null} />
-      </Panel>
+      {isAdmin && (
+        <Panel icon={MapPinned} title="Switch" note="Turn it off to stop staff sending new stores. Requests already sent can still be answered.">
+          <StoreRequestsSwitch on={setting ? setting.store_requests_on : null} />
+        </Panel>
+      )}
 
       {error && <p className="text-sm text-destructive">The requests could not load. Run migration 0121 in Supabase, then refresh.</p>}
 

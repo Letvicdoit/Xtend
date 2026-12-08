@@ -10,13 +10,13 @@ const schema = z.object({
 })
 
 /**
- * The admin approves or declines a suggested store (decide_store_request,
- * 0121: the store is added and allocated in one step, and audited there).
+ * An admin, or the sender's own supervisor (0122), approves or declines a
+ * suggested store (decide_store_request, 0121: the store is added and allocated in one step, and audited there).
  * The person who sent it is told.
  */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await requireApiSession(['admin'])
+    const session = await requireApiSession(['admin', 'supervisor'])
     const { id } = await ctx.params
     const parsed = schema.safeParse(await request.json().catch(() => null))
     if (!parsed.success) {

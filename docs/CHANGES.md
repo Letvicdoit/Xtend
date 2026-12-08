@@ -50,6 +50,19 @@ the old app).
 
 ---
 
+## 2026-12-09 (Supervisors approve stores)
+
+### A supervisor approves or declines their own team's store requests (migration 0122)
+- **What was done:** a supervisor can now answer a store suggested by someone
+  on their own team: Approve adds the store (or uses the existing one) and
+  allocates it to that person; Decline adds nothing and sends a note. Store
+  requests is now in the supervisor's menu. A supervisor never sees another
+  team's requests. The on/off switch stays with admins.
+- **The impact:** stores are added faster, without waiting for an admin. The
+  supervisor already got the notification when the request was sent.
+- **What you need to do:** run `supabase/migrations/0122_supervisor_approves_store.sql`
+  on the VPS, then redeploy Xtend in Dokploy.
+
 ## 2026-12-09 (Supervisor welcome tour)
 
 ### A short tour for supervisors on their first sign-in

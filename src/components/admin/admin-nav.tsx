@@ -71,7 +71,7 @@ const GROUPS: { title: string | null; links: NavLink[] }[] = [
     title: 'Setup',
     links: [
       { href: '/admin/outlets', label: 'Outlets', icon: Store, adminOnly: false },
-      { href: '/admin/store-requests', label: 'Store requests', icon: MapPinned, adminOnly: true },
+      { href: '/admin/store-requests', label: 'Store requests', icon: MapPinned, adminOnly: false },
       { href: '/admin/places', label: 'Places', icon: MapPinned, adminOnly: true },
       { href: '/admin/audit', label: 'Audit log', icon: FileClock, adminOnly: true },
       { href: '/admin/activity', label: 'Activity log', icon: Activity, adminOnly: true },
