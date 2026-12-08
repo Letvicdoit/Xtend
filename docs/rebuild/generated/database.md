@@ -1617,7 +1617,7 @@ Policies:
 - `day_kind(p_user uuid, p_day date)` → text · definer · 0059_schedules_leave.sql
 - `dearmor(text)` → bytea
 - `decide_leave(p_id uuid, p_approve boolean, p_note text)` → jsonb · definer · 0072_hr_role.sql
-- `decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer)` → jsonb · definer · 0121_store_requests.sql
+- `decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer)` → jsonb · definer · 0122_supervisor_approves_store.sql
 - `decrypt(bytea, bytea, text)` → bytea
 - `decrypt_iv(bytea, bytea, bytea, text)` → bytea
 - `default_work_days()` → smallint[] · 0059_schedules_leave.sql

@@ -1,5 +1,7 @@
 'use client'
 
+import { AttendanceStrip } from '@/components/admin/attendance-strip'
+import type { StripDay } from '@/lib/attendance-strip'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -77,6 +79,7 @@ export function StaffManager({
   initialSearch = '',
   startCreating = false,
   photos = {},
+  strips = {},
   newStaffOutletIds,
   roles = [],
 }: {
@@ -102,6 +105,8 @@ export function StaffManager({
   startCreating?: boolean
   /** Signed links to profile photos (037), by person. */
   photos?: Record<string, string>
+  /** The last 7 days of attendance, by person, under each row. */
+  strips?: Record<string, StripDay[]>
 }) {
   const hasPush = useMemo(() => new Set(notified), [notified])
   const isField = (role: string) => role === 'merchandiser' || role === 'marketer'
@@ -706,6 +711,7 @@ export function StaffManager({
                     <PersonPhoto name={person.full_name} url={photos[person.id]} />
                     <PersonName person={person} />
                   </span>
+                  {isField(person.role) && strips[person.id] && <AttendanceStrip personId={person.id} days={strips[person.id]} />}
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground">
                   {person.email}
@@ -894,6 +900,7 @@ export function StaffManager({
                   <p className="truncate font-semibold"><PersonName person={person} /></p>
                   <p className="truncate text-xs text-muted-foreground">{person.email}</p>
                   <p className="text-xs text-muted-foreground">{person.phone ?? 'No phone'}</p>
+                  {isField(person.role) && strips[person.id] && <AttendanceStrip personId={person.id} days={strips[person.id]} />}
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   {person.is_active ? (

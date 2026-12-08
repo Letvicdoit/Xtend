@@ -653,8 +653,13 @@ export default async function AdminGuidePage() {
           </p>
           <GuideShot src="/guide/admin-add-staff.png" alt="The Add staff form" width={1932} height={504} caption="Staff → Add staff" />
           <p>
-            <Ui>Teams</Ui>: pick a category, tick people (or <Ui>Select all shown</Ui>), choose a supervisor
-            and click <Ui>Assign to supervisor</Ui>. <Ui>Roles</Ui>: add a role with its own name (such as
+            <Ui>Teams</Ui>: for a whole group use <Ui>Everyone at once</Ui>: pick <Ui>All marketers</Ui>,{' '}
+            <Ui>All merchandisers</Ui> or <Ui>Everyone</Ui>, in all stores or at one store, choose the supervisor and
+            press the button (you confirm once). No names to tick. People who join later are not added by
+            themselves: run it again. To pick by name instead, pick a category, tick people (or{' '}
+            <Ui>Select all shown</Ui>), choose a supervisor and click <Ui>Assign to supervisor</Ui>. Under each person
+            on <Ui>Teams</Ui> and <Ui>Staff</Ui> you see their last 7 days of attendance (a square a day; tap one to
+            open that day), and the supervisor sees the same for their team. <Ui>Roles</Ui>: add a role with its own name (such as
             Account Receivable) that works like one of the built-in ones, and switch off stock counts for a
             role (<Ui>Who takes stock counts</Ui>, also on <Ui>Stock count</Ui>): Marketers off means no Count
             tab, count-due banner or count sheet in their app. <Ui>Store allocation</Ui>: which stores each

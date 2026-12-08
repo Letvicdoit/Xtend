@@ -132,6 +132,28 @@ the old app).
 - **What you need to do:** redeploy Xtend in Dokploy. Then open Outlets,
   search "delta mall", and delete or merge the extra copy so only one is left.
 
+## 2026-12-08
+
+### Give a supervisor a whole group at once, and see attendance under each person (no migration)
+- **What was done:** on **Teams** there is a new **Everyone at once** panel.
+  Pick **All marketers**, **All merchandisers** or **Everyone (all stores)**,
+  choose "in all stores" or one store, choose the supervisor and press the
+  button. You confirm once and everyone in that group is put on the
+  supervisor's team, with no names ticked. Picking a store covers the people
+  whose home store it is and the people allocated to it. People already on
+  another supervisor's team are moved. Under each person on **Teams** and
+  **Staff** there is now a row of squares showing their last 7 days of
+  attendance (colour and a letter: L late, O off site, A not in, – day off,
+  Lv leave). Tap a square to open that day, or **All attendance**. A
+  supervisor sees the same squares for their own team.
+- **The impact:** setting up a supervisor with every marketer takes one tap
+  instead of ticking hundreds of names, and a supervisor sees how each person
+  has been doing without opening the Attendance page.
+- **What you need to do:** deploy. Note it is a one-time assignment: a
+  marketer who joins later is not added automatically, so run it again (or
+  put them on the team on Staff). Tell me if you want new people to join a
+  supervisor's team automatically.
+
 ## 2026-12-06
 
 ### Selfies are saved smaller, as WebP (no migration, no new app build)

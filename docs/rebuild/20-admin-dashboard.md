@@ -1695,6 +1695,8 @@ Their team only; can add merchandisers/marketers (and added roles based on them)
 
 ## 19. Teams — `/admin/teams` (admins only)
 
+**Everyone at once and attendance under each row (2026-12-08):** a panel at the top: choose *All marketers / All merchandisers / Everyone (all stores)*, *in all stores / at <store>* and a supervisor; the button reads "Assign all marketers" etc., asks "Yes, assign N people" once, then `PUT /api/admin/teams {scope:{role, outlet_id}, supervisor_id}` (`assignSupervisorToScope` in `src/lib/teams.ts`: active field staff of the role, at the store when one is chosen — home store or allocated — never the supervisor, 500 at a time through `assignSupervisor`, audited as `staff.assign_supervisor`). People who join later are not added. Under each person's row (Teams, and Staff for admins, HR and supervisors) `AttendanceStrip` shows the last 7 days as squares (colours and letters as the Attendance grid: L, O, A, –, Lv; each square opens `/admin/attendance/day`; "All attendance" opens `/admin/attendance?user_id=`), read through the caller's own session (`loadWeekStrips`, `src/lib/attendance-strip.ts`), so a supervisor sees only their team.
+
 Files: `src/app/admin/teams/page.tsx`, `src/components/admin/team-manager.tsx`. Title "Teams — Xtend". `requireSession(['admin'])`.
 
 Heading **"Teams"**: "Put merchandisers and marketers on a supervisor's team. A supervisor sees their team's attendance, reports and counts, and manages their accounts. Pick a category, tick several people (or select all shown) and move them at once."

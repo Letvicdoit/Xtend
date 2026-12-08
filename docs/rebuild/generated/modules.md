@@ -337,6 +337,12 @@ The longest range the Attendance and Analytics pages read at once.
 
 Exports: `MAX_RANGE_DAYS`, `GRID_MAX_DAYS`, `ReportFilter`, `parseReportFilter`, `reportQuery`, `Choices`, `loadChoices`, `peopleInScope`, `fetchEvents`, `Report`, `assemble`, `loadAttendance`, `loadAnalytics`
 
+## `src/lib/attendance-strip.ts`
+
+One small square: a day of one person's attendance.
+
+Exports: `StripDay`, `STRIP_DAYS`, `loadWeekStrips`
+
 ## `src/lib/attendance-writeup.ts`
 
 The written account of the attendance report: how the day (or the days)
@@ -1683,6 +1689,14 @@ what stays before anyone types RESET.
 
 Exports: `ResetCategoryKey`, `ResetCategory`, `RESET_CATEGORIES`, `RESET_KEYS`, `ADMIN_KEPT_TABLES`, `KEPT_TABLES`, `ALWAYS_KEPT`, `isResetKey`, `resolveCategories`, `addedBy`, `isEverything`, `categoryLabel`, `RESET_WORD`, `LIVE_WORDS`, `confirmMatches`, `ResetResult`, `ResetSummary`, `resetSummary`
 
+## `src/lib/team-scope.ts`
+
+"Everyone at once" for a supervisor's team (2026-12-08): all marketers,
+all merchandisers, everyone in every store, or everyone at one store,
+without ticking names. Pure, so scripts/check-team-scope.ts can test it.
+
+Exports: `ScopeRole`, `TeamScope`, `scopeWords`, `scopeRoles`, `chunk`
+
 ## `src/lib/teams.ts`
 
 Puts field staff on a supervisor's team, or takes them off it
@@ -1690,7 +1704,7 @@ Puts field staff on a supervisor's team, or takes them off it
 supervisor sight of somebody. The database trigger still refuses anyone
 who is not a supervisor or an admin as the supervisor.
 
-Exports: `assignSupervisor`
+Exports: `assignSupervisor`, `assignSupervisorToScope`
 
 ## `src/lib/tecno-video.ts`
 
@@ -1948,6 +1962,14 @@ data (through RLS) and passes it in.
 
 Exports: `AttendanceStats`, `TodayItem`, `TodayPanel`, `WorryItem`, `WorthALook`
 
+## `src/components/admin/attendance-strip.tsx`
+
+The last seven days of one person's attendance, a square a day under
+their row (the letter says what colour says: L late, O off site,
+A not in, – day off, Lv leave). A square opens that person's day.
+
+Exports: `AttendanceStrip`
+
 ## `src/components/admin/attendance-table.tsx`
 
 Their profile photo (a signed link), for the map; null for initials.
@@ -2004,6 +2026,19 @@ Exports: `DeleteForGoodDialog`
 ## `src/components/admin/excuse-timeline.tsx`
 
 Exports: `ExcuseTimeline`
+
+## `src/components/admin/fold-toggle.tsx`
+
+The collapse button on a section heading (SectionTitle). Collapsing hides
+what follows the heading in the page, and expanding shows it again; the
+choice is remembered on this browser, per page and heading.
+
+What counts as "what follows": the heading's following siblings, or, when
+the heading has none (it sits in a small wrapper of its own), the wrapper's.
+Done on the page itself rather than by wrapping the content, so every
+section keeps its own layout and nothing about the server pages changes.
+
+Exports: `FoldToggle`
 
 ## `src/components/admin/follow-live.tsx`
 
@@ -2238,6 +2273,12 @@ One field person as Store allocation sees them (staff_allocation).
 
 Exports: `StoreStaffPerson`, `StoreStaff`
 
+## `src/components/admin/supervisor-tour.tsx`
+
+Where it is in the menu on the left.
+
+Exports: `SupervisorTour`
+
 ## `src/components/admin/support-inbox.tsx`
 
 Exports: `ROLE`, `SENDER`, `Figure`, `ThreadRow`, `PanelInfo`, `PersonContext`
@@ -2258,7 +2299,7 @@ Exports: `ResetPanel`, `FinishFiles`, `GoLivePanel`
 
 The name shown: a role an admin added (042), or the built-in one.
 
-Exports: `TeamMember`, `TeamSupervisor`, `TeamManager`
+Exports: `TeamMember`, `TeamStore`, `TeamSupervisor`, `TeamManager`
 
 ## `src/components/admin/update-tools.tsx`
 
@@ -2667,6 +2708,15 @@ Exports: `StoreRequestRow`, `StoreRequestForm`, `StoreRequestList`
 One of the stores allocated to the person (my_visit_stores, 060).
 
 Exports: `VisitOutlet`, `VisitRow`, `StoreVisits`
+
+## `src/components/field/suggest-store-link.tsx`
+
+"Add or suggest a store", beside every place a store is picked: the store
+is not on the list, so send its Google Maps link, name and address to the
+office (the Add a store page). That page says so itself when the office has
+it switched off.
+
+Exports: `SuggestStoreLink`
 
 ## `src/components/field/support-chat.tsx`
 

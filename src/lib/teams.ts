@@ -3,6 +3,7 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { ApiError, dbErrorMessage, type Session } from '@/lib/auth'
 import { audit } from '@/lib/audit'
+import { chunk, scopeRoles, type TeamScope } from '@/lib/team-scope'
 
 /**
  * Puts field staff on a supervisor's team, or takes them off it
@@ -46,4 +47,41 @@ export async function assignSupervisor(
     count: ids.length,
   })
   return { updated: ids.length }
+}
+
+/**
+ * Puts everyone in a group on a supervisor's team in one step: all
+ * marketers, all merchandisers, everyone in every store, or everyone at one
+ * store (their own store or one they are allocated to). Only active field
+ * staff; never the supervisor themselves. People who join later are not
+ * included: run it again, or put them on the team on Staff.
+ */
+export async function assignSupervisorToScope(session: Session, scope: TeamScope, supervisorId: string | null) {
+  if (session.profile.role !== 'admin') {
+    throw new ApiError("Only an admin can change who somebody reports to.", 403)
+  }
+  const admin = createAdminSupabase()
+  const { data: people, error } = await admin
+    .from('profiles')
+    .select('id, outlet_id')
+    .in('role', scopeRoles(scope.role))
+    .eq('is_active', true)
+  if (error) throw new ApiError(dbErrorMessage(error, 'Those people could not be read. Try again.'), 400)
+
+  let ids = (people ?? []).map((p) => p.id as string)
+  if (scope.outlet_id) {
+    const { data: allocated, error: allocError } = await admin
+      .from('staff_outlets')
+      .select('user_id')
+      .eq('outlet_id', scope.outlet_id)
+    if (allocError) throw new ApiError(dbErrorMessage(allocError, 'That store could not be read. Try again.'), 400)
+    const here = new Set((allocated ?? []).map((a) => a.user_id as string))
+    ids = (people ?? []).filter((p) => p.outlet_id === scope.outlet_id || here.has(p.id as string)).map((p) => p.id as string)
+  }
+  ids = ids.filter((id) => id !== supervisorId)
+  let updated = 0
+  for (const part of chunk(ids, 500)) {
+    updated += (await assignSupervisor(session, part, supervisorId)).updated
+  }
+  return { updated }
 }
