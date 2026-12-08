@@ -366,6 +366,7 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 - `RECORD_MAX_DAYS` = `31` — The days, words and file names for the clock-in photo record (2026-12-10). Pure, so scripts/check-photo-record.ts can test it. / import { addDays, lagosDateString } from '@/lib/utils' Longest range shown or exported at once.
 - `RECORD_DEFAULT_DAYS` = `7` — Days shown when none is asked for.
 - `RANGE_CHOICES` = `[1, 3, 7, 14]`
+- `REPORT_RANGES` = `[1, 7, 14, 21, 28]` — The lengths offered for one person's report: today, a week, two, three or four weeks.
 - `RECORD_EVENT_WORDS` = `{ clock_in: 'Clock-in', clock_out: 'Clock-out', check_in: 'Store check-in', check_out: 'Store check-out', }`
 
 ## `src/lib/place-resolve.ts`

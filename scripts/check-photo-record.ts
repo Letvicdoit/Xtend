@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { RECORD_MAX_DAYS, recordFileName, recordRange } from '@/lib/photo-range'
+import { RECORD_MAX_DAYS, REPORT_RANGES, rangeLabel, recordFileName, recordRange } from '@/lib/photo-range'
 import { addDays, lagosDateString } from '@/lib/utils'
 
 let failed = 0
@@ -27,6 +27,10 @@ const long = recordRange('2020-01-01', today)
 check(long.from === addDays(today, -(RECORD_MAX_DAYS - 1)), 'a long range is cut to 31 days', long)
 check(recordRange(addDays(today, 5), addDays(today, 9)).to === today, 'the future is not asked for')
 check(recordRange('x', 'y', 'nonsense').from === d7.from, 'rubbish falls back to 7 days')
+check(REPORT_RANGES.join() === '1,7,14,21,28' && REPORT_RANGES.every((n) => n <= RECORD_MAX_DAYS), 'a report can be a week, two, three or four weeks')
+check(rangeLabel(1) === 'Today' && rangeLabel(7) === '1 week' && rangeLabel(21) === '3 weeks' && rangeLabel(10) === '10 days', 'the lengths are worded as weeks')
+const w3 = recordRange(null, null, '21')
+check(w3.from === addDays(today, -20) && w3.to === today, 'three weeks counts back 21 days from today', w3)
 const name = recordFileName({ date: '2026-12-01', at: '2026-12-01T07:12:00Z', event: 'clock_in', path: 'u/a.webp' }, 0)
 check(name === '2026-12-01_0812_clock-in_1.webp', 'a photo is named by day, Lagos time, what it is and its number', name)
 check(recordFileName({ date: 'd', at: '2026-12-01T07:12:00Z', event: 'check_out', path: 'u/a.jpg' }, 2).endsWith('_check-out_3.jpg'), 'a JPEG keeps .jpg')

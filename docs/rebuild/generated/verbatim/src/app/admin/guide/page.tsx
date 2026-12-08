@@ -353,8 +353,10 @@ export default async function AdminGuidePage() {
             <Ui>Photos</Ui> (under <Ui>Attendance</Ui> in the menu): every clock-in, clock-out, store check-in and
             store check-out photo of everyone for the last 7 days (or Today, 3 or 14 days), a column a day, with
             the time under each. Find someone by name. Click a name to open that person&apos;s whole record: all
-            four kinds of photo between two days (up to 31 at a time), by day, with the store, where the phone was
-            and whether it was at the store, and the daily reports they wrote. Click a photo to open it full size.{' '}
+            four kinds of photo between two days, by day, with the store, where the phone was
+            and whether it was at the store, and the daily reports they wrote. Choose the length of the
+            report with <Ui>Today</Ui>, <Ui>1 week</Ui>, <Ui>2 weeks</Ui>, <Ui>3 weeks</Ui> or <Ui>4 weeks</Ui>, or pick your own dates (31 days at most);
+            the PDF and the ZIP cover the days shown. Click a photo to open it full size.{' '}
             <Ui>Download report (PDF)</Ui> gives a branded report with their written reports and the pictures;{' '}
             <Ui>Photos and lists (ZIP)</Ui> gives the pictures (named by day and time) with <Ui>record.csv</Ui> and{' '}
             <Ui>reports.csv</Ui> for Excel; <Ui>Print or save as PDF</Ui> prints the page. Photos are kept 14 days and

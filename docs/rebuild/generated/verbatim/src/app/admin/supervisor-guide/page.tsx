@@ -188,7 +188,8 @@ export default async function SupervisorGuidePage() {
           <p>
             <Ui>Photos</Ui> (under <Ui>Attendance</Ui>) shows your team&apos;s clock-in, clock-out, store check-in and
             store check-out photos for the last 7 days, a column a day. Click a name for that person&apos;s whole
-            record (all four kinds of photo and their daily reports, by day, up to 31 days), then{' '}
+            record (all four kinds of photo and their daily reports, by day). Choose <Ui>1 week</Ui>, <Ui>2 weeks</Ui>,{' '}
+            <Ui>3 weeks</Ui> or <Ui>4 weeks</Ui> (or your own dates, 31 days at most), then{' '}
             <Ui>Download report (PDF)</Ui> for a report with the pictures, <Ui>Photos and lists (ZIP)</Ui> for the
             pictures and Excel lists, or <Ui>Print or save as PDF</Ui>. Photos are kept 14 days.
           </p>
