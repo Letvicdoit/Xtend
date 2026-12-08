@@ -5,6 +5,7 @@ import { AdminFrame } from '@/components/admin/admin-frame'
 import { AdminLocation } from '@/components/admin/admin-location'
 import { ActivityPing } from '@/components/activity-ping'
 import { ReconfirmDialog } from '@/components/reconfirm'
+import { SupervisorTour } from '@/components/admin/supervisor-tour'
 import { readXmFeatures } from '@/lib/metrics/features-server'
 
 export const dynamic = 'force-dynamic'
@@ -62,6 +63,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminLocation />
       <ActivityPing />
       <ReconfirmDialog />
+      {/* A supervisor's first sign-in: a short tour of the dashboard (037). */}
+      {session.profile.role === 'supervisor' && session.profile.onboarded_at === null && (
+        <SupervisorTour name={session.profile.full_name} />
+      )}
       {children}
     </AdminFrame>
   )

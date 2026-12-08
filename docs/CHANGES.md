@@ -50,6 +50,20 @@ the old app).
 
 ---
 
+## 2026-12-09 (Supervisor welcome tour)
+
+### A short tour for supervisors on their first sign-in
+- **What was done:** a supervisor who signs in to the dashboard for the first
+  time sees a short tour, one card per part of the dashboard: Overview,
+  Attendance, Live monitor and Movement, Store visits and Marketer reports,
+  Alerts, Messages, Staff and Store allocation, Schedules and Leave, Ask Xtend
+  and the Guide. Each card has Next, Back and Skip.
+- **The impact:** new supervisors learn what is where without being shown.
+  It shows once: finishing or skipping both mark it done. It reuses the same
+  "welcome done" mark the staff walkthrough uses, so supervisors who have
+  never had it marked will see it once after this update.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration.
+
 ## 2026-12-09 (Collapsible sections)
 
 ### Sections on the dashboard pages can be collapsed
