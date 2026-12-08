@@ -31,7 +31,7 @@ const GROUPS: { title: string | null; links: NavLink[] }[] = [
     title: 'Attendance',
     links: [
       { href: '/admin/attendance', label: 'Attendance', icon: ClipboardList, adminOnly: false },
-      { href: '/admin/photos', label: 'Clock-in photos', icon: Camera, adminOnly: false },
+      { href: '/admin/photos', label: 'Photos', icon: Camera, adminOnly: false },
       { href: '/admin/monitor', label: 'Live monitor', icon: Radio, adminOnly: false },
       { href: '/admin/tracking', label: 'Movement', icon: Route, adminOnly: false },
       { href: '/admin/visits', label: 'Store visits', icon: MapPin, adminOnly: false },

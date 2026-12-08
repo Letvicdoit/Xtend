@@ -376,7 +376,7 @@ One person's journey, as on the Movement page: stops, travel and silences.
 - Who: ['admin', 'supervisor', 'hr']
 
 A photo this big is not a selfie: left out rather than filling the server's memory.
-- Tables and views: `profiles`, `selfies`
+- Tables and views: `selfies`, `profiles`
 
 ## `GET /api/admin/export/visits/[format]`
 

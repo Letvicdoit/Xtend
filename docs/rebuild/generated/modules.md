@@ -681,6 +681,15 @@ The marketer's report as a file to download: PDF, Word or Excel.
 
 Exports: `MARKETER_REPORT_FORMATS`, `MarketerReportFormat`, `isMarketerReportFormat`, `renderMarketerReport`
 
+## `src/lib/export/photo-record-pdf.ts`
+
+A photo as a small JPEG the PDF can hold. The pictures are stored as
+WebP (2026-12-06), which a PDF cannot hold, so each is converted here
+with sharp (shipped with Next). Where sharp is not there, or a picture
+cannot be read, null: the page shows a grey box and the ZIP still has it.
+
+Exports: `pdfPhoto`, `PdfRecord`, `photoRecordPdf`
+
 ## `src/lib/export/render.ts`
 
 Rendered as a hyperlink in the link column when present.
@@ -1283,7 +1292,7 @@ Exports: `RECORD_MAX_DAYS`, `RECORD_DEFAULT_DAYS`, `RANGE_CHOICES`, `recordRange
 
 One photo of a person's record, with where and when it was taken.
 
-Exports: `RecordPhoto`, `RecordDay`, `loadPhotoRecord`
+Exports: `RecordPhoto`, `RecordDay`, `loadPhotoRecord`, `TeamPhoto`, `loadTeamPhotos`, `RecordReport`, `loadRecordReports`, `reportParts`
 
 ## `src/lib/place-resolve.ts`
 

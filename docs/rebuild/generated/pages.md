@@ -264,9 +264,9 @@ One person's whole record of photos: every clock-in, clock-out, store
 check-in and check-out between two days, by day, with where and when.
 It can be downloaded (the photos and the list) or printed.
 
-On screen: No clock-ins, clock-outs or store visits in these days.
+On screen: No clock-ins, clock-outs, store visits or reports in these days.
 
-## `/admin/photos` — Clock-in photos — Xtend
+## `/admin/photos` — Photos — Xtend
 
 - File: `src/app/admin/photos/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']

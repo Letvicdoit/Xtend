@@ -6,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { PrintButton } from '@/components/admin/print-button'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { RANGE_CHOICES, RECORD_EVENT_WORDS, loadPhotoRecord, recordRange } from '@/lib/photo-record'
+import { RANGE_CHOICES, RECORD_EVENT_WORDS, loadPhotoRecord, loadRecordReports, recordRange, reportParts } from '@/lib/photo-record'
 import { cn, formatLagos, longDate, metres } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -49,19 +49,23 @@ export default async function PhotoRecordPage({
 
   let days: Awaited<ReturnType<typeof loadPhotoRecord>> = []
   let failed = false
+  const reports = await loadRecordReports(supabase, id, range.from, range.to)
   try {
     days = await loadPhotoRecord(supabase, id, range.from, range.to)
   } catch {
     failed = true
   }
+  // A day with only a written report still shows.
+  const dates = [...new Set([...days.map((d) => d.date), ...reports.map((r) => r.date)])].sort((a, b) => (a < b ? 1 : -1))
   const total = days.reduce((n, d) => n + d.photos.length, 0)
   const exportHref = `/api/admin/export/photos/${id}?from=${range.from}&to=${range.to}`
+  const pdfHref = `${exportHref}&format=pdf`
   const span = (Date.parse(range.to) - Date.parse(range.from)) / 86_400_000 + 1
 
   return (
     <div className="space-y-5">
       <Link href="/admin/photos" className="text-xs font-semibold text-brand hover:underline print:hidden">
-        ← All clock-in photos
+        ← All photos
       </Link>
 
       <header className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -74,13 +78,18 @@ export default async function PhotoRecordPage({
             {!person.is_active && <Badge variant="destructive">Inactive</Badge>}
             <span>
               {longDate(range.from)} to {longDate(range.to)} · {total} {total === 1 ? 'photo' : 'photos'}
+              {reports.length > 0 && ` · ${reports.length} written ${reports.length === 1 ? 'report' : 'reports'}`}
             </span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <a href={exportHref} className={cn(buttonVariants(), 'h-11')}>
+          <a href={pdfHref} className={cn(buttonVariants(), 'h-11')}>
             <Download className="h-4 w-4" />
-            Download photos and record
+            Download report (PDF)
+          </a>
+          <a href={exportHref} className={cn(buttonVariants({ variant: 'outline' }), 'h-11')}>
+            <Download className="h-4 w-4" />
+            Photos and lists (ZIP)
           </a>
           <PrintButton />
         </div>
@@ -113,13 +122,15 @@ export default async function PhotoRecordPage({
 
       {failed && <p className="text-sm text-destructive">The record could not load. Refresh the page.</p>}
 
-      {!failed && days.length === 0 && (
+      {!failed && dates.length === 0 && (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No clock-ins, clock-outs or store visits in these days.
+          No clock-ins, clock-outs, store visits or reports in these days.
         </p>
       )}
 
-      {days.map((day) => (
+      {dates.map((date) => {
+        const day = days.find((d) => d.date === date) ?? { date, photos: [] }
+        return (
         <section key={day.date} id={`d${day.date}`} className="surface scroll-mt-4 space-y-3 break-inside-avoid p-4">
           <h2 className="flex flex-wrap items-baseline justify-between gap-2 text-base font-bold">
             {longDate(day.date)}
@@ -127,6 +138,18 @@ export default async function PhotoRecordPage({
               Open the day
             </Link>
           </h2>
+          {reports
+            .filter((r) => r.date === day.date)
+            .map((r, i) => (
+              <div key={i} className="space-y-1 rounded-xl bg-muted/60 p-3 text-sm">
+                <p className="font-semibold">Daily report · {r.label}</p>
+                {reportParts(r).map((part) => (
+                  <p key={part.label} className="whitespace-pre-line">
+                    <span className="font-semibold">{part.label}:</span> {part.text}
+                  </p>
+                ))}
+              </div>
+            ))}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {day.photos.map((p, i) => (
               <li key={`${p.at}-${p.event}-${i}`} className="min-w-0 space-y-1.5">
@@ -156,7 +179,8 @@ export default async function PhotoRecordPage({
             ))}
           </ul>
         </section>
-      ))}
+        )
+      })}
     </div>
   )
 }

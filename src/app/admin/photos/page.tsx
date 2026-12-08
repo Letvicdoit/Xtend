@@ -3,23 +3,11 @@ import { Camera, ImageOff } from 'lucide-react'
 import { EmptyState, PageHeader } from '@/components/admin/page-kit'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { signSelfies } from '@/lib/export/data'
-import { RANGE_CHOICES, recordRange } from '@/lib/photo-record'
+import { RANGE_CHOICES, RECORD_EVENT_WORDS, loadTeamPhotos, recordRange, type TeamPhoto } from '@/lib/photo-record'
 import { addDays, cn, formatLagos } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Clock-in photos — Xtend' }
-
-interface Row {
-  user_id: string
-  staff_name: string
-  attendance_date: string
-  type: 'opening' | 'closing'
-  created_at: string
-  thumb_path: string | null
-  selfie_path: string | null
-  outlet_name: string | null
-}
+export const metadata = { title: 'Photos — Xtend' }
 
 type Search = Record<string, string | string[] | undefined>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
@@ -39,41 +27,34 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   const needle = one(q.q).trim().toLowerCase()
   const supabase = await createServerSupabase()
 
-  const { data, error } = await supabase
-    .from('attendance_detail')
-    .select('user_id, staff_name, attendance_date, type, created_at, thumb_path, selfie_path, outlet_name')
-    .gte('attendance_date', range.from)
-    .lte('attendance_date', range.to)
-    .order('created_at')
-    .limit(5000)
-  const rows = (data ?? []) as Row[]
+  let photos: TeamPhoto[] = []
+  let error = false
+  try {
+    photos = await loadTeamPhotos(supabase, range.from, range.to)
+  } catch {
+    error = true
+  }
 
   const dates: string[] = []
   for (let d = range.to; d >= range.from; d = addDays(d, -1)) dates.push(d)
 
-  const people = new Map<string, { name: string; cells: Map<string, { in?: Row; out?: Row }> }>()
-  for (const r of rows) {
-    if (needle && !r.staff_name.toLowerCase().includes(needle)) continue
-    const person = people.get(r.user_id) ?? { name: r.staff_name, cells: new Map() }
-    const cell = person.cells.get(r.attendance_date) ?? {}
-    if (r.type === 'opening') cell.in ??= r
-    else cell.out = r
-    person.cells.set(r.attendance_date, cell)
-    people.set(r.user_id, person)
+  const people = new Map<string, { name: string; cells: Map<string, TeamPhoto[]> }>()
+  for (const p of photos) {
+    if (needle && !p.name.toLowerCase().includes(needle)) continue
+    const person = people.get(p.userId) ?? { name: p.name, cells: new Map() }
+    ;(person.cells.get(p.date) ?? person.cells.set(p.date, []).get(p.date)!).push(p)
+    people.set(p.userId, person)
   }
-  const list = [...people.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name))
-  const signed = await signSelfies(
-    supabase,
-    list.flatMap(([, p]) => [...p.cells.values()].flatMap((c) => [c.in?.thumb_path ?? c.in?.selfie_path, c.out?.thumb_path ?? c.out?.selfie_path])),
-  )
+  for (const person of people.values()) for (const list of person.cells.values()) list.sort((x, y) => Date.parse(x.at) - Date.parse(y.at))
+  const list = [...people.entries()].sort((x, y) => x[1].name.localeCompare(y[1].name))
   const href = (n: number) => `/admin/photos?days=${n}${needle ? `&q=${encodeURIComponent(needle)}` : ''}`
 
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow="Attendance"
-        title="Clock-in photos"
-        note={`The clock-in and clock-out selfie of everyone, ${range.from === range.to ? 'today' : `from ${range.from} to ${range.to}`}. Click a name to see that person's whole record and download it. Photos are kept 14 days, then deleted.`}
+        title="Photos"
+        note={`Every clock-in, clock-out, store check-in and store check-out photo, ${range.from === range.to ? 'today' : `from ${range.from} to ${range.to}`}. Click a name to see that person's whole record and download it. Photos are kept 14 days, then deleted.`}
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -106,7 +87,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
       {error && <p className="text-sm text-destructive">The photos could not load. Refresh the page.</p>}
 
       {list.length === 0 ? (
-        <EmptyState icon={Camera}>No clock-in photos for these days.</EmptyState>
+        <EmptyState icon={Camera}>No photos for these days.</EmptyState>
       ) : (
         <div className="surface overflow-x-auto p-3">
           <table className="min-w-full border-separate border-spacing-y-2 text-xs">
@@ -133,9 +114,10 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
                     return (
                       <td key={d} className="px-1 align-top">
                         {cell ? (
-                          <Link href={`/admin/photos/${id}?days=${days}#d${d}`} className="flex gap-1">
-                            <Thumb url={signed.get(cell.in?.thumb_path ?? cell.in?.selfie_path ?? '')} at={cell.in?.created_at} label="In" />
-                            <Thumb url={signed.get(cell.out?.thumb_path ?? cell.out?.selfie_path ?? '')} at={cell.out?.created_at} label="Out" />
+                          <Link href={`/admin/photos/${id}?days=${days}#d${d}`} className="flex max-w-[12.5rem] flex-wrap gap-1">
+                            {cell.map((p, i) => (
+                              <Thumb key={`${p.at}-${i}`} photo={p} />
+                            ))}
                           </Link>
                         ) : (
                           <span className="block px-2 text-center text-muted-foreground">–</span>
@@ -153,19 +135,23 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   )
 }
 
-function Thumb({ url, at, label }: { url?: string; at?: string; label: string }) {
+const SHORT: Record<TeamPhoto['event'], string> = { clock_in: 'In', clock_out: 'Out', check_in: 'Store in', check_out: 'Store out' }
+
+function Thumb({ photo }: { photo: TeamPhoto }) {
   return (
-    <span className="block w-14 text-center">
-      {url ? (
+    <span className="block w-12 text-center" title={`${RECORD_EVENT_WORDS[photo.event]} ${formatLagos(photo.at, false)}`}>
+      {photo.thumbUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`${label} photo`} loading="lazy" className="h-14 w-14 rounded-lg object-cover ring-1 ring-border" />
+        <img src={photo.thumbUrl} alt={`${RECORD_EVENT_WORDS[photo.event]} photo`} loading="lazy" className="h-12 w-12 rounded-lg object-cover ring-1 ring-border" />
       ) : (
-        <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <ImageOff className="h-4 w-4" aria-label={at ? 'Photo no longer kept' : 'No photo'} />
+        <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <ImageOff className="h-4 w-4" aria-label="Photo no longer kept" />
         </span>
       )}
-      <span className="mt-0.5 block text-[0.6875rem] text-muted-foreground">
-        {label} {at ? formatLagos(at, false) : '–'}
+      <span className="mt-0.5 block text-[0.6875rem] leading-tight text-muted-foreground">
+        {SHORT[photo.event]}
+        <br />
+        {formatLagos(photo.at, false)}
       </span>
     </span>
   )
