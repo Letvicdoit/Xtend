@@ -50,6 +50,18 @@ the old app).
 
 ---
 
+## 2026-12-09 (Collapsible sections)
+
+### Sections on the dashboard pages can be collapsed
+- **What was done:** every section heading on the dashboard pages that use
+  the shared page look (Attendance, Overview, Tracking, Visits, Alerts,
+  Integrity, Leave, Messages, Marketer reports, Excuses, Notifications,
+  Monitor, Store requests and the AI settings) now has a small arrow button.
+  It hides or shows what is under that heading.
+- **The impact:** long pages are easier to scan: collapse what you do not need.
+  Xtend remembers each choice on that browser, per page.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration.
+
 ## 2026-12-09 (Add a store on Home)
 
 ### "Add or suggest a store" next to the store pickers

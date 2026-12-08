@@ -1139,6 +1139,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Collapsible sections**: `SectionTitle` (`src/components/admin/page-kit.tsx`, so `Panel` too) carries a `FoldToggle` (`src/components/admin/fold-toggle.tsx`) that sets `display:none` on the heading's following siblings (or its wrapper's) and remembers the choice in localStorage per path and title | none |
 | 2026-12-09 | **Add or suggest a store on Home**: `SuggestStoreLink` (`src/components/field/suggest-store-link.tsx`) in `StartStoreSheet` and `StoreVisits` (both pickers and the no-stores case); `/field/store-request` goes back to Home; staff guide entry updated | none |
 | 2026-12-09 | **Attendance layout**: the "Not clocked in today" and "Late today" panels move below the Day by day list (`src/app/admin/attendance/page.tsx`) | none |
 | 2026-12-09 | **Attendance Day by day shows only people who clocked in**: `loadAttendance` keeps `r.present` rows when no status button is chosen; absent and leave stay under their status buttons and the "Not clocked in today" panel | none |

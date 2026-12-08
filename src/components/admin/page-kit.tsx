@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { FoldToggle } from '@/components/admin/fold-toggle'
 
 /**
  * The dashboard's page parts, in the Attendance page's look, shared by every
@@ -142,7 +143,7 @@ export function SectionTitle({
   tone?: Tone
 }) {
   return (
-    <div id={id} className="flex scroll-mt-4 flex-wrap items-end justify-between gap-2">
+    <div id={id} data-fold-root className="flex scroll-mt-4 flex-wrap items-end justify-between gap-2">
       <div className="flex min-w-0 items-center gap-3">
         <IconTile icon={Icon} tone={tone} />
         <div className="min-w-0">
@@ -150,7 +151,10 @@ export function SectionTitle({
           {note && <p className="text-xs text-muted-foreground">{note}</p>}
         </div>
       </div>
-      {children}
+      <div className="flex flex-wrap items-center gap-2">
+        {children}
+        <FoldToggle name={title} />
+      </div>
     </div>
   )
 }
