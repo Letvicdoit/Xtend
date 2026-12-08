@@ -120,6 +120,28 @@ the old app).
   Absent count, and under the Absent status button.
 - **What you need to do:** redeploy Xtend in Dokploy. No migration.
 
+## 2026-12-10
+
+### Clock-in photos for everyone, and each person's whole photo record (no migration)
+- **What was done:** a new page, **Clock-in photos** (menu → Attendance), shows
+  everyone's clock-in and clock-out selfie for the last 7 days, a column a day,
+  with the time under each (you can also pick Today, 3 or 14 days, or search a
+  name). Click a **name** to open that person's whole record: every clock-in,
+  clock-out and store check-in and check-out between two days (up to 31 days at
+  a time), by day, with the store, where the phone was and whether it was at
+  the store. Click any photo to see it full size. **Download photos and
+  record** gives a ZIP with all the pictures (named by day and time) and a
+  list (`record.csv`) you can open in Excel; **Print or save as PDF** prints the
+  page. A supervisor sees only their own team. Every download is written to
+  the audit log.
+- **The impact:** you can look through a person's pictures in one place and
+  keep a copy of their record for HR or a dispute.
+- **What you need to do:** deploy. One thing to know: Xtend deletes clock-in
+  and store photos after 14 days (migration 0067), so a record older than that
+  shows the times and places without the pictures. Download a record before
+  then if you need to keep the photos. Tell me if you want the 14 days
+  changed or the photos kept longer.
+
 ## 2026-12-08
 
 ### New people join a supervisor's team by themselves (migration 0123)

@@ -1272,6 +1272,19 @@ or of a printed photo), and an honest photo should never fail here.
 
 Exports: `FrameQuality`, `assessFrame`
 
+## `src/lib/photo-range.ts`
+
+The days, words and file names for the clock-in photo record (2026-12-10).
+Pure, so scripts/check-photo-record.ts can test it.
+
+Exports: `RECORD_MAX_DAYS`, `RECORD_DEFAULT_DAYS`, `RANGE_CHOICES`, `recordRange`, `RecordEvent`, `RECORD_EVENT_WORDS`, `NamedPhoto`, `recordFileName`
+
+## `src/lib/photo-record.ts`
+
+One photo of a person's record, with where and when it was taken.
+
+Exports: `RecordPhoto`, `RecordDay`, `loadPhotoRecord`
+
 ## `src/lib/place-resolve.ts`
 
 The order in which Xtend names a spot, and the rule that keeps Google for
@@ -2182,6 +2195,12 @@ Exports: `PlaceLookups`
 From migration 025; absent before it.
 
 Exports: `KnownPlace`, `WaitingStore`, `PlaceManager`
+
+## `src/components/admin/print-button.tsx`
+
+Opens the phone's or computer's print box: Save as PDF from there.
+
+Exports: `PrintButton`
 
 ## `src/components/admin/problems-panel.tsx`
 
