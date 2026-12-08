@@ -9,6 +9,15 @@ export const RECORD_MAX_DAYS = 31
 /** Days shown when none is asked for. */
 export const RECORD_DEFAULT_DAYS = 7
 export const RANGE_CHOICES = [1, 3, 7, 14] as const
+/** The lengths offered for one person's report: today, a week, two, three or four weeks. */
+export const REPORT_RANGES = [1, 7, 14, 21, 28] as const
+
+/** "Today", "1 week", "3 weeks", else "N days". */
+export function rangeLabel(days: number): string {
+  if (days === 1) return 'Today'
+  if (days % 7 === 0) return `${days / 7} ${days === 7 ? 'week' : 'weeks'}`
+  return `${days} days`
+}
 
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 

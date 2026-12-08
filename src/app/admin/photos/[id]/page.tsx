@@ -6,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { PrintButton } from '@/components/admin/print-button'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { RANGE_CHOICES, RECORD_EVENT_WORDS, loadPhotoRecord, loadRecordReports, recordRange, reportParts } from '@/lib/photo-record'
+import { REPORT_RANGES, RECORD_EVENT_WORDS, rangeLabel, loadPhotoRecord, loadRecordReports, recordRange, reportParts } from '@/lib/photo-record'
 import { cn, formatLagos, longDate, metres } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -96,7 +96,7 @@ export default async function PhotoRecordPage({
       </header>
 
       <form method="get" className="flex flex-wrap items-center gap-2 text-sm print:hidden">
-        {RANGE_CHOICES.map((n) => (
+        {REPORT_RANGES.map((n) => (
           <Link
             key={n}
             href={`/admin/photos/${id}?days=${n}`}
@@ -105,7 +105,7 @@ export default async function PhotoRecordPage({
               n === span ? 'border-brand bg-tint text-brand' : 'border-border bg-card',
             )}
           >
-            {n === 1 ? 'Today' : `${n} days`}
+            {rangeLabel(n)}
           </Link>
         ))}
         <span className="px-1 text-muted-foreground">or from</span>
@@ -117,7 +117,7 @@ export default async function PhotoRecordPage({
         </button>
       </form>
       <p className="text-xs text-muted-foreground print:hidden">
-        Up to 31 days at a time. Photos are kept 14 days and then deleted, so older days show the record without the picture.
+        Pick the length of the report: today, 1 week, 2, 3 or 4 weeks (the days up to today), or choose your own dates (31 days at most). The PDF and the ZIP cover the days shown. Photos are kept 14 days and then deleted, so older days show the record without the picture.
       </p>
 
       {failed && <p className="text-sm text-destructive">The record could not load. Refresh the page.</p>}

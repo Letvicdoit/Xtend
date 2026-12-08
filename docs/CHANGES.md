@@ -122,6 +122,17 @@ the old app).
 
 ## 2026-12-10
 
+### A person's report can be 1, 2, 3 or 4 weeks (no migration)
+- **What was done:** on a person's record under **Photos**, choose the length
+  of the report: **Today, 1 week, 2 weeks, 3 weeks or 4 weeks** (the days up to
+  today), or pick your own dates (31 days at most). **Download report (PDF)**
+  and **Photos and lists (ZIP)** cover exactly the days shown, so a 3-week
+  report is one click.
+- **The impact:** weekly and 3-week reports for HR or a review without picking
+  dates. Photos older than 14 days are gone, so the older part of a long
+  report shows times, places and written reports without the pictures.
+- **What you need to do:** deploy.
+
 ### Photos for everyone, and each person's whole record, as a PDF report or ZIP (no migration)
 - **What was done:** a new page, **Photos** (menu → Attendance), shows every
   **clock-in, clock-out, store check-in and store check-out** photo of everyone

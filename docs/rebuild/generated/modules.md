@@ -1286,7 +1286,7 @@ Exports: `FrameQuality`, `assessFrame`
 The days, words and file names for the clock-in photo record (2026-12-10).
 Pure, so scripts/check-photo-record.ts can test it.
 
-Exports: `RECORD_MAX_DAYS`, `RECORD_DEFAULT_DAYS`, `RANGE_CHOICES`, `recordRange`, `RecordEvent`, `RECORD_EVENT_WORDS`, `NamedPhoto`, `recordFileName`
+Exports: `RECORD_MAX_DAYS`, `RECORD_DEFAULT_DAYS`, `RANGE_CHOICES`, `REPORT_RANGES`, `rangeLabel`, `recordRange`, `RecordEvent`, `RECORD_EVENT_WORDS`, `NamedPhoto`, `recordFileName`
 
 ## `src/lib/photo-record.ts`
 
