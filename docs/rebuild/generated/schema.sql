@@ -2901,10 +2901,12 @@ declare
   was boolean := false;
   note text := nullif(btrim(coalesce(p_note, '')), '');
 begin
-  if not public.is_admin() then
-    raise exception 'Only an admin can answer a store request';
-  end if;
   select * into r from public.store_requests where id = p_id for update;
+  -- An admin, or the supervisor of the person who sent it. Anyone else is
+  -- told the same thing whether or not the request exists.
+  if not (public.is_admin() or (r.id is not null and public.supervises_user(r.user_id))) then
+    raise exception 'Only an admin or the person''s supervisor can answer a store request';
+  end if;
   if r.id is null then
     raise exception 'That request no longer exists';
   end if;

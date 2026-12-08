@@ -301,7 +301,7 @@ On screen: Merchandisers count every product on the Xpel stock count sheet: how 
 ## `/admin/store-requests` — Store requests — Xtend
 
 - File: `src/app/admin/store-requests/page.tsx`
-- Who: ['admin']
+- Who: ['admin', 'supervisor']
 - Components: `admin/page-kit`, `admin/store-requests-panel`, `ui/badge`
 
 ## `/admin/supervisor-guide` — Supervisor guide — Xtend
@@ -340,7 +340,7 @@ On screen: Test mode lets you try Xtend out in different places, then clear the 
 - Who: ['admin']
 - Components: `admin/team-manager`
 
-On screen: Put merchandisers and marketers on a supervisor&apos;s team. A supervisor sees their team&apos;s attendance, reports and counts, and manages their accounts. Pick a category, tick several people (or select all shown) and move them at once.
+On screen: Put merchandisers and marketers on a supervisor&apos;s team. A supervisor sees their team&apos;s attendance, reports and counts, and manages their accounts. Use Everyone at once for all marketers, all merchandisers or a whole store, or tick people below. Each person shows their last 7 days of attendance.
 
 ## `/admin/tracking` — Movement — Xtend
 

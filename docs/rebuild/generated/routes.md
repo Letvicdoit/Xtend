@@ -1161,10 +1161,10 @@ const schema = z.object({
 ## `POST /api/admin/store-requests/[id]`
 
 - File: `src/app/api/admin/store-requests/[id]/route.ts`
-- Who: ['admin']
+- Who: ['admin', 'supervisor']
 
-The admin approves or declines a suggested store (decide_store_request,
-0121: the store is added and allocated in one step, and audited there).
+An admin, or the sender's own supervisor (0122), approves or declines a
+suggested store (decide_store_request, 0121: the store is added and allocated in one step, and audited there).
 The person who sent it is told.
 
 ```ts
@@ -1296,13 +1296,25 @@ const schema = z.object({
 - File: `src/app/api/admin/teams/route.ts`
 - Who: ['admin']
 
-Assigns many people to one supervisor at once, or removes them from one.
+Assigns many people to one supervisor at once, or removes them from one:
+the names ticked, or a whole group (all marketers, all merchandisers,
+everyone, or everyone at one store). Admins only; audited.
 
 ```ts
-const schema = z.object({
-  user_ids: z.array(z.string().guid()).min(1).max(500),
-  supervisor_id: z.string().guid().nullable(),
-})
+const schema = z.union([
+  z.object({
+    user_ids: z.array(z.string().guid()).min(1).max(500),
+    supervisor_id: z.string().guid().nullable(),
+  }),
+  // Everyone in a group at once, with no names ticked (2026-12-08).
+  z.object({
+    scope: z.object({
+      role: z.enum(['all', 'merchandiser', 'marketer']),
+      outlet_id: z.string().guid().nullable().optional(),
+    }),
+    supervisor_id: z.string().guid().nullable(),
+  }),
+])
 ```
 
 ## `DELETE /api/admin/updates/[id]`

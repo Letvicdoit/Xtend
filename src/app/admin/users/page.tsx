@@ -6,6 +6,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { LIVE_PUSH_ENDPOINT } from '@/lib/push-endpoint'
 import { buttonVariants } from '@/components/ui/button'
+import { loadWeekStrips } from '@/lib/attendance-strip'
 import { StaffManager } from '@/components/admin/staff-manager'
 import { avatarUrls } from '@/lib/avatars'
 import type { Outlet, Profile } from '@/lib/types'
@@ -65,6 +66,7 @@ export default async function UsersPage({
     // Accounts locked after five wrong passwords (0077), for the people shown.
     supabase.rpc('locked_accounts'),
   ])
+  const strips = await loadWeekStrips(supabase)
   const photos = Object.fromEntries(photoMap)
   const locked = Object.fromEntries(
     ((lockedRows ?? []) as { user_id: string; locked_until: string }[]).map((r) => [r.user_id, r.locked_until]),
@@ -95,6 +97,7 @@ export default async function UsersPage({
       {isAdmin && <AppOnlyBulk />}
 
       <StaffManager
+        strips={strips}
         staff={(staff ?? []) as Profile[]}
         outlets={(outlets ?? []) as Outlet[]}
         newStaffOutletIds={

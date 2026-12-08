@@ -300,7 +300,16 @@ export default async function SupervisorGuidePage() {
           <p>
             <Ui>Staff</Ui>: <Ui>Add staff</Ui> creates a merchandiser or marketer on your team with a
             temporary password; they choose their own at first sign-in. You can also reset a password, fix
-            a name or phone number, or deactivate someone who has left (their history stays).
+            a name or phone number, or deactivate someone who has left (their history stays). Under each person you
+            see their last 7 days of attendance, a square a day (<Ui>L</Ui> late, <Ui>O</Ui> off site, <Ui>A</Ui> not
+            in, <Ui>–</Ui> day off, <Ui>Lv</Ui> leave). Tap a square to open that day, or <Ui>All attendance</Ui> for
+            everything.
+          </p>
+          <p>
+            <Ui>Store requests</Ui>: when someone on your team suggests a store from their phone, it appears
+            here (and you get a notification). Check the name and the map link, then <Ui>Approve</Ui> to add
+            the store and put it in that person&apos;s stores, or decline it with a note. You only see your own
+            team&apos;s requests.
           </p>
           <p>
             <Ui>Store allocation</Ui>: choose which stores each person works (after <Ui>Allocate stores</Ui>,

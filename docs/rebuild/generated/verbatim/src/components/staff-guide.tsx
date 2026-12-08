@@ -182,10 +182,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: 'How do I add a store that is not on Xtend?',
     a: (
       <>
-        If you see <Ui>Add a store</Ui> on your <Ui>You</Ui> page, open it. In Google Maps open the store, press Share and
+        On Home, under the stores you can pick from, tap <Ui>Add or suggest a store</Ui> (it is also on your <Ui>You</Ui> page). In Google Maps open the store, press Share and
         Copy link. Paste the link in Xtend, type the store&apos;s name and address, and tap <Ui>Send to the office</Ui>.
-        When the office approves it, the store is added and put in your stores, and you get a message. If you do not see
-        <Ui> Add a store</Ui>, the office has not opened it for you yet.
+        When the office approves it, the store is added and put in your stores, and you get a message. If the page says it is not open, the office
+        has not opened it for you yet.
       </>
     ),
   },

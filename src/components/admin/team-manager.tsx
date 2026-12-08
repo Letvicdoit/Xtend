@@ -9,6 +9,9 @@ import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { AttendanceStrip } from '@/components/admin/attendance-strip'
+import { scopeWords, type ScopeRole } from '@/lib/team-scope'
+import type { StripDay } from '@/lib/attendance-strip'
 
 export interface TeamMember {
   id: string
@@ -17,7 +20,14 @@ export interface TeamMember {
   /** The name shown: a role an admin added (042), or the built-in one. */
   role_label: string
   store: string | null
+  /** The home store's id, for "everyone at one store". */
+  store_id: string | null
   supervisor_id: string | null
+}
+
+export interface TeamStore {
+  id: string
+  name: string
 }
 
 export interface TeamSupervisor {
@@ -38,9 +48,15 @@ const CATEGORIES: { value: Category; label: string }[] = [
 export function TeamManager({
   members,
   supervisors,
+  stores = [],
+  strips = {},
 }: {
   members: TeamMember[]
   supervisors: TeamSupervisor[]
+  /** Stores to pick from for "everyone at one store". */
+  stores?: TeamStore[]
+  /** The last 7 days of attendance, by person, shown under each row. */
+  strips?: Record<string, StripDay[]>
 }) {
   const router = useRouter()
   const [category, setCategory] = useState<Category>('all')
@@ -51,6 +67,11 @@ export function TeamManager({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // "Everyone at once": a whole group to one supervisor, no names ticked.
+  const [groupRole, setGroupRole] = useState<ScopeRole>('marketer')
+  const [groupStore, setGroupStore] = useState('')
+  const [groupTarget, setGroupTarget] = useState(supervisors[0]?.id ?? '')
+  const [confirming, setConfirming] = useState(false)
 
   const nameOf = useMemo(() => new Map(supervisors.map((s) => [s.id, s.full_name])), [supervisors])
   const inCategory = useMemo(
@@ -144,6 +165,35 @@ export function TeamManager({
     }
   }
 
+  async function applyGroup() {
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await fetch('/api/admin/teams', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope: { role: groupRole, outlet_id: groupStore || null }, supervisor_id: groupTarget }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { updated?: number; error?: string }
+      if (!res.ok) throw new Error(json.error ?? 'That change could not be saved.')
+      const n = json.updated ?? 0
+      setNotice(`${n} ${n === 1 ? 'person now reports' : 'people now report'} to ${nameOf.get(groupTarget)}.`)
+      setConfirming(false)
+      router.refresh()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That change could not be saved.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const groupCount = members.filter(
+    (m) => (groupRole === 'all' || m.role === groupRole) && (!groupStore || m.store_id === groupStore),
+  ).length
+  const storeName = stores.find((x) => x.id === groupStore)?.name ?? null
+  const groupWords = scopeWords({ role: groupRole, outlet_id: groupStore || null }, storeName)
+
   if (supervisors.length === 0) {
     return (
       <Alert variant="info">
@@ -155,6 +205,84 @@ export function TeamManager({
 
   return (
     <div className="space-y-4">
+      <section className="surface space-y-3 p-4">
+        <div>
+          <h2 className="text-base font-bold">Everyone at once</h2>
+          <p className="text-sm text-muted-foreground">
+            Give a supervisor a whole group with one button, without ticking names: all marketers, all merchandisers,
+            everyone in every store, or everyone at one store. People who join later are not added by themselves.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={groupRole}
+            onChange={(e) => {
+              setGroupRole(e.target.value as ScopeRole)
+              setConfirming(false)
+            }}
+            className="h-10 w-auto min-w-[11rem] flex-1 sm:flex-none"
+            aria-label="Which people"
+          >
+            <option value="marketer">All marketers</option>
+            <option value="merchandiser">All merchandisers</option>
+            <option value="all">Everyone (all stores)</option>
+          </Select>
+          <Select
+            value={groupStore}
+            onChange={(e) => {
+              setGroupStore(e.target.value)
+              setConfirming(false)
+            }}
+            className="h-10 w-auto min-w-[11rem] flex-1 sm:flex-none"
+            aria-label="Which stores"
+          >
+            <option value="">in all stores</option>
+            {stores.map((x) => (
+              <option key={x.id} value={x.id}>
+                at {x.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            value={groupTarget}
+            onChange={(e) => {
+              setGroupTarget(e.target.value)
+              setConfirming(false)
+            }}
+            className="h-10 w-auto min-w-[11rem] flex-1 sm:flex-none"
+            aria-label="Supervisor for the group"
+          >
+            {supervisors.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.full_name}
+                {s.role === 'admin' ? ' (admin)' : ''}
+              </option>
+            ))}
+          </Select>
+          {confirming ? (
+            <>
+              <Button size="sm" className="h-10" disabled={busy || groupCount === 0} onClick={() => void applyGroup()}>
+                <UserCheck className="h-4 w-4" />
+                Yes, assign {groupCount} {groupCount === 1 ? 'person' : 'people'}
+              </Button>
+              <Button size="sm" variant="outline" className="h-10" disabled={busy} onClick={() => setConfirming(false)}>
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" className="h-10" disabled={busy || groupCount === 0 || !groupTarget} onClick={() => setConfirming(true)}>
+              <UserCheck className="h-4 w-4" />
+              Assign {groupWords}
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {confirming
+            ? `${groupCount} ${groupCount === 1 ? 'person' : 'people'} (${groupWords}) will report to ${nameOf.get(groupTarget) ?? 'this supervisor'}, even if they are on another supervisor's team now.`
+            : `${groupCount} ${groupCount === 1 ? 'person' : 'people'} match.`}
+        </p>
+      </section>
+
       <div
         role="tablist"
         aria-label="Category"
@@ -288,6 +416,11 @@ export function TeamManager({
                   {m.supervisor_id ? (nameOf.get(m.supervisor_id) ?? 'Unknown') : 'No supervisor'}
                 </span>
               </label>
+              {strips[m.id] && (
+                <div className="px-3 pb-3 pl-10">
+                  <AttendanceStrip personId={m.id} days={strips[m.id]} />
+                </div>
+              )}
             </li>
           ))}
           {visible.length === 0 && (

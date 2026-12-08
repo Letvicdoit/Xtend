@@ -107,6 +107,10 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 - `MAX_RANGE_DAYS` = `92` — The longest range the Attendance and Analytics pages read at once.
 - `GRID_MAX_DAYS` = `62` — Past this many days the calendar grid is left out: too narrow to read.
 
+## `src/lib/attendance-strip.ts`
+
+- `STRIP_DAYS` = `7` — One small square: a day of one person's attendance. export interface StripDay { date: string status: DayStatus title: string } Days shown under each person.
+
 ## `src/lib/attendance-writeup.ts`
 
 - `NETWORK_MIN` = `5` — The written account of the attendance report: how the day (or the days) went, then who did not clock in, who was late, who clocked in away from their store, who had network trouble, who the office clocked in, and who did not clock out. Plain English, names first. Pure, so scripts/check-attendance.ts can test it. `writeUpParts` gives the pieces (the designed PDF lays them out as cards); `attendanceWriteUp` gives them as text lines for Word and Excel, "## " a heading and "• " a point (lib/export/render.ts). / import { clock, concerns, lateness, percent, summarise, type ClockEvent, type DayRecord, type Person } from '@/lib/attendance-report' import { longDate, metres } from '@/lib/utils' A clock-in that reached Xtend this long after its photo had no signal.

@@ -8165,15 +8165,30 @@ begin
         perform public.decide_store_request(rid, true);
         perform assert(false, 'store request 0121: staff cannot approve');
       exception when raise_exception then
-        perform assert(sqlerrm = 'Only an admin can answer a store request', 'store request 0121: staff cannot approve');
+        perform assert(sqlerrm = 'Only an admin or the person''s supervisor can answer a store request', 'store request 0121: staff cannot approve');
       end;
       perform act_as(sup);
       perform assert((select count(*) from public.store_requests where user_id = pe) = 5, 'store request 0121: five waiting for the person');
+      -- 0122: their own supervisor can answer; another supervisor cannot.
+      declare
+        sup2 uuid := gen_random_uuid();
+        lid uuid;
       begin
-        perform public.decide_store_request(rid, true);
-        perform assert(false, 'store request 0121: a supervisor cannot approve');
-      exception when raise_exception then
-        perform assert(sqlerrm = 'Only an admin can answer a store request', 'store request 0121: a supervisor cannot approve');
+        insert into auth.users (id, email) values (sup2, 'sr.sup2@xpel.ng');
+        insert into public.profiles (id, full_name, email, role) values (sup2, 'SR Sup Two', 'sr.sup2@xpel.ng', 'supervisor');
+        select id into lid from public.store_requests where name = 'Limit Store 2';
+        perform act_as(sup2);
+        begin
+          perform public.decide_store_request(lid, true);
+          perform assert(false, 'store request 0122: another supervisor cannot approve');
+        exception when raise_exception then
+          perform assert(sqlerrm = 'Only an admin or the person''s supervisor can answer a store request', 'store request 0122: another supervisor cannot approve');
+        end;
+        perform act_as(sup);
+        res := public.decide_store_request(lid, true, null, 100);
+        perform assert((res->>'outlet_id') is not null
+                       and exists (select 1 from public.staff_outlets where user_id = pe and outlet_id = (res->>'outlet_id')::uuid),
+          'store request 0122: their own supervisor approves, and the store is allocated to the person');
       end;
 
       -- Approved: the store is added and allocated.
