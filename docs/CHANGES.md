@@ -50,6 +50,16 @@ the old app).
 
 ---
 
+## 2026-12-09
+
+### Attendance lists only people who clocked in
+- **What was done:** the Day by day list on Attendance now shows only
+  people who clocked in. Absent days and leave no longer fill it.
+- **The impact:** the list is shorter and shows who actually came. People who
+  did not clock in are still on the "Not clocked in today" panel, in the
+  Absent count, and under the Absent status button.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration.
+
 ## 2026-12-08
 
 ### Saving a store that shares its name with another

@@ -285,7 +285,13 @@ export async function loadAttendance(supabase: SupabaseClient, filter: ReportFil
   ])
   const built = assemble(choices.people, got.events, filter, filter.from, filter.to, today, schedule)
   const report: Report<AttendanceDetail> = { filter, today, ...built, truncated: got.truncated }
-  return { choices, report, shown: report.records.filter((r) => inDayTable(r, filter.status, Boolean(filter.user_id))) }
+  // The Day by day list is people who clocked in. Absent days and leave stay
+  // one tap away: the status buttons, and "Not clocked in today" on the page.
+  return {
+    choices,
+    report,
+    shown: report.records.filter((r) => inDayTable(r, filter.status, Boolean(filter.user_id)) && (filter.status ? true : r.present)),
+  }
 }
 
 /**
