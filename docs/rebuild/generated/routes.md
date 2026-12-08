@@ -2,7 +2,7 @@
 
 # API routes
 
-148 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+149 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1296,9 +1296,7 @@ const schema = z.object({
 - File: `src/app/api/admin/teams/route.ts`
 - Who: ['admin']
 
-Assigns many people to one supervisor at once, or removes them from one:
-the names ticked, or a whole group (all marketers, all merchandisers,
-everyone, or everyone at one store). Admins only; audited.
+Also make it a standing rule: people who join later join this team (0123).
 
 ```ts
 const schema = z.union([
@@ -1313,9 +1311,24 @@ const schema = z.union([
       outlet_id: z.string().guid().nullable().optional(),
     }),
     supervisor_id: z.string().guid().nullable(),
+    /** Also make it a standing rule: people who join later join this team (0123). */
+    remember: z.boolean().optional(),
   }),
 ])
 ```
+
+- Database functions: `set_team_rule`
+
+## `POST, DELETE /api/admin/teams/rules`
+
+- File: `src/app/api/admin/teams/rules/route.ts`
+- Who: ['admin']
+
+A standing rule: new marketers, new merchandisers or everyone who joins
+(in all stores or at one) report to this supervisor by themselves
+(set_team_rule, migration 0123; admins only, audited there).
+
+- Database functions: `set_team_rule`, `remove_team_rule`
 
 ## `DELETE /api/admin/updates/[id]`
 

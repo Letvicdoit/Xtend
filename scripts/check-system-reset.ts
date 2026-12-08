@@ -45,7 +45,7 @@ const FIXTURE: Record<string, 'wipe' | 'admins-kept' | 'keep'> = {
   audit_log: 'wipe', clock_out_reminders: 'wipe', visit_checkout_reminders: 'wipe', count_request_targets: 'wipe', count_requests: 'wipe',
   count_sheet_templates: 'keep', device_beacons: 'wipe', excuse_checks: 'wipe', integrity_flags: 'wipe',
   job_runs: 'keep', known_places: 'keep', leave_requests: 'wipe', location_alerts: 'wipe', location_off_spells: 'wipe', location_pings: 'wipe',
-  notification_deliveries: 'wipe', app_update_notices: 'wipe', notification_templates: 'keep', notifications: 'wipe', outlets: 'wipe', store_requests: 'wipe',
+  notification_deliveries: 'wipe', app_update_notices: 'wipe', notification_templates: 'keep', notifications: 'wipe', outlets: 'wipe', store_requests: 'wipe', supervisor_team_rules: 'wipe',
   phone_checks: 'wipe', photo_checks: 'wipe', place_naming_due: 'wipe', products: 'keep', profiles: 'admins-kept',
   push_subscriptions: 'admins-kept', report_files: 'wipe', report_photos: 'wipe', reports: 'wipe',
   role_store_counts: 'keep', schedule_overrides: 'wipe', scheduled_notifications: 'wipe', staff_outlets: 'wipe',
@@ -96,8 +96,8 @@ const sql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0066_t
 // 0081 took known_places out: learned places survive every reset; 0082
 // added app_update_notices to notifications; 0090 field_corrections to
 // clock-ins; 0099 visit_checkout_reminders to store visits; 0115
-// location_off_spells to clock-ins; 0121 store_requests to stores).
-const tablesSql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0121_store_requests.sql'), 'utf8')
+// location_off_spells to clock-ins; 0121 store_requests to stores; 0123 supervisor_team_rules to teams).
+const tablesSql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0123_team_rules.sql'), 'utf8')
   .replace(/\r\n/g, '\n')
   .split('create or replace function public.reset_category_tables()')[1]
 const fromSql = new Map<string, string>()

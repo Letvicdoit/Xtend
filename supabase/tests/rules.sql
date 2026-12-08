@@ -6303,6 +6303,7 @@ begin
     insert into public.assistant_conversations (user_id, title) values (boss, 'Test run questions');
     insert into public.location_off_spells (user_id, started_at, ended_at) values (ada, now() - interval '1 hour', now());
     insert into public.store_requests (user_id, name, address, lat, lng) values (ada, 'Test Run Request', '1 Test Road', 6.5, 3.3);
+    insert into public.supervisor_team_rules (supervisor_id, role) select id, 'marketer' from public.profiles where role = 'admin' order by created_at limit 1;
     insert into public.follow_sessions (watcher_id, subject_id, expires_at, ended_at, end_reason)
     values (boss, ada, now(), now(), 'stopped');
     insert into public.field_corrections (user_id, action, reason, requested_by, status, done_at)
@@ -8250,6 +8251,85 @@ begin
     end;
   exception when others then
     if sqlerrm <> 'storereq-0121-done' then raise; end if;
+  end;
+
+  -- 0123: new people join a supervisor's team by themselves. Rolled back.
+  begin
+    declare
+      sup1 uuid := gen_random_uuid();
+      sup2 uuid := gen_random_uuid();
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      shop uuid;
+      m1 uuid := gen_random_uuid();
+      m2 uuid := gen_random_uuid();
+      m3 uuid := gen_random_uuid();
+      m4 uuid := gen_random_uuid();
+      m5 uuid := gen_random_uuid();
+      rid uuid;
+    begin
+      delete from public.supervisor_team_rules;
+      insert into public.outlets (name, address, lat, lng) values ('Rule Shop', '1 Rule Road', 6.5, 3.3) returning id into shop;
+      insert into auth.users (id, email) values (sup1, 'tr.s1@xpel.ng'), (sup2, 'tr.s2@xpel.ng'),
+        (m1, 'tr.m1@xpel.ng'), (m2, 'tr.m2@xpel.ng'), (m3, 'tr.m3@xpel.ng'), (m4, 'tr.m4@xpel.ng'), (m5, 'tr.m5@xpel.ng');
+      insert into public.profiles (id, full_name, email, role) values
+        (sup1, 'TR Sup One', 'tr.s1@xpel.ng', 'supervisor'), (sup2, 'TR Sup Two', 'tr.s2@xpel.ng', 'supervisor');
+
+      -- No rule: nobody to report to.
+      insert into public.profiles (id, full_name, email, role) values (m1, 'TR Mia', 'tr.m1@xpel.ng', 'marketer');
+      perform assert((select supervisor_id from public.profiles where id = m1) is null, 'team rule 0123: without a rule nobody is assigned');
+
+      -- Admin only.
+      perform act_as(m1);
+      begin
+        perform public.set_team_rule(sup1, 'marketer');
+        perform assert(false, 'team rule 0123: staff cannot add a rule');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'team rule 0123: staff cannot add a rule');
+      end;
+      perform act_as(boss_id);
+      begin
+        perform public.set_team_rule(m1, 'marketer');
+        perform assert(false, 'team rule 0123: only a supervisor can be named');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'That person is not a supervisor', 'team rule 0123: only a supervisor can be named');
+      end;
+      rid := public.set_team_rule(sup1, 'marketer');
+      perform assert(public.set_team_rule(sup1, 'marketer') = rid and (select count(*) from public.supervisor_team_rules) = 1,
+        'team rule 0123: the same rule twice is one rule');
+      perform assert(exists (select 1 from public.audit_log where action = 'team_rule.add' and target_id = rid), 'team rule 0123: adding is audited');
+
+      -- A new marketer joins sup1; a merchandiser is not covered; someone with a supervisor is not moved.
+      insert into public.profiles (id, full_name, email, role) values (m2, 'TR Moe', 'tr.m2@xpel.ng', 'marketer');
+      perform assert((select supervisor_id from public.profiles where id = m2) = sup1, 'team rule 0123: a new marketer joins the supervisor');
+      insert into public.profiles (id, full_name, email, role) values (m3, 'TR Mel', 'tr.m3@xpel.ng', 'merchandiser');
+      perform assert((select supervisor_id from public.profiles where id = m3) is null, 'team rule 0123: a merchandiser is not covered by a marketers rule');
+      insert into public.profiles (id, full_name, email, role, supervisor_id) values (m4, 'TR Max', 'tr.m4@xpel.ng', 'marketer', sup2);
+      perform assert((select supervisor_id from public.profiles where id = m4) = sup2, 'team rule 0123: someone with a supervisor is never moved by a rule');
+
+      -- A store rule beats a role rule; setting the home store later works too.
+      perform public.set_team_rule(sup2, 'all', shop);
+      insert into public.profiles (id, full_name, email, role, outlet_id) values (m5, 'TR Meg', 'tr.m5@xpel.ng', 'marketer', shop);
+      perform assert((select supervisor_id from public.profiles where id = m5) = sup2, 'team rule 0123: a store rule beats a role rule');
+      update public.profiles set outlet_id = shop where id = m3;
+      perform assert((select supervisor_id from public.profiles where id = m3) = sup2, 'team rule 0123: choosing the home store later applies the rule');
+      update public.profiles set outlet_id = null where id = m3;
+      perform assert((select supervisor_id from public.profiles where id = m3) = sup2, 'team rule 0123: an applied team stays when the store is cleared');
+
+      -- A deactivated supervisor's rule does nothing.
+      update public.profiles set is_active = false where id = sup1;
+      delete from public.profiles where id = m2;
+      insert into public.profiles (id, full_name, email, role) values (m2, 'TR Moe', 'tr.m2@xpel.ng', 'marketer');
+      perform assert((select supervisor_id from public.profiles where id = m2) is null, 'team rule 0123: a deactivated supervisor gets nobody');
+
+      -- Removing a rule stops it.
+      perform public.remove_team_rule(rid);
+      perform assert(not exists (select 1 from public.supervisor_team_rules where id = rid)
+                     and exists (select 1 from public.audit_log where action = 'team_rule.remove' and target_id = rid),
+        'team rule 0123: removing a rule is audited');
+      raise exception 'teamrule-0123-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'teamrule-0123-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

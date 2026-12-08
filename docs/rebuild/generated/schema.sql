@@ -6615,6 +6615,28 @@ $$;
 
 
 --
+-- Name: profiles_team_rule(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.profiles_team_rule() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.supervisor_id is null
+     and new.is_active
+     and public.is_field_role(new.role)
+     and (tg_op = 'INSERT'
+          or (old.supervisor_id is null
+              and (new.role is distinct from old.role or new.outlet_id is distinct from old.outlet_id))) then
+    new.supervisor_id := public.team_rule_supervisor(new.role, new.outlet_id);
+  end if;
+  return new;
+end;
+$$;
+
+
+--
 -- Name: punctuality_grace_minutes(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7563,6 +7585,30 @@ $$;
 
 
 --
+-- Name: remove_team_rule(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.remove_team_rule(p_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r public.supervisor_team_rules;
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  delete from public.supervisor_team_rules where id = p_id returning * into r;
+  if r.id is not null then
+    insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+    values (auth.uid(), 'team_rule.remove', 'supervisor_team_rules', p_id,
+            jsonb_build_object('supervisor_id', r.supervisor_id, 'role', r.role, 'outlet_id', r.outlet_id));
+  end if;
+end;
+$$;
+
+
+--
 -- Name: reopen_support_thread(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8033,7 +8079,7 @@ CREATE FUNCTION public.reset_category_tables() RETURNS TABLE(category text, tabl
     AS $$
   select split_part(v.x, ':', 1), split_part(v.x, ':', 2), v.n::integer
   from unnest(array[
-    'teams:staff_outlets', 'xm:xm_reconciliations', 'xm:xm_expiry_alerts', 'xm:xm_count_lines',
+    'teams:supervisor_team_rules', 'teams:staff_outlets', 'xm:xm_reconciliations', 'xm:xm_expiry_alerts', 'xm:xm_count_lines',
     'xm:xm_counts', 'xm:xm_sale_lines', 'xm:xm_sales', 'xm:xm_policy_reads',
     'xm:xm_monthly_grades', 'xm:xm_targets', 'xm:xm_supplies', 'xm:xm_supply_imports',
     'stock_counts:store_count_sheets', 'stock_counts:store_counts',
@@ -9266,6 +9312,48 @@ $$;
 
 
 --
+-- Name: set_team_rule(uuid, text, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid DEFAULT NULL::uuid) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  rid uuid;
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_role is null or p_role not in ('all', 'merchandiser', 'marketer') then
+    raise exception 'Pick marketers, merchandisers or everyone';
+  end if;
+  if not exists (select 1 from public.profiles s
+                 where s.id = p_supervisor and s.is_active and s.role in ('supervisor'::user_role, 'admin'::user_role)) then
+    raise exception 'That person is not a supervisor';
+  end if;
+  if p_outlet is not null and not exists (select 1 from public.outlets o where o.id = p_outlet) then
+    raise exception 'That store does not exist';
+  end if;
+  insert into public.supervisor_team_rules (supervisor_id, role, outlet_id, created_by)
+  values (p_supervisor, p_role, p_outlet, auth.uid())
+  on conflict do nothing
+  returning id into rid;
+  if rid is null then
+    select r.id into rid from public.supervisor_team_rules r
+     where r.supervisor_id = p_supervisor and r.role = p_role
+       and r.outlet_id is not distinct from p_outlet;
+  else
+    insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+    values (auth.uid(), 'team_rule.add', 'supervisor_team_rules', rid,
+            jsonb_build_object('supervisor_id', p_supervisor, 'role', p_role, 'outlet_id', p_outlet));
+  end if;
+  return rid;
+end;
+$$;
+
+
+--
 -- Name: set_work_pattern(uuid[], smallint[]); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10375,6 +10463,26 @@ begin
   new.updated_at := now();
   return new;
 end;
+$$;
+
+
+--
+-- Name: team_rule_supervisor(public.user_role, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.team_rule_supervisor(p_role public.user_role, p_outlet uuid) RETURNS uuid
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select r.supervisor_id
+  from public.supervisor_team_rules r
+  join public.profiles s on s.id = r.supervisor_id
+  where s.is_active
+    and s.role in ('supervisor'::user_role, 'admin'::user_role)
+    and (r.role = 'all' or r.role = p_role::text)
+    and (r.outlet_id is null or r.outlet_id = p_outlet)
+  order by (r.outlet_id is not null) desc, (r.role <> 'all') desc, r.created_at, r.id
+  limit 1;
 $$;
 
 
@@ -13386,6 +13494,21 @@ CREATE TABLE public.store_requests (
 
 
 --
+-- Name: supervisor_team_rules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.supervisor_team_rules (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    supervisor_id uuid NOT NULL,
+    role text NOT NULL,
+    outlet_id uuid,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT supervisor_team_rules_role_check CHECK ((role = ANY (ARRAY['all'::text, 'merchandiser'::text, 'marketer'::text])))
+);
+
+
+--
 -- Name: support_messages; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14752,6 +14875,14 @@ ALTER TABLE public.store_visits
 
 
 --
+-- Name: supervisor_team_rules supervisor_team_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supervisor_team_rules
+    ADD CONSTRAINT supervisor_team_rules_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: support_messages support_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15532,6 +15663,13 @@ CREATE UNIQUE INDEX store_visits_one_open_per_user ON public.store_visits USING 
 
 
 --
+-- Name: supervisor_team_rules_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX supervisor_team_rules_unique ON public.supervisor_team_rules USING btree (supervisor_id, role, COALESCE(outlet_id, '00000000-0000-0000-0000-000000000000'::uuid));
+
+
+--
 -- Name: support_messages_by_thread; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -15928,6 +16066,13 @@ CREATE TRIGGER trg_profiles_zz_field_only_reporting BEFORE INSERT OR UPDATE ON p
 --
 
 CREATE TRIGGER trg_profiles_zz_sign_in_keys AFTER UPDATE OF must_change_password, is_active ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.sign_in_keys_clear_on_reset();
+
+
+--
+-- Name: profiles trg_profiles_zz_team_rule; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_profiles_zz_team_rule BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.profiles_team_rule();
 
 
 --
@@ -16812,6 +16957,30 @@ ALTER TABLE ONLY public.store_visits
 
 ALTER TABLE ONLY public.store_visits
     ADD CONSTRAINT store_visits_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: supervisor_team_rules supervisor_team_rules_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supervisor_team_rules
+    ADD CONSTRAINT supervisor_team_rules_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+
+--
+-- Name: supervisor_team_rules supervisor_team_rules_outlet_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supervisor_team_rules
+    ADD CONSTRAINT supervisor_team_rules_outlet_id_fkey FOREIGN KEY (outlet_id) REFERENCES public.outlets(id) ON DELETE CASCADE;
+
+
+--
+-- Name: supervisor_team_rules supervisor_team_rules_supervisor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.supervisor_team_rules
+    ADD CONSTRAINT supervisor_team_rules_supervisor_id_fkey FOREIGN KEY (supervisor_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
 
 --
@@ -18189,6 +18358,19 @@ CREATE POLICY store_visits_insert_own ON public.store_visits FOR INSERT WITH CHE
 --
 
 CREATE POLICY store_visits_select ON public.store_visits FOR SELECT USING (((user_id = auth.uid()) OR public.is_admin() OR public.supervises_user(user_id)));
+
+
+--
+-- Name: supervisor_team_rules; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.supervisor_team_rules ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: supervisor_team_rules supervisor_team_rules_admin_read; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY supervisor_team_rules_admin_read ON public.supervisor_team_rules FOR SELECT TO authenticated USING (public.is_admin());
 
 
 --
@@ -20091,6 +20273,13 @@ REVOKE ALL ON FUNCTION public.profiles_supervisor_check() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION profiles_team_rule(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.profiles_team_rule() FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION purge_user_activity(p_days integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20278,6 +20467,14 @@ GRANT ALL ON FUNCTION public.remove_report_file(p_id uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.remove_schedule_override(p_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.remove_schedule_override(p_id uuid) TO authenticated;
+
+
+--
+-- Name: FUNCTION remove_team_rule(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.remove_team_rule(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.remove_team_rule(p_id uuid) TO authenticated;
 
 
 --
@@ -20709,6 +20906,14 @@ GRANT ALL ON FUNCTION public.set_store_staff(p_outlet uuid, p_user uuid, p_on bo
 
 
 --
+-- Name: FUNCTION set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid) TO authenticated;
+
+
+--
 -- Name: FUNCTION set_work_pattern(p_users uuid[], p_days smallint[]); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20964,6 +21169,13 @@ GRANT ALL ON FUNCTION public.system_go_live(p_actor uuid) TO service_role;
 --
 
 REVOKE ALL ON FUNCTION public.system_settings_guard() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION team_rule_supervisor(p_role public.user_role, p_outlet uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.team_rule_supervisor(p_role public.user_role, p_outlet uuid) FROM PUBLIC;
 
 
 --
@@ -21543,6 +21755,13 @@ GRANT SELECT ON TABLE public.store_google_spots TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.store_requests TO authenticated;
+
+
+--
+-- Name: TABLE supervisor_team_rules; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.supervisor_team_rules TO authenticated;
 
 
 --

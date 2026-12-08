@@ -655,8 +655,12 @@ export default async function AdminGuidePage() {
           <p>
             <Ui>Teams</Ui>: for a whole group use <Ui>Everyone at once</Ui>: pick <Ui>All marketers</Ui>,{' '}
             <Ui>All merchandisers</Ui> or <Ui>Everyone</Ui>, in all stores or at one store, choose the supervisor and
-            press the button (you confirm once). No names to tick. People who join later are not added by
-            themselves: run it again. To pick by name instead, pick a category, tick people (or{' '}
+            press the button (you confirm once). No names to tick. Leave <Ui>Also add people who join later</Ui>
+            ticked (migration 0123) and anyone who joins that group afterwards (a new marketer, a new
+            merchandiser, or anyone at that store) reports to the supervisor by themselves, unless they already have one.
+            The rules are listed under <Ui>Joins by itself</Ui>, each with a <Ui>Remove</Ui> button; removing a rule
+            leaves the people already on the team. <Ui>Only for people who join later</Ui> saves the rule without
+            moving anyone now. A store rule wins over an all-marketers rule. To pick by name instead, pick a category, tick people (or{' '}
             <Ui>Select all shown</Ui>), choose a supervisor and click <Ui>Assign to supervisor</Ui>. Under each person
             on <Ui>Teams</Ui> and <Ui>Staff</Ui> you see their last 7 days of attendance (a square a day; tap one to
             open that day), and the supervisor sees the same for their team. <Ui>Roles</Ui>: add a role with its own name (such as

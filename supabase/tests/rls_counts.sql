@@ -1020,5 +1020,24 @@ end $$;
 reset role;
 delete from public.store_requests;
 
+-- Team rules (0123): admins read; nobody else; nobody writes directly.
+reset role;
+delete from public.supervisor_team_rules;
+insert into public.supervisor_team_rules (supervisor_id, role) values (:'boss', 'marketer');
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'bala', false);
+select assert((select count(*) from public.supervisor_team_rules) = 0, 'rls: staff do not see team rules');
+select set_config('request.jwt.claim.sub', :'boss', false);
+select assert((select count(*) from public.supervisor_team_rules) = 1, 'rls: an admin sees team rules');
+do $$
+begin
+  insert into public.supervisor_team_rules (supervisor_id, role) values (auth.uid(), 'all');
+  perform assert(false, 'rls: nobody adds a team rule directly');
+exception when insufficient_privilege then
+  perform assert(true, 'rls: nobody adds a team rule directly');
+end $$;
+reset role;
+delete from public.supervisor_team_rules;
+
 reset role;
 select 'ALL RLS CHECKS PASSED';
