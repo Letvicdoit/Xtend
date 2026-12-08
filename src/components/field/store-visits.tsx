@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { CameraCapture } from '@/components/field/camera-capture'
 import { SectionHeader } from '@/components/field/screen'
 import { TaskRow } from '@/components/field/task-row'
+import { SuggestStoreLink } from '@/components/field/suggest-store-link'
 import { deviceInfo } from '@/lib/device'
 import { GeoBlocked, haversineMetres, positionCheck, requireFix, type Fix, type SampledFix } from '@/lib/geo'
 import { currentNetwork, isNetworkError, problemFromGeo, problemFromMessage, type GuideProblem } from '@/lib/field-guide'
@@ -566,6 +567,7 @@ export function StoreVisits({
                 </button>
               )
             })}
+            <SuggestStoreLink />
             <Button variant="ghost" className="w-full" onClick={() => setPicking(false)}>
               Cancel
             </Button>
@@ -607,6 +609,7 @@ export function StoreVisits({
               No stores are allocated to you yet. Ask your supervisor.
             </p>
           )}
+          <SuggestStoreLink />
         </div>
       )}
 

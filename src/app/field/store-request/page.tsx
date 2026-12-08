@@ -26,7 +26,7 @@ export default async function StoreRequestPage() {
   return (
     <SheetScreen
       title="Add a store"
-      back="/field/account"
+      back="/field"
       header={
         <>
           <HeaderField label="Name" value={session.profile.full_name} />

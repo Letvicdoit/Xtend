@@ -1139,6 +1139,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Add or suggest a store on Home**: `SuggestStoreLink` (`src/components/field/suggest-store-link.tsx`) in `StartStoreSheet` and `StoreVisits` (both pickers and the no-stores case); `/field/store-request` goes back to Home; staff guide entry updated | none |
 | 2026-12-09 | **Attendance layout**: the "Not clocked in today" and "Late today" panels move below the Day by day list (`src/app/admin/attendance/page.tsx`) | none |
 | 2026-12-09 | **Attendance Day by day shows only people who clocked in**: `loadAttendance` keeps `r.present` rows when no status button is chosen; absent and leave stay under their status buttons and the "Not clocked in today" panel | none |
 | 2026-12-08 | **Store save with a shared name**: `PATCH /api/admin/outlets/[id]` runs the duplicate-name check only when the name changes (compares with the stored name via `sameName`), so stores that already shared a name can still save their location | none |

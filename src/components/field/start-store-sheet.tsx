@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { haversineMetres } from '@/lib/geo'
 import { metres } from '@/lib/utils'
 import { STAFF_GUIDE_HREF } from '@/lib/field-guide'
+import { SuggestStoreLink } from '@/components/field/suggest-store-link'
 
 export interface StartStore {
   id: string
@@ -96,10 +97,7 @@ export function StartStoreSheet({
                 </button>
               )
             })}
-            <p className="rounded-2xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
-              At a store that is not on your list? Message the office its name and its Google Maps link (open the store in
-              Google Maps, tap Share, copy the link) so they can add it.
-            </p>
+            <SuggestStoreLink />
           </div>
         ) : (
           <ol className="space-y-2">
@@ -118,6 +116,7 @@ export function StartStoreSheet({
           </ol>
         )}
 
+        {stores.length === 0 && <SuggestStoreLink />}
         <div className="flex flex-wrap gap-2">
           {stores.length === 0 && (
             <Link href="/field/messages" className="flex-1">

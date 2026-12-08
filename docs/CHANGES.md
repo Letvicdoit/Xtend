@@ -50,6 +50,18 @@ the old app).
 
 ---
 
+## 2026-12-09 (Add a store on Home)
+
+### "Add or suggest a store" next to the store pickers
+- **What was done:** a link, "Store not on the list? Add or suggest a store",
+  now sits in the clock-in store list, the check-in store list and under the
+  Check in button on Home. It opens the Add a store page, which now goes back
+  to Home.
+- **The impact:** staff who cannot find their store can suggest it right where
+  they are stuck, instead of looking for it on the You page.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration. If the
+  office has suggesting switched off, the page tells them so.
+
 ## 2026-12-09 (Attendance layout)
 
 ### "Not clocked in today" and "Late today" now sit under Day by day
