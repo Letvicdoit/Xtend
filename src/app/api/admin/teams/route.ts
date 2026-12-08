@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { apiError, requireApiSession } from '@/lib/auth'
+import { createServerSupabase } from '@/lib/supabase/server'
 import { assignSupervisor, assignSupervisorToScope } from '@/lib/teams'
 
 const schema = z.union([
@@ -14,6 +15,8 @@ const schema = z.union([
       outlet_id: z.string().guid().nullable().optional(),
     }),
     supervisor_id: z.string().guid().nullable(),
+    /** Also make it a standing rule: people who join later join this team (0123). */
+    remember: z.boolean().optional(),
   }),
 ])
 
@@ -28,11 +31,19 @@ export async function PUT(request: Request) {
     const parsed = schema.safeParse(await request.json().catch(() => null))
     if (!parsed.success) return Response.json({ error: 'Invalid change' }, { status: 400 })
     const body = parsed.data
-    const result =
-      'scope' in body
-        ? await assignSupervisorToScope(session, body.scope, body.supervisor_id)
-        : await assignSupervisor(session, body.user_ids, body.supervisor_id)
-    return Response.json(result)
+    if (!('scope' in body)) return Response.json(await assignSupervisor(session, body.user_ids, body.supervisor_id))
+    const result = await assignSupervisorToScope(session, body.scope, body.supervisor_id)
+    let rule = false
+    if (body.remember && body.supervisor_id) {
+      const supabase = await createServerSupabase()
+      const { error } = await supabase.rpc('set_team_rule', {
+        p_supervisor: body.supervisor_id,
+        p_role: body.scope.role,
+        p_outlet: body.scope.outlet_id ?? null,
+      })
+      rule = !error
+    }
+    return Response.json({ ...result, rule })
   } catch (error) {
     return apiError(error)
   }

@@ -25,6 +25,13 @@ export interface TeamMember {
   supervisor_id: string | null
 }
 
+export interface TeamRule {
+  id: string
+  supervisor_id: string
+  role: ScopeRole
+  outlet_id: string | null
+}
+
 export interface TeamStore {
   id: string
   name: string
@@ -50,6 +57,7 @@ export function TeamManager({
   supervisors,
   stores = [],
   strips = {},
+  rules = [],
 }: {
   members: TeamMember[]
   supervisors: TeamSupervisor[]
@@ -57,6 +65,8 @@ export function TeamManager({
   stores?: TeamStore[]
   /** The last 7 days of attendance, by person, shown under each row. */
   strips?: Record<string, StripDay[]>
+  /** Standing rules: who joins which team by themselves (0123). */
+  rules?: TeamRule[]
 }) {
   const router = useRouter()
   const [category, setCategory] = useState<Category>('all')
@@ -72,6 +82,7 @@ export function TeamManager({
   const [groupStore, setGroupStore] = useState('')
   const [groupTarget, setGroupTarget] = useState(supervisors[0]?.id ?? '')
   const [confirming, setConfirming] = useState(false)
+  const [remember, setRemember] = useState(true)
 
   const nameOf = useMemo(() => new Map(supervisors.map((s) => [s.id, s.full_name])), [supervisors])
   const inCategory = useMemo(
@@ -165,6 +176,48 @@ export function TeamManager({
     }
   }
 
+  async function ruleOnly() {
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await fetch('/api/admin/teams/rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ supervisor_id: groupTarget, role: groupRole, outlet_id: groupStore || null }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) throw new Error(json.error ?? 'The rule could not be saved.')
+      setNotice(`From now on, ${groupWords} who join will report to ${nameOf.get(groupTarget)}. People already here are not moved.`)
+      router.refresh()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The rule could not be saved.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function removeRule(id: string) {
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await fetch('/api/admin/teams/rules', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) throw new Error(json.error ?? 'The rule could not be removed.')
+      setNotice('Rule removed. People already on the team stay.')
+      router.refresh()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The rule could not be removed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function applyGroup() {
     setBusy(true)
     setError(null)
@@ -173,12 +226,15 @@ export function TeamManager({
       const res = await fetch('/api/admin/teams', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scope: { role: groupRole, outlet_id: groupStore || null }, supervisor_id: groupTarget }),
+        body: JSON.stringify({ scope: { role: groupRole, outlet_id: groupStore || null }, supervisor_id: groupTarget, remember }),
       })
-      const json = (await res.json().catch(() => ({}))) as { updated?: number; error?: string }
+      const json = (await res.json().catch(() => ({}))) as { updated?: number; rule?: boolean; error?: string }
       if (!res.ok) throw new Error(json.error ?? 'That change could not be saved.')
       const n = json.updated ?? 0
-      setNotice(`${n} ${n === 1 ? 'person now reports' : 'people now report'} to ${nameOf.get(groupTarget)}.`)
+      setNotice(
+        `${n} ${n === 1 ? 'person now reports' : 'people now report'} to ${nameOf.get(groupTarget)}.` +
+          (json.rule ? ' New people in this group will join them by themselves.' : remember ? ' The standing rule could not be saved: run migration 0123 in Supabase.' : ''),
+      )
       setConfirming(false)
       router.refresh()
     } catch (e) {
@@ -210,7 +266,7 @@ export function TeamManager({
           <h2 className="text-base font-bold">Everyone at once</h2>
           <p className="text-sm text-muted-foreground">
             Give a supervisor a whole group with one button, without ticking names: all marketers, all merchandisers,
-            everyone in every store, or everyone at one store. People who join later are not added by themselves.
+            everyone in every store, or everyone at one store. Keep \u201cAlso add people who join later\u201d ticked and new people in that group report to the supervisor by themselves.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -276,11 +332,43 @@ export function TeamManager({
             </Button>
           )}
         </div>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-[hsl(var(--brand))]"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          Also add people who join later ({groupWords})
+        </label>
         <p className="text-xs text-muted-foreground">
           {confirming
             ? `${groupCount} ${groupCount === 1 ? 'person' : 'people'} (${groupWords}) will report to ${nameOf.get(groupTarget) ?? 'this supervisor'}, even if they are on another supervisor's team now.`
             : `${groupCount} ${groupCount === 1 ? 'person' : 'people'} match.`}
         </p>
+        <div>
+          <Button size="sm" variant="outline" className="h-10" disabled={busy || !groupTarget} onClick={() => void ruleOnly()}>
+            Only for people who join later
+          </Button>
+        </div>
+        {rules.length > 0 && (
+          <div className="space-y-2 border-t border-border pt-3">
+            <h3 className="text-sm font-bold">Joins by itself</h3>
+            <ul className="space-y-1.5">
+              {rules.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>
+                    New {scopeWords({ role: r.role, outlet_id: r.outlet_id }, stores.find((x) => x.id === r.outlet_id)?.name ?? null).replace(/^everyone/, 'people').replace(/^all /, '')}{' '}
+                    report to <span className="font-semibold">{nameOf.get(r.supervisor_id) ?? 'a supervisor'}</span>
+                  </span>
+                  <Button size="sm" variant="ghost" className="h-9" disabled={busy} onClick={() => void removeRule(r.id)}>
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <div

@@ -1068,6 +1068,20 @@ Policies:
 - `  WHERE ((p.id = auth.uid()) AND p.is_active))))` undefined to undefined
 - `store_visits_select` SELECT to public: using `((user_id = auth.uid()) OR is_admin() OR supervises_user(user_id))`
 
+### `supervisor_team_rules`
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| id | uuid(uuid) |  | gen_random_uuid() |
+| supervisor_id | uuid(uuid) |  |  |
+| role | text(text) |  |  |
+| outlet_id | uuid(uuid) | yes |  |
+| created_by | uuid(uuid) | yes |  |
+| created_at | timestamp with time zone(timestamptz) |  | now() |
+
+Policies:
+- `supervisor_team_rules_admin_read` SELECT to authenticated: using `is_admin()`
+
 ### `support_messages`
 
 | Column | Type | Null | Default |
@@ -1777,6 +1791,7 @@ Policies:
 - `profiles_self_guard()` → trigger · definer · 0111_clock_out_hold.sql
 - `profiles_staff_role_sync()` → trigger · definer · 0042_staff_roles.sql
 - `profiles_supervisor_check()` → trigger · definer · 0017_supervisor_manages_staff.sql
+- `profiles_team_rule()` → trigger · definer · 0123_team_rules.sql
 - `punctuality_grace_minutes()` → integer · 0036_supervisor_alerts.sql
 - `purge_user_activity(p_days integer)` → integer · definer · 0062_user_activity.sql
 - `purge_walk(p_table regclass, p_ids uuid[], p_dry boolean, p_depth integer, p_counts jsonb)` → jsonb · definer · 0098_delete_for_good.sql
@@ -1802,6 +1817,7 @@ Policies:
 - `remove_my_sign_in_key(p_id uuid)` → boolean · definer · 0089_quick_sign_in.sql
 - `remove_report_file(p_id uuid)` → text · definer · 0094_reports_for_recent_days.sql
 - `remove_schedule_override(p_id uuid)` → void · definer · 0059_schedules_leave.sql
+- `remove_team_rule(p_id uuid)` → void · definer · 0123_team_rules.sql
 - `reopen_support_thread(p_thread uuid)` → void · definer · 0053_support_notifications.sql
 - `report_app_install(p_platform text, p_app_version text, p_app_build integer, p_web_build text)` → void · definer · 0057_app_updates.sql
 - `report_capture_visits()` → trigger · definer · 0088_report_per_store_or_day.sql
@@ -1822,7 +1838,7 @@ Policies:
 - `request_phone_check(p_user uuid)` → uuid · definer · 0026_phone_evidence.sql
 - `request_store_count(p_user_ids uuid[], p_due_date date, p_note text)` → uuid · definer · 0046_role_store_counts.sql
 - `reset_category_keys()` → text[] · 0066_test_mode_reset.sql
-- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0121_store_requests.sql
+- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0123_team_rules.sql
 - `reset_files_done(p_bucket text, p_names text[])` → integer · definer · 0066_test_mode_reset.sql
 - `reset_files_next(p_limit integer)` → TABLE(bucket text, name text) · definer · 0066_test_mode_reset.sql
 - `reset_files_pending()` → integer · definer · 0066_test_mode_reset.sql
@@ -1860,6 +1876,7 @@ Policies:
 - `set_staff_outlets(p_user_id uuid, p_outlet_ids uuid[])` → SETOF uuid · definer · 0011_store_allocation.sql
 - `set_store_requests_on(p_on boolean)` → void · definer · 0121_store_requests.sql
 - `set_store_staff(p_outlet uuid, p_user uuid, p_on boolean)` → boolean · definer · 0097_allocate_from_store.sql
+- `set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid)` → uuid · definer · 0123_team_rules.sql
 - `set_work_pattern(p_users uuid[], p_days smallint[])` → integer · definer · 0059_schedules_leave.sql
 - `shift_end_for(p_user uuid)` → time without time zone · definer · 0100_shift_times_per_person.sql
 - `shift_start_for(p_user uuid)` → time without time zone · definer · 0100_shift_times_per_person.sql
@@ -1894,6 +1911,7 @@ Policies:
 - `support_assignees(p_thread uuid)` → TABLE(user_id uuid, full_name text, role user_role) · definer · 0053_support_notifications.sql
 - `system_go_live(p_actor uuid)` → jsonb · definer · 0066_test_mode_reset.sql
 - `system_settings_guard()` → trigger · 0066_test_mode_reset.sql
+- `team_rule_supervisor(p_role user_role, p_outlet uuid)` → uuid · definer · 0123_team_rules.sql
 - `text_has_words(p_text text, p_min_length integer)` → boolean · 0039_field_rules.sql
 - `text_is_clean(p_text text)` → boolean · 0039_field_rules.sql
 - `too_far(p_distance double precision, p_radius double precision, p_accuracy double precision)` → boolean · 0106_on_site_only.sql
@@ -1978,6 +1996,7 @@ Policies:
 - `profiles`: `trg_profiles_touch` — BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
 - `profiles`: `trg_profiles_zz_field_only_reporting` — BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION profiles_field_only_reporting()
 - `profiles`: `trg_profiles_zz_sign_in_keys` — AFTER UPDATE OF must_change_password, is_active ON public.profiles FOR EACH ROW EXECUTE FUNCTION sign_in_keys_clear_on_reset()
+- `profiles`: `trg_profiles_zz_team_rule` — BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION profiles_team_rule()
 - `profiles`: `trg_release_reports_on_demotion` — AFTER UPDATE OF role ON public.profiles FOR EACH ROW EXECUTE FUNCTION release_reports_on_demotion()
 - `report_files`: `trg_report_file_limit` — BEFORE INSERT ON public.report_files FOR EACH ROW EXECUTE FUNCTION report_file_limit()
 - `report_photos`: `trg_report_photo_limit` — BEFORE INSERT ON public.report_photos FOR EACH ROW EXECUTE FUNCTION report_photo_limit()

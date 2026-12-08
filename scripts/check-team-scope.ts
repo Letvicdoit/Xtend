@@ -37,6 +37,18 @@ check(ui.includes('AttendanceStrip') && read('src/components/admin/staff-manager
 check(read('src/lib/attendance-strip.ts').includes('loadAttendance(supabase'), 'the strips are read through the caller’s own session (RLS)')
 check(read('src/app/admin/guide/page.tsx').includes('Everyone at once') && read('src/app/admin/supervisor-guide/page.tsx').includes('last 7 days of attendance'), 'both guides explain it')
 
+const sql = read('supabase/migrations/0123_team_rules.sql')
+check(/create trigger trg_profiles_zz_team_rule[\s\S]*before insert or update on public\.profiles/.test(sql), 'the rule is applied by a trigger when a person is created or their role or store is set')
+check(/new\.supervisor_id is null/.test(sql) && /old\.supervisor_id is null/.test(sql), 'somebody who already has a supervisor is never moved by a rule')
+check(/s\.is_active/.test(sql) && /'supervisor'::user_role, 'admin'::user_role/.test(sql), 'a deactivated or non-supervisor never receives people')
+check(/order by \(r\.outlet_id is not null\) desc/.test(sql), 'a store rule beats a role rule')
+check(/'teams:supervisor_team_rules'/.test(sql), 'a test-run reset clears the rules')
+const rules = read('src/app/api/admin/teams/rules/route.ts')
+check(rules.includes("rpc('set_team_rule'") && rules.includes("rpc('remove_team_rule'") && rules.includes("requireApiSession(['admin'])"), 'rules are added and removed by admins through the database')
+check(route.includes('remember') && route.includes("rpc('set_team_rule'"), 'assigning a group can also save the rule')
+check(ui.includes('Also add people who join later') && ui.includes('Joins by itself'), 'the page offers the rule and lists the rules')
+check(read('scripts/test-sql.sh').includes('0123_team_rules.sql'), 'the migration is in the SQL test run')
+
 if (failed) {
   console.log(`\n${failed} check(s) failed`)
   process.exit(1)

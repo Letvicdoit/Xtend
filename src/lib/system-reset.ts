@@ -114,7 +114,7 @@ export const RESET_CATEGORIES: ResetCategory[] = [
     key: 'teams',
     label: 'Teams and store allocations',
     line: 'Who supervises whom, each person’s home store and store allocations. The people stay.',
-    tables: ['staff_outlets'],
+    tables: ['supervisor_team_rules', 'staff_outlets'],
   },
   {
     key: 'stores',

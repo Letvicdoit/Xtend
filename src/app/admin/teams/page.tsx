@@ -1,6 +1,6 @@
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { TeamManager, type TeamMember, type TeamSupervisor } from '@/components/admin/team-manager'
+import { TeamManager, type TeamMember, type TeamRule, type TeamSupervisor } from '@/components/admin/team-manager'
 import type { Profile } from '@/lib/types'
 import { loadWeekStrips } from '@/lib/attendance-strip'
 import { roleLabel, type StaffRole } from '@/lib/staff-roles'
@@ -12,11 +12,13 @@ export default async function TeamsPage() {
   await requireSession(['admin'])
   const supabase = await createServerSupabase()
 
-  const [{ data: staff }, { data: supervisors }, { data: outlets }, { data: roles }] = await Promise.all([
+  const [{ data: staff }, { data: supervisors }, { data: outlets }, { data: roles }, { data: ruleRows }] = await Promise.all([
     supabase.rpc('my_staff'),
     supabase.rpc('available_supervisors'),
     supabase.from('outlets').select('id, name').eq('is_active', true).order('name'),
     supabase.from('staff_roles').select('id, name, base_role, is_active'),
+    // Standing rules (0123); empty before that migration is run.
+    supabase.from('supervisor_team_rules').select('id, supervisor_id, role, outlet_id').order('created_at'),
   ])
   const strips = await loadWeekStrips(supabase)
   const roleById = new Map(((roles ?? []) as StaffRole[]).map((r) => [r.id, r]))
@@ -50,6 +52,7 @@ export default async function TeamsPage() {
         supervisors={(supervisors ?? []) as TeamSupervisor[]}
         stores={((outlets ?? []) as { id: string; name: string }[]).map((o) => ({ id: o.id, name: o.name }))}
         strips={strips}
+        rules={(ruleRows ?? []) as TeamRule[]}
       />
     </div>
   )

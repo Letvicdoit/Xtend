@@ -122,6 +122,24 @@ the old app).
 
 ## 2026-12-08
 
+### New people join a supervisor's team by themselves (migration 0123)
+- **What was done:** on **Teams → Everyone at once** there is now a ticked box,
+  **Also add people who join later**. With it ticked, pressing the button
+  moves everyone in the group now and saves a standing rule: from then on, a
+  new marketer, a new merchandiser, or anyone at the store you picked (as
+  chosen) reports to that supervisor by themselves the moment they are
+  created, or when they are given their role or home store. **Only for
+  people who join later** saves the rule without moving anyone today. The
+  rules are listed under **Joins by itself**, each with **Remove** (people
+  already on the team stay). A store rule wins over an all-marketers rule.
+  Nobody who already has a supervisor is moved by a rule, and a supervisor
+  who is deactivated gets nobody new. Rules are written to the audit log.
+- **The impact:** you set it up once. New staff you add (or a supervisor adds)
+  land on the right team with no extra step.
+- **What you need to do:** run `supabase/migrations/0123_team_rules.sql` in
+  Supabase, then deploy. Until it is run, the box is ignored and a message
+  says so.
+
 ### Saving a store that shares its name with another
 - **What was done:** when two stores had the same name (spacing and
   punctuation ignored, for example "Market Square, Delta Mall" and "Market

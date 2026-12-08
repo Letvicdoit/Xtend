@@ -622,6 +622,12 @@ INSERT INTO public.role_store_counts VALUES ('marketer', true, '2026-01-01 00:00
 
 
 --
+-- Data for Name: supervisor_team_rules; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+
+
+--
 -- Data for Name: support_threads; Type: TABLE DATA; Schema: public; Owner: -
 --
 

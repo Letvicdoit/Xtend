@@ -2299,7 +2299,7 @@ Exports: `ResetPanel`, `FinishFiles`, `GoLivePanel`
 
 The name shown: a role an admin added (042), or the built-in one.
 
-Exports: `TeamMember`, `TeamStore`, `TeamSupervisor`, `TeamManager`
+Exports: `TeamMember`, `TeamRule`, `TeamStore`, `TeamSupervisor`, `TeamManager`
 
 ## `src/components/admin/update-tools.tsx`
 

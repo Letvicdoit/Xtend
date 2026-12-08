@@ -143,6 +143,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0119_force_app_at_once.sql              # a new phone app must be installed as soon as it is released
    supabase/migrations/0120_live_monitor.sql                  # the live monitor: who is where, moving, still, not heard, location off
    supabase/migrations/0121_store_requests.sql                # staff suggest a store with a Google Maps link; the admin approves and it is allocated
+   supabase/migrations/0123_team_rules.sql                    # new people join a supervisor's team by themselves (standing rules)
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):
