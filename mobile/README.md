@@ -155,8 +155,13 @@ store.
      `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID`. (The shorter
      names `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` work too; this
      organisation uses them.)
-   - From then on every build of the production branch archives the app
-     with Xcode's automatic signing and uploads it to **TestFlight**
+   - From then on every build of the production branch signs the app and
+     uploads it to **TestFlight**. Signing is made fresh for each build by
+     `ios/ci/appstore_signing.py`: with the API key it registers the bundle
+     ID with Push Notifications if needed, creates an Apple Distribution
+     certificate and an App Store profile, signs, and removes both at the
+     end (no registered iPhone needed; builds already uploaded are not
+     affected). The upload goes to **TestFlight**
      (version `1.0.<code>`, build `<code>`, the same numbers as the APK).
      It appears in App Store Connect after Apple processes it (5–30 minutes).
      Run it any time with **Actions → Mobile apps → Run workflow**.

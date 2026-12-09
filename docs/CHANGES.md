@@ -55,12 +55,19 @@ the old app).
 ## 2026-12-10 (Supervisor Attendance tools)
 
 ### iPhone app: signed for TestFlight without a test iPhone
-- **What was done:** the first upload with your keys reached Apple but
-  stopped: Xcode tried to sign for testing on a registered iPhone, and the
-  team has none. The build now signs straight for the App Store/TestFlight,
-  which needs no registered phone.
-- **The impact:** the next production build should reach TestFlight.
-- **What you need to do:** nothing new (see item 5 of "Waiting on you").
+- **What was done:** the first uploads with your keys reached Apple but
+  stopped: Xcode's automatic signing wants a registered test iPhone, and the
+  team has none. Each iPhone build now uses your App Store Connect key to
+  make its own short-lived distribution certificate and App Store profile,
+  signs and uploads the app with them, then removes both. It also makes sure
+  the app's ID (`ng.xpelbeauty.xtend`) exists in your Apple account with
+  push notifications switched on.
+- **The impact:** iPhone builds can reach TestFlight with no Mac and no
+  registered iPhone. Your Apple account never fills up with old
+  certificates. Removing them does not affect builds already on TestFlight.
+- **What you need to do:** if App Store Connect has no app called Xtend
+  yet, create it once (Apps → + → New App, bundle ID `ng.xpelbeauty.xtend`,
+  SKU `xtend`); the upload needs it. Then item 5 of "Waiting on you".
 
 ### iPhone app: the build reads your Apple keys under their saved names
 - **What was done:** the iPhone build now also accepts the App Store keys

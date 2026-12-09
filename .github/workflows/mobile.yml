@@ -245,6 +245,21 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Manual signing made fresh for each run from the App Store Connect key
+      # (mobile/ios/ci/appstore_signing.py): Xcode's automatic signing would
+      # archive with a development profile, which needs a registered iPhone
+      # ("Your team has no devices…"). The certificate and profile are removed
+      # again at the end, whatever happens.
+      - name: Signing certificate and profile
+        id: signing
+        if: steps.apple.outputs.ready == 'true'
+        env:
+          APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 || secrets.ASC_KEY_P8 }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID || secrets.ASC_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID || secrets.ASC_ISSUER_ID }}
+          BUNDLE_ID: ng.xpelbeauty.xtend
+        run: python3 ios/ci/appstore_signing.py setup
+
       - name: Archive and upload to TestFlight
         if: steps.apple.outputs.ready == 'true'
         working-directory: mobile/ios/App
@@ -253,28 +268,22 @@ jobs:
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID || secrets.ASC_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID || secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ steps.signing.outputs.profile_name }}
+          KEYCHAIN: ${{ steps.signing.outputs.keychain }}
         run: |
-          # Sign the archive for distribution: a development signature would
-          # need a registered test iPhone ("Your team has no devices…"), an
-          # App Store / TestFlight one does not.
-          key="$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8"
-          printf '%s\n' "$APPSTORE_API_KEY_P8" > "$key"
-          auth=(-allowProvisioningUpdates
-                -authenticationKeyPath "$key"
-                -authenticationKeyID "$APPSTORE_KEY_ID"
-                -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID")
+          # Only the App target signs manually with this run's profile; the
+          # Swift packages it uses are not signed on their own.
+          APPLE_TEAM_ID=$(printf '%s' "$APPLE_TEAM_ID" | tr -d ' \r\n')
+          sed -i '' "s/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $APPLE_TEAM_ID; CODE_SIGN_IDENTITY = \"Apple Distribution\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\"; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/" App.xcodeproj/project.pbxproj
           xcodebuild \
             -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Xtend.xcarchive" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
             CURRENT_PROJECT_VERSION="$XTEND_VERSION_CODE" \
             MARKETING_VERSION="$XTEND_VERSION_NAME" \
-            "${auth[@]}" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" \
             archive
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -283,18 +292,37 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict>
+              <key>ng.xpelbeauty.xtend</key><string>$PROFILE_NAME</string>
+            </dict>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
+          key="$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8"
+          printf '%s\n' "$APPSTORE_API_KEY_P8" > "$key"
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Xtend.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/ios-export" \
-            "${auth[@]}"
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$APPSTORE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
           rm -f "$key"
           echo "::notice::Xtend for iPhone $XTEND_VERSION_NAME (build $XTEND_VERSION_CODE) uploaded to TestFlight. It appears in App Store Connect after Apple processes it (usually 5 to 30 minutes)."
+
+      - name: Remove the signing certificate and profile
+        if: always() && (steps.signing.outputs.cert_id != '' || steps.signing.outputs.keychain != '')
+        env:
+          APPSTORE_API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 || secrets.ASC_KEY_P8 }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID || secrets.ASC_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID || secrets.ASC_ISSUER_ID }}
+          CERT_ID: ${{ steps.signing.outputs.cert_id }}
+          PROFILE_ID: ${{ steps.signing.outputs.profile_id }}
+          KEYCHAIN: ${{ steps.signing.outputs.keychain }}
+        run: python3 ios/ci/appstore_signing.py cleanup
 
       # The download page and the update check read this: the "ios" release's
       # title carries the version, its notes the TestFlight public link (the
