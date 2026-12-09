@@ -50,6 +50,16 @@ the old app).
 
 ---
 
+## 2026-12-09 (Full-screen map)
+
+### Maps can go full screen
+- **What was done:** every dashboard map has a full-screen button (bottom
+  left, four arrows). It fills the whole window like the Google Maps app;
+  press it again or Esc to go back. The Movement live map is also taller by
+  default, filling most of the screen.
+- **The impact:** a big map for watching the team. Ask Xtend stays on top.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (Ask Xtend on top, mask layer)
 
 ### Ask Xtend stays above the map; Nigeria mask on its own layer

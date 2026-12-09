@@ -144,7 +144,7 @@ export function LiveMap({ rows, date }: { rows: LiveLocation[]; date: string }) 
     [rows, date],
     null,
   )
-  return <MapFrame map={map} />
+  return <MapFrame map={map} height="h-[calc(100dvh-15rem)] min-h-[480px]" />
 }
 
 /** One person's day as a route: where they went, in order, and the gaps. */

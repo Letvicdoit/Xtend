@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Maximize2, Minimize2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { hasGoogleMapsKey, loadGoogleMutant, loadLeaflet, onGoogleAuthFailure } from '@/lib/leaflet'
 import {
@@ -273,11 +274,49 @@ export function MapFrame({
   className?: string
 }) {
   const label = baseMapLabel(map.base)
+  // Full screen, like the Google Maps app: the map covers the whole window
+  // (Ask Xtend stays above it). Esc or the button brings it back.
+  const [full, setFull] = useState(false)
+  const leaflet = map.map
+  useEffect(() => {
+    if (!leaflet) return
+    const t = setTimeout(() => leaflet.invalidateSize(), 50)
+    return () => clearTimeout(t)
+  }, [full, leaflet])
+  useEffect(() => {
+    if (!full) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFull(false)
+    }
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = overflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [full])
   return (
-    <div className={cn('relative isolate overflow-hidden border border-border', className)}>
+    <div
+      className={cn(
+        'relative isolate overflow-hidden border border-border',
+        full ? 'fixed inset-0 z-40 rounded-none border-0 bg-muted' : className,
+      )}
+    >
       {!map.ready && !map.error && <Skeleton className="absolute inset-0 z-10" />}
       {map.error && <p className="p-8 text-center text-sm text-muted-foreground">{map.error}</p>}
-      <div ref={map.container} className={`${height} w-full`} />
+      <div ref={map.container} className={cn('w-full', full ? 'h-[100dvh]' : height)} />
+      {map.ready && (
+        <button
+          type="button"
+          onClick={() => setFull((f) => !f)}
+          aria-label={full ? 'Leave full screen' : 'Full screen'}
+          title={full ? 'Leave full screen (Esc)' : 'Full screen'}
+          className="absolute bottom-8 left-2 z-[1000] flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-foreground shadow hover:bg-muted"
+        >
+          {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+        </button>
+      )}
       {map.ready && (label.note || hasGoogleMapsKey()) && (
         <div className="pointer-events-none absolute right-2 top-2 z-[1000] flex flex-col items-end gap-1.5">
           {hasGoogleMapsKey() && (

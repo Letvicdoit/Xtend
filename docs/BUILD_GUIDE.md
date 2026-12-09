@@ -1141,6 +1141,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Full-screen maps**: `MapFrame` full-screen toggle (fixed inset-0 z-40, Esc closes, `invalidateSize` on change); Movement `LiveMap` height `calc(100dvh-15rem)` | none |
 | 2026-12-09 | **Map layering**: `MapFrame` is `isolate` so Leaflet z-indexes stay inside the map (Ask Xtend stays on top); the Nigeria mask uses its own pane (z 450) | none |
 | 2026-12-09 | **Nigeria-only maps**: `useLeafletMap({ nigeria: true })` covers everything outside Nigeria with a grey mask and outlines the border (`src/lib/nigeria-border.ts`, Natural Earth, thinned) | none |
 | 2026-12-09 | **Movement full-width map**: stat cards and the On shift list removed from `/admin/tracking`; map full width; location-off alert setting moved under the map | none |
