@@ -148,7 +148,11 @@ export default async function DownloadPage() {
               <Link href="/guide" className="font-semibold text-brand hover:underline">
                 Read the guide
               </Link>
-              . Having trouble installing? Ask your supervisor or admin.
+              . Having trouble installing? Ask your supervisor or admin.{' '}
+              <Link href="/privacy" className="font-semibold text-brand hover:underline">
+                Privacy policy
+              </Link>
+              .
             </p>
             <XpelLockup width={120} className="mt-4 opacity-90" />
           </section>

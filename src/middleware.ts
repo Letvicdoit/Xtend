@@ -4,7 +4,7 @@ import { BOT_BLOCKED_BODY, botDecision } from '@/lib/bot-guard'
 import { APP_COOKIE, APP_COOKIE_MAX_AGE, isAppUserAgent } from '@/lib/app-agent'
 import { BACKGROUND_HEADER, LAST_SEEN_COOKIE, LAST_SEEN_HEADER, OFFICE_SESSION_HOURS, originAllowed } from '@/lib/zero-trust'
 
-const PUBLIC_PATHS = ['/login', '/deactivated', '/offline', '/download', '/guide']
+const PUBLIC_PATHS = ['/login', '/deactivated', '/offline', '/download', '/guide', '/privacy']
 
 /**
  * Refreshes the Supabase session cookie on every navigation so field staff

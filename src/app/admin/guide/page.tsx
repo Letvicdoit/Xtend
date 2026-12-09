@@ -958,7 +958,8 @@ export default async function AdminGuidePage() {
                 the project&apos;s mobile README), every update uploads itself to TestFlight. Turn on the
                 TestFlight public link and save it in GitHub as the variable <Ui>IOS_TESTFLIGHT_URL</Ui>: from
                 the next update the download page&apos;s iPhone button works by itself, and iPhone staff are told
-                when a newer app is out. iPhone staff install TestFlight first, then Xtend.
+                when a newer app is out. The privacy policy Apple and Google ask for is the public page{' '}
+                <Ui>/privacy</Ui>, linked from the sign-in page. iPhone staff install TestFlight first, then Xtend.
               </>,
             ]}
           />

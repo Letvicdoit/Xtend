@@ -83,6 +83,10 @@ export default async function LoginPage({
               <Link href="/guide" className="font-semibold text-brand hover:underline">
                 How to use Xtend
               </Link>
+              {' · '}
+              <Link href="/privacy" className="font-semibold text-brand hover:underline">
+                Privacy
+              </Link>
             </p>
           </div>
         </div>

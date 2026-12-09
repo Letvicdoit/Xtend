@@ -51,6 +51,22 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Privacy policy page
+- **What was done:** a public privacy policy at
+  **https://www.withxtend.com/privacy**, linked from the sign-in page and the
+  download page. It says in plain English what Xtend collects (account,
+  location at clock-in and while on shift, photos, work records, phone
+  information, activity, help-assistant questions), why, who can see it, how
+  long it is kept (photos 14 days, activity 180 days) and people's rights
+  under the Nigeria Data Protection Act 2023. It does not describe how the
+  office checks or alerts work.
+- **The impact:** Apple and Google require this link to publish the app; it
+  also tells staff honestly what is collected.
+- **What you need to do:** read it once and tell Claude anything to change.
+  Questions go to ops@xpelbeauty.ng unless you set `PRIVACY_EMAIL` to another
+  address. Use the link as the **Privacy Policy URL** in App Store Connect
+  (App Privacy) and TestFlight.
+
 ### iPhone app on the download page
 - **What was done:** the TestFlight public link
   (https://testflight.apple.com/join/aX7m5RhJ) is now built into the mobile

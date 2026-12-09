@@ -351,7 +351,7 @@ Tailwind's default `rounded-xl` (0.75rem), `rounded-2xl` (1rem), `rounded-3xl`
   in and the request does not carry `x-xt-background: 1` (the version check
   does), `xt_seen` is set to `Date.now()` (httpOnly, secure in production,
   lax, path `/`, 12 hours).
-- `PUBLIC_PATHS = ['/login', '/deactivated', '/offline', '/download', '/guide']`
+- `PUBLIC_PATHS = ['/login', '/deactivated', '/offline', '/download', '/guide', '/privacy']`
   (a path is public if it equals one or starts with `<p>/`).
 - Builds a `createServerClient` from `@supabase/ssr` with the anon key, whose
   `setAll` writes cookies onto both the request and a fresh `NextResponse.next({ request })`.
@@ -381,7 +381,7 @@ Xtend is private: no bot may use it, nothing may be indexed.
   or `{ block: true, reason: 'empty' | 'bot' }`, in this order:
   1. **Open path** (any agent, even none): prefixes `/api/cron`,
      `/api/track`, `/api/health`, `/api/version`, `/_next/static`,
-     `/_next/image`, `/icons`, `/brand` (equal or `<p>/…`, so `/api/cronjob`
+     `/_next/image`, `/icons`, `/brand`, `/privacy` (Apple and Google check the privacy policy link, sometimes automatically) (equal or `<p>/…`, so `/api/cronjob`
      is not open); files `/robots.txt`, `/sw.js`, `/manifest.webmanifest`,
      `/favicon.ico`; any path ending in a static extension (png, jpg, jpeg,
      gif, webp, avif, svg, ico, css, js, map, woff, woff2, ttf, txt,
@@ -1524,7 +1524,18 @@ after a TestFlight upload the workflow creates or updates the `ios` release (tit
 "Build <code> from <sha>, uploaded to TestFlight by run <n>. Install: <XTEND_TESTFLIGHT_URL>" (workflow env: `vars.IOS_TESTFLIGHT_URL` or `https://testflight.apple.com/join/aX7m5RhJ`), no asset; without an upload the step still runs on the default branch and sets the notes to "Build <n> on TestFlight. Install: <link>" when they lack the link; job permission
 `contents: write`), which `publishedIosApp()` reads (link = first `https://testflight.apple.com/…` or
 `https://apps.apple.com/…` in the notes); `IOS_LATEST_BUILD` / `IOS_APP_URL` override it. Admins can set minimum builds
-(`app_minimum_builds`) to force an install. The `/download` Android steps end with: "Says “App not installed” or
+(`app_minimum_builds`) to force an install.
+
+**`/privacy`** (`src/app/privacy/page.tsx`): public privacy policy, also the Privacy Policy URL for App Store / Play.
+Brand header like `/guide` ("Privacy policy", "What Xtend collects, why, who can see it and how long it is kept."),
+one card: "Last updated <UPDATED>" then sections Who we are (Xpel Beauty (Nigeria), staff only, no public sign-up),
+What we collect (account; precise location at clock/store events and from time to time while clocked in, including
+in the background, never off shift; photos; work records; phone and app information incl. notification token and
+"technical signals used to keep attendance records accurate and prevent misuse"; activity; help-assistant questions;
+no ads, tracking or selling), Why we use it, Who can see it (own supervisor, admins; hosting/database, Google Maps and
+OpenStreetMap, Firebase/Apple push, an AI provider for the assistant), How long we keep it (photos 14 days, activity
+180 days, records while needed), Your choices and rights (phone permissions; NDPA 2023 rights; NDPC complaints),
+Security, Changes. Contact `PRIVACY_EMAIL` (default `ops@xpelbeauty.ng`). Linked from the sign-in footer and `/download`. The `/download` Android steps end with: "Says “App not installed” or
 “package appears to be invalid”? Uninstall the old Xtend first (hold its icon, then Uninstall), then open the file
 again." (an unsigned-secrets debug APK is signed with a new key each build, so it cannot replace the installed one).
 

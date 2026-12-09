@@ -2,7 +2,7 @@
 
 # Pages
 
-72 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+73 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -584,6 +584,14 @@ On screen: Anything you saved while offline is queued on this phone and will be 
 
 - File: `src/app/page.tsx`
 - Who: public / own check
+
+## `/privacy` — Privacy policy — Xtend
+
+- File: `src/app/privacy/page.tsx`
+- Who: public / own check
+- Components: `brand/logo`
+
+Shown on the page; change it here when the policy changes.
 
 ## `/welcome` — Welcome — Xtend
 
