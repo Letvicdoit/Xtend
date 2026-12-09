@@ -1141,6 +1141,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Gemini key format**: the Google Gemini `keyPattern` in `src/lib/ai/providers.ts` allows a dot, so newer `AQ.` keys are accepted | none |
 | 2026-12-09 | **Base map switch**: `useLeafletMap` (`src/components/admin/map-base.tsx`) takes a Google or OpenStreetMap choice (`provider`, `setProvider`, remembered in localStorage `xtend-base-map`, default Google) and `MapFrame` shows a Google / OpenStreetMap switch when the browser key is set; Google is still the default and falls back by itself when it fails | none |
 | 2026-12-09 | **Supervisors approve stores** (0122): `decide_store_request` allows the sender's supervisor; `POST /api/admin/store-requests/[id]` and the Store requests page open to supervisors (switch panel admin only); menu link no longer admin only; supervisor guide updated; test in `rules.sql` | 0122 |
 | 2026-12-09 | **Supervisor welcome tour**: `SupervisorTour` (`src/components/admin/supervisor-tour.tsx`) shown by `src/app/admin/layout.tsx` to a supervisor whose `profiles.onboarded_at` is null; Next, Back, Skip; finishing or skipping calls `finish_onboarding()` (037) | none |

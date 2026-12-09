@@ -98,7 +98,8 @@ export const PROVIDERS: ProviderInfo[] = [
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     defaultModel: 'gemini-2.5-flash',
     keysUrl: 'https://aistudio.google.com/app/apikey',
-    keyPattern: /^[A-Za-z0-9_-]{30,}$/,
+    // Older keys start AIza; newer ones start AQ. and contain a dot.
+    keyPattern: /^[A-Za-z0-9._-]{30,}$/,
   },
   {
     id: 'nvidia',

@@ -50,6 +50,15 @@ the old app).
 
 ---
 
+## 2026-12-09 (Gemini key format)
+
+### New-style Google Gemini keys are accepted
+- **What was done:** Xtend refused newer Google keys ("That does not look like
+  a Google Gemini key") because they start `AQ.` and contain a dot. It now
+  accepts the dot.
+- **The impact:** a key copied from Google AI Studio can be saved on AI keys.
+- **What you need to do:** redeploy Xtend in Dokploy, then paste the key again.
+
 ## 2026-12-09 (Google map)
 
 ### Google is the map, with a switch to OpenStreetMap
