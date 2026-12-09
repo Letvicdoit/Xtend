@@ -4,7 +4,7 @@ import { notifyWatchers } from '@/lib/notify'
 import { resolvePlace } from '@/lib/geocode'
 import { flushFlagAlerts } from '@/lib/flag-alerts'
 import { liveInterval, sendLivePosition } from '@/lib/follow-live-server'
-import { openVisitForPhone, type OpenVisitRow } from '@/lib/visit-leave'
+import { loadLeaveWatch } from '@/lib/leave-watch'
 import { logProblem } from '@/lib/log'
 
 export const maxDuration = 30
@@ -151,20 +151,10 @@ export async function POST(request: Request) {
         : await liveInterval(admin, got.user_id)
     }
 
-    // The store visit they are checked in at, for the phone's "check out
-    // before you leave" alarm: its spot and area (2026-11-26). Null when none.
-    let visit: { id: string; name: string; lat: number; lng: number; radius_m: number } | null = null
-    if (got.user_id && got.shift_open) {
-      const { data: open } = await admin
-        .from('store_visits')
-        .select('id, outlet_lat, outlet_lng, outlet_radius_m, arrived_lat, arrived_lng, arrived_place_name, outlets(name)')
-        .eq('user_id', got.user_id)
-        .eq('status', 'open')
-        .order('arrived_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-      visit = openVisitForPhone(open as OpenVisitRow | null)
-    }
+    // What the phone's "check out before you leave" alarm watches (2026-11-26,
+    // 2026-12-10): the store visit they are checked in at, else, once they may
+    // clock out, the store they clocked in at. Its spot, area and words. Null when none.
+    const visit = got.user_id && got.shift_open ? await loadLeaveWatch(admin, got.user_id).catch(() => null) : null
 
     return Response.json({
       visit,

@@ -8389,5 +8389,31 @@ begin
     if sqlerrm <> 'alertres-0124-done' then raise; end if;
   end;
 
+  -- 0125: the leave alarm switch. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+    begin
+      perform assert(public.leave_alarm_enabled(), 'leave alarm 0125: on by default');
+      perform act_as(staff);
+      begin
+        perform public.set_leave_alarm_on(false);
+        perform assert(false, 'leave alarm 0125: staff cannot switch it');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'leave alarm 0125: staff cannot switch it');
+      end;
+      perform act_as(boss_id);
+      perform public.set_leave_alarm_on(false);
+      perform assert(not public.leave_alarm_enabled(), 'leave alarm 0125: an admin switches it off');
+      perform assert(exists (select 1 from public.audit_log where action = 'leave_alarm.switch' and (meta->>'on') = 'false'), 'leave alarm 0125: and it is audited');
+      perform public.set_leave_alarm_on(true);
+      perform assert(public.leave_alarm_enabled(), 'leave alarm 0125: and back on');
+      raise exception 'leavealarm-0125-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'leavealarm-0125-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

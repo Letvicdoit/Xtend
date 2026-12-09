@@ -270,7 +270,7 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
     func setVisit(_ visit: [String: Any]?) {
         guard let v = visit, let id = v["id"] as? String,
               let lat = (v["lat"] as? NSNumber)?.doubleValue, let lng = (v["lng"] as? NSNumber)?.doubleValue else {
-            for k in ["visitId", "visitName", "visitLat", "visitLng", "visitRadius"] {
+            for k in ["visitId", "visitName", "visitTitle", "visitBody", "visitLat", "visitLng", "visitRadius"] {
                 defaults.removeObject(forKey: "xtend.tracker.\(k)")
             }
             stopLeaveAlarm()
@@ -279,6 +279,10 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
         if defaults.string(forKey: "xtend.tracker.visitId") != id { stopLeaveAlarm() }
         defaults.set(id, forKey: "xtend.tracker.visitId")
         defaults.set((v["name"] as? String) ?? "the store", forKey: "xtend.tracker.visitName")
+        // The words of the alarm, from the server (2026-12-10): "Check out before you leave" at a store,
+        // "Clock out before you go" at the end of the day. An older server sends none.
+        defaults.set((v["title"] as? String) ?? "", forKey: "xtend.tracker.visitTitle")
+        defaults.set((v["body"] as? String) ?? "", forKey: "xtend.tracker.visitBody")
         defaults.set(lat, forKey: "xtend.tracker.visitLat")
         defaults.set(lng, forKey: "xtend.tracker.visitLng")
         defaults.set((v["radius_m"] as? NSNumber)?.doubleValue ?? 150, forKey: "xtend.tracker.visitRadius")
@@ -301,18 +305,22 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
         let d = l.distance(from: store)
         let ringing = defaults.bool(forKey: "xtend.tracker.leaveRinging")
         if d > radius + min(l.horizontalAccuracy, 50) {
-            if !ringing { ringLeaveAlarm(defaults.string(forKey: "xtend.tracker.visitName") ?? "the store") }
+            if !ringing {
+                ringLeaveAlarm(defaults.string(forKey: "xtend.tracker.visitName") ?? "the store",
+                               title: defaults.string(forKey: "xtend.tracker.visitTitle") ?? "",
+                               body: defaults.string(forKey: "xtend.tracker.visitBody") ?? "")
+            }
         } else if ringing && d <= radius {
             stopLeaveAlarm()
         }
     }
 
     /// Now, then again every minute until they check out or go back in.
-    private func ringLeaveAlarm(_ store: String) {
+    private func ringLeaveAlarm(_ store: String, title: String = "", body: String = "") {
         defaults.set(true, forKey: "xtend.tracker.leaveRinging")
         let content = UNMutableNotificationContent()
-        content.title = "Check out before you leave"
-        content.body = "You are leaving \(store) without checking out. Go back and check out there."
+        content.title = title.isEmpty ? "Check out before you leave" : title
+        content.body = body.isEmpty ? "You are leaving \(store) without checking out. Go back and check out there." : body
         content.sound = .default
         let center = UNUserNotificationCenter.current()
         center.add(UNNotificationRequest(identifier: leaveIds[0], content: content, trigger: nil), withCompletionHandler: nil)

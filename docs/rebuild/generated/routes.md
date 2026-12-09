@@ -2,7 +2,7 @@
 
 # API routes
 
-151 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+153 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -476,6 +476,19 @@ const schema = z.object({
 ```
 
 - Database functions: `review_integrity_flags`
+
+## `PATCH /api/admin/leave-alarm`
+
+- File: `src/app/api/admin/leave-alarm/route.ts`
+- Who: ['admin']
+
+Switches the leave alarm (ringing and vibrating when someone moves away without checking out) on or off (set_leave_alarm_on, 0125; audited there).
+
+```ts
+const schema = z.object({ on: z.boolean() })
+```
+
+- Database functions: `set_leave_alarm_on`
 
 ## `POST /api/admin/leave/[id]`
 
@@ -1863,6 +1876,15 @@ never a key or any data), for checking a deploy that is not behaving.
 
 - Database functions: `error_summary`
 
+## `GET /api/leave-watch`
+
+- File: `src/app/api/leave-watch/route.ts`
+- Who: FIELD_ROLES
+
+What the app should watch for the in-app leave alarm (the phone's tracker
+gets the same from /api/track/device): the open store visit, or the store
+clocked in at once they may clock out. Read with the person's own session.
+
 ## `POST /api/leave/[id]/cancel`
 
 - File: `src/app/api/leave/[id]/cancel/route.ts`
@@ -2477,7 +2499,7 @@ const schema = z.object({
 ```
 
 - Database functions: `record_background_pings`, `record_location_state`
-- Tables and views: `profiles`, `location_pings`, `store_visits`
+- Tables and views: `profiles`, `location_pings`
 
 ## `POST /api/track/stop`
 

@@ -1163,6 +1163,7 @@ Policies:
 | location_off_alert_minutes | integer(int4) |  | 15 |
 | force_app_at_once | boolean(bool) |  | true |
 | store_requests_on | boolean(bool) |  | true |
+| leave_alarm_on | boolean(bool) |  | true |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1695,6 +1696,7 @@ Policies:
 - `lagos_hm(t timestamp with time zone)` → text · 0026_phone_evidence.sql
 - `learn_place(p_lat double precision, p_lng double precision, p_name text, p_address text, p_source text, p_photo_path text)` → uuid · definer · 0026_phone_evidence.sql
 - `learn_place_for(p_user uuid, p_lat double precision, p_lng double precision, p_name text, p_address text, p_source text)` → uuid · definer · 0068_place_lookups.sql
+- `leave_alarm_enabled()` → boolean · definer · 0125_leave_alarm_switch.sql
 - `link_day_pings(p_opening uuid)` → integer · definer · 0096_every_synced_position_kept.sql
 - `live_locations()` → TABLE(user_id uuid, full_name text, phone text, outlet_name text, outlet_lat double precision, outlet_lng double precision, outlet_radius_m integer, clocked_in_at timestamp with time zone, clock_in_label text, clock_in_status attendance_status, last_ping_at timestamp with time zone, minutes_since_ping integer, last_lat double precision, last_lng double precision, last_place_name text, distance_from_outlet_m double precision, inside_geofence boolean) · definer · 0009_live_locations.sql
 - `locked_accounts()` → TABLE(user_id uuid, locked_until timestamp with time zone, whole_account boolean) · definer · 0077_sign_in_lockout.sql
@@ -1870,6 +1872,7 @@ Policies:
 - `set_count_sheet_template(p_path text, p_file_name text)` → uuid · definer · 0035_store_count_sheets.sql
 - `set_force_app_at_once(p_on boolean)` → void · definer · 0119_force_app_at_once.sql
 - `set_force_app_update(p_on boolean, p_hours integer)` → void · definer · 0113_force_app_update.sql
+- `set_leave_alarm_on(p_on boolean)` → void · definer · 0125_leave_alarm_switch.sql
 - `set_location_off_alert_minutes(p_minutes integer)` → void · definer · 0115_location_off.sql
 - `set_my_avatar(p_path text)` → void · definer · 0062_user_activity.sql
 - `set_schedule_override(p_user uuid, p_day date, p_working boolean, p_note text)` → uuid · definer · 0059_schedules_leave.sql

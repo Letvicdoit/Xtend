@@ -134,6 +134,16 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    q: 'My phone is ringing “Clock out before you go”',
+    a: (
+      <>
+        It is time to clock out and you have stepped away from your store without clocking out. Go back, open Xtend and
+        tap <Ui>Clock out</Ui>; the ringing stops. While the app is open it also shakes your phone and shows a red bar:
+        tap <Ui>Quiet</Ui> to silence the sound. Always clock out before you head home.
+      </>
+    ),
+  },
+  {
     q: 'I forgot to check out of a store',
     a: (
       <>

@@ -574,7 +574,7 @@ public class ShiftTrackerService extends Service implements LocationListener {
         SharedPreferences p = prefs(context);
         String id = visit == null ? null : visit.optString("id", null);
         if (id == null || id.isEmpty() || !visit.has("lat") || !visit.has("lng")) {
-            p.edit().remove("visit_id").remove("visit_name").remove("visit_lat").remove("visit_lng").remove("visit_radius")
+            p.edit().remove("visit_id").remove("visit_name").remove("visit_title").remove("visit_body").remove("visit_lat").remove("visit_lng").remove("visit_radius")
                 .remove("leave_alarm_at").apply();
             stopLeaveAlarm(context);
             return;
@@ -582,6 +582,10 @@ public class ShiftTrackerService extends Service implements LocationListener {
         boolean changed = !id.equals(p.getString("visit_id", null));
         p.edit().putString("visit_id", id)
             .putString("visit_name", visit.optString("name", "the store"))
+            // The words of the alarm, from the server (2026-12-10): "Check out before you leave" at a
+            // store, "Clock out before you go" at the end of the day. An older server sends none.
+            .putString("visit_title", visit.optString("title", ""))
+            .putString("visit_body", visit.optString("body", ""))
             .putString("visit_lat", String.valueOf(visit.optDouble("lat")))
             .putString("visit_lng", String.valueOf(visit.optDouble("lng")))
             .putFloat("visit_radius", (float) visit.optDouble("radius_m", 150))
@@ -616,7 +620,7 @@ public class ShiftTrackerService extends Service implements LocationListener {
         if (d[0] > radius + Math.min(acc, 50f)) {
             long now = System.currentTimeMillis();
             if (!ringing || (!leaveAlarmShowing() && now - p.getLong("leave_alarm_at", 0) >= LEAVE_RING_AGAIN_MS)) {
-                ringLeaveAlarm(p.getString("visit_name", "the store"));
+                ringLeaveAlarm(p.getString("visit_name", "the store"), p.getString("visit_title", ""), p.getString("visit_body", ""));
             }
         } else if (ringing && d[0] <= radius) {
             stopLeaveAlarm(this);
@@ -635,7 +639,7 @@ public class ShiftTrackerService extends Service implements LocationListener {
     }
 
     /** Rings like an alarm (alarm sound, repeating, vibrating) until opened or they check out. */
-    private void ringLeaveAlarm(String store) {
+    private void ringLeaveAlarm(String store, String wantedTitle, String wantedBody) {
         prefs(this).edit().putBoolean("leave_alarm_on", true).putLong("leave_alarm_at", System.currentTimeMillis()).apply();
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -657,11 +661,14 @@ public class ShiftTrackerService extends Service implements LocationListener {
             Intent open = new Intent(this, MainActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent tap = PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            String body = "You are leaving " + store + " without checking out. Go back and check out there.";
+            String title = wantedTitle != null && !wantedTitle.isEmpty() ? wantedTitle : "Check out before you leave";
+            String body = wantedBody != null && !wantedBody.isEmpty()
+                ? wantedBody
+                : "You are leaving " + store + " without checking out. Go back and check out there.";
             Notification n = new NotificationCompat.Builder(this, LEAVE_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_xtend)
                 .setColor(ContextCompat.getColor(this, R.color.xtend_orange))
-                .setContentTitle("Check out before you leave")
+                .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
