@@ -27,9 +27,10 @@ the live database, so it cannot tell which of these are already done.)
    alter table public.clock_out_reminders drop constraint if exists clock_out_reminders_stage_check;
    alter table public.clock_out_reminders add constraint clock_out_reminders_stage_check check (stage in (1, 2, 3, 4));
    ```
-5. **iPhone app on TestFlight**: the four Apple keys are now saved as
-   organisation secrets (`APPLE_TEAM_ID`, `ASC_KEY_P8`, `ASC_KEY_ID`,
-   `ASC_ISSUER_ID`) and the build reads them. Still to do: once the first
+5. **iPhone app on TestFlight**: the four Apple keys work and the build signs
+   the app. Still to do: **create the app in App Store Connect** (Apps → + →
+   New App, iOS, name Xtend, bundle ID `ng.xpelbeauty.xtend`, SKU `xtend`)
+   and re-run the Mobile apps workflow; once the first
    build shows in TestFlight, turn on its **public link** and save it in
    GitHub → **Letvicdoit/Xtend → Settings → Secrets and variables → Actions
    → Variables** as `IOS_TESTFLIGHT_URL`; the download page's iPhone button
@@ -53,6 +54,18 @@ the old app).
 ---
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone app: signed and archived; waiting for the app record in App Store Connect
+- **What was done:** the iPhone build now signs and archives successfully
+  with your keys. The upload to TestFlight stopped because App Store Connect
+  has no app called Xtend yet (Apple's API cannot create one). The build now
+  checks for it first and says exactly that, with the steps.
+- **The impact:** once the app record exists, the next build uploads to
+  TestFlight.
+- **What you need to do:** create the app once in App Store Connect: Apps →
+  + → New App, platform iOS, name Xtend, bundle ID `ng.xpelbeauty.xtend`,
+  SKU `xtend`. Then run **Actions → Mobile apps → Run workflow** on the main
+  branch (or ask Claude to).
 
 ### iPhone app: signed for TestFlight without a test iPhone
 - **What was done:** the first uploads with your keys reached Apple but
