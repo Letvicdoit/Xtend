@@ -112,6 +112,10 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
           // Only Nigeria shows: everything outside its border is covered in
           // plain grey (a world-sized shape with Nigeria cut out), and the
           // border is outlined. Clicks pass through to the map.
+          // Its own layer above the map tiles (z 200) and shapes (z 400).
+          const maskPane = map.createPane('nigeriaMask')
+          maskPane.style.zIndex = '450'
+          maskPane.style.pointerEvents = 'none'
           L.polygon(
             [
               [
@@ -122,9 +126,9 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
               ],
               NIGERIA_BORDER,
             ],
-            { stroke: false, fillColor: '#e7e5e4', fillOpacity: 1, interactive: false },
+            { stroke: false, fillColor: '#e7e5e4', fillOpacity: 1, interactive: false, pane: 'nigeriaMask' },
           ).addTo(map)
-          L.polyline(NIGERIA_BORDER, { color: '#8a3a12', weight: 2, opacity: 0.8, interactive: false }).addTo(map)
+          L.polyline(NIGERIA_BORDER, { color: '#8a3a12', weight: 2, opacity: 0.8, interactive: false, pane: 'nigeriaMask' }).addTo(map)
         }
         const tileOptions = nigeria ? { noWrap: true, bounds: NIGERIA_EDGE } : {}
 
@@ -270,7 +274,7 @@ export function MapFrame({
 }) {
   const label = baseMapLabel(map.base)
   return (
-    <div className={cn('relative overflow-hidden border border-border', className)}>
+    <div className={cn('relative isolate overflow-hidden border border-border', className)}>
       {!map.ready && !map.error && <Skeleton className="absolute inset-0 z-10" />}
       {map.error && <p className="p-8 text-center text-sm text-muted-foreground">{map.error}</p>}
       <div ref={map.container} className={`${height} w-full`} />

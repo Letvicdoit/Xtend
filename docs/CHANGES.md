@@ -50,6 +50,15 @@ the old app).
 
 ---
 
+## 2026-12-09 (Ask Xtend on top, mask layer)
+
+### Ask Xtend stays above the map; Nigeria mask on its own layer
+- **What was done:** the map's own buttons and layers can no longer rise above
+  the Ask Xtend button (the map now keeps its layers to itself). The grey
+  cover outside Nigeria now sits on its own layer above Google's tiles.
+- **The impact:** Ask Xtend is never hidden behind a map; only Nigeria shows.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (Nigeria-only map)
 
 ### The dashboard maps show only Nigeria
