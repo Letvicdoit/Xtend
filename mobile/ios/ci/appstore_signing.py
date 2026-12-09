@@ -5,7 +5,9 @@ Xcode's automatic signing archives with a *development* profile, which needs
 a registered device ("Your team has no devices…"). Instead, with the App
 Store Connect API key, this script:
 
-  setup    makes sure the bundle ID exists with Push Notifications, creates a
+  setup    makes sure the bundle ID exists with Push Notifications and the
+           app has its App Store Connect record (stops with the steps if
+           not: the API cannot create it), creates a
            fresh Apple Distribution certificate (key made here, never stored)
            and an App Store profile for it, installs both in a temporary
            keychain, and writes their ids to $GITHUB_OUTPUT;
@@ -135,6 +137,16 @@ def setup():
     identifier = os.environ["BUNDLE_ID"]
     run_no = os.environ.get("GITHUB_RUN_NUMBER", str(int(time.time())))
     bid = bundle_id(identifier)
+    # The upload needs the app's record in App Store Connect, which Apple's
+    # API cannot create. Without it the export only says "Error Downloading
+    # App Information", so stop here with the steps instead.
+    apps = api("GET", f"/v1/apps?filter[bundleId]={identifier}&limit=10")["data"]
+    if not any(a["attributes"].get("bundleId") == identifier for a in apps):
+        raise SystemExit(
+            f"::error::App Store Connect has no app for {identifier} yet, so TestFlight cannot take the upload. "
+            f"Create it once: appstoreconnect.apple.com, Apps, +, New App: platform iOS, name Xtend, "
+            f"bundle ID {identifier}, SKU xtend. Then run this workflow again."
+        )
 
     key = os.path.join(TMP, "dist_key.pem")
     csr = os.path.join(TMP, "dist.csr")
