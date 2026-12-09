@@ -1003,8 +1003,24 @@ delete from public.ai_knowledge;
 reset role;
 delete from public.store_requests;
 set role authenticated;
+reset role;
+select public.submit_store_request_vetted(:'bala', 'RLS Test Store', '1 Test Road, Lagos', null, 6.5, 3.3, 'unchecked', null);
+set role authenticated;
 select set_config('request.jwt.claim.sub', :'bala', false);
-select public.submit_store_request('RLS Test Store', '1 Test Road, Lagos', null, 6.5, 3.3);
+do $$
+begin
+  perform public.submit_store_request('Direct Store', '1 Test Road, Lagos', null, 6.5, 3.3);
+  perform assert(false, 'rls: a phone cannot send a store without Google''s check');
+exception when insufficient_privilege then
+  perform assert(true, 'rls: a phone cannot send a store without Google''s check');
+end $$;
+do $$
+begin
+  perform public.submit_store_request_vetted(auth.uid(), 'Direct Store', '1 Test Road, Lagos', null, 6.5, 3.3, 'confirmed', '{"lat":6.5,"lng":3.3}');
+  perform assert(false, 'rls: a phone cannot claim Google confirmed it');
+exception when insufficient_privilege then
+  perform assert(true, 'rls: a phone cannot claim Google confirmed it');
+end $$;
 select assert((select count(*) from public.store_requests) = 1, 'rls: a person sees their own store request');
 select set_config('request.jwt.claim.sub', :'tunde', false);
 select assert((select count(*) from public.store_requests) = 0, 'rls: other staff do not see it');

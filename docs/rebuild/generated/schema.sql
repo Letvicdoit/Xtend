@@ -10328,17 +10328,29 @@ $_$;
 --
 
 CREATE FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) RETURNS uuid
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select public.submit_store_request_vetted(auth.uid(), p_name, p_address, p_link, p_lat, p_lng, 'unchecked', null)
+$$;
+
+
+--
+-- Name: submit_store_request_vetted(uuid, text, text, text, double precision, double precision, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.submit_store_request_vetted(p_user uuid, p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision, p_google_status text DEFAULT 'unchecked'::text, p_google jsonb DEFAULT NULL::jsonb) RETURNS uuid
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
 declare
-  me uuid := auth.uid();
   nm text := btrim(coalesce(p_name, ''));
   ad text := btrim(coalesce(p_address, ''));
+  status text := coalesce(p_google_status, 'unchecked');
   new_id uuid;
 begin
-  if me is null or not exists (
-    select 1 from public.profiles p where p.id = me and p.is_active and public.is_field_role(p.role)
+  if p_user is null or not exists (
+    select 1 from public.profiles p where p.id = p_user and p.is_active and public.is_field_role(p.role)
   ) then
     raise exception 'Only field staff can suggest a store';
   end if;
@@ -10354,16 +10366,27 @@ begin
   if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
     raise exception 'The map link did not give a position';
   end if;
-  if (select count(*) from public.store_requests r where r.user_id = me and r.status = 'pending') >= 5 then
+  if status not in ('confirmed', 'unchecked') then
+    raise exception 'Unknown Google check result';
+  end if;
+  if status = 'confirmed' and (p_google is null or p_google->>'lat' is null or p_google->>'lng' is null) then
+    raise exception 'A store Google confirmed needs Google''s spot';
+  end if;
+  if (select count(*) from public.store_requests r where r.user_id = p_user and r.status = 'pending') >= 5 then
     raise exception 'You already have 5 stores waiting for the office. Wait for an answer first';
   end if;
   if exists (select 1 from public.store_requests r
-             where r.user_id = me and r.status = 'pending'
+             where r.user_id = p_user and r.status = 'pending'
                and public.store_name_key(r.name) = public.store_name_key(nm)) then
     raise exception 'You already sent that store. The office has not answered yet';
   end if;
-  insert into public.store_requests (user_id, name, address, map_link, lat, lng)
-  values (me, nm, ad, left(p_link, 2000), p_lat, p_lng)
+  insert into public.store_requests (user_id, name, address, map_link, lat, lng,
+                                     google_status, google_name, google_address, google_lat, google_lng, google_distance_m)
+  values (p_user, nm, ad, left(p_link, 2000), p_lat, p_lng,
+          status,
+          left(p_google->>'name', 200), left(p_google->>'address', 400),
+          (p_google->>'lat')::double precision, (p_google->>'lng')::double precision,
+          nullif(p_google->>'distance_m', '')::integer)
   returning id into new_id;
   return new_id;
 end;
@@ -13534,9 +13557,16 @@ CREATE TABLE public.store_requests (
     decided_by uuid,
     decided_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    google_status text DEFAULT 'unchecked'::text NOT NULL,
+    google_name text,
+    google_address text,
+    google_lat double precision,
+    google_lng double precision,
+    google_distance_m integer,
     CONSTRAINT store_requests_address_check CHECK (((length(address) >= 3) AND (length(address) <= 400))),
     CONSTRAINT store_requests_check CHECK ((public.text_is_clean(name) AND public.text_is_clean(address))),
     CONSTRAINT store_requests_decision_note_check CHECK (((decision_note IS NULL) OR (length(decision_note) <= 400))),
+    CONSTRAINT store_requests_google_status_check CHECK ((google_status = ANY (ARRAY['confirmed'::text, 'unchecked'::text]))),
     CONSTRAINT store_requests_lat_check CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))),
     CONSTRAINT store_requests_lng_check CHECK (((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))),
     CONSTRAINT store_requests_map_link_check CHECK (((map_link IS NULL) OR (length(map_link) <= 2000))),
@@ -21196,7 +21226,14 @@ GRANT ALL ON FUNCTION public.submit_store_count(p_outlet_id uuid, p_lines jsonb,
 --
 
 REVOKE ALL ON FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision) TO authenticated;
+
+
+--
+-- Name: FUNCTION submit_store_request_vetted(p_user uuid, p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision, p_google_status text, p_google jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.submit_store_request_vetted(p_user uuid, p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision, p_google_status text, p_google jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.submit_store_request_vetted(p_user uuid, p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision, p_google_status text, p_google jsonb) TO service_role;
 
 
 --

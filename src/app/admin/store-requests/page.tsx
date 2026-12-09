@@ -15,10 +15,11 @@ export default async function StoreRequestsPage() {
   const session = await requireSession(['admin', 'supervisor'])
   const isAdmin = session.profile.role === 'admin'
   const supabase = await createServerSupabase()
+  // The star keeps this working before 0126 adds Google's answer to each request.
   const [{ data, error }, { data: setting }] = await Promise.all([
     supabase
       .from('store_requests')
-      .select('id, name, address, map_link, lat, lng, status, decision_note, already_added, created_at, decided_at, user:profiles!store_requests_user_id_fkey(full_name)')
+      .select('*, user:profiles!store_requests_user_id_fkey(full_name)')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase.from('system_settings').select('store_requests_on').maybeSingle<{ store_requests_on: boolean }>(),

@@ -52,6 +52,24 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Every suggested store is vetted by Google Maps before it is sent (migration 0126)
+- **What was done:** when a merchandiser or marketer sends a store (a Google
+  Maps link or "I am at the store", plus name and address), Xtend now asks
+  Google Maps first. Google must know a store with that name and address, and
+  the place they sent must be where Google puts it (within about 300 metres).
+  If not, nothing is sent and the person is told what to check: the name and
+  address as Google Maps shows them, or to send the link of the store itself.
+  On **Store requests** each request shows **Confirmed on Google Maps** with
+  Google's name and address. The database now only accepts a request from the
+  server after this check, so a phone cannot skip it.
+- **The impact:** fewer wrong pins and made-up stores reach you.
+- **What you need to do:** run `supabase/migrations/0126_store_requests_google.sql`
+  in Supabase, then deploy. This uses your Google Maps key and counts toward
+  its monthly limit. If Google cannot be asked (no key, or the limit is
+  reached), the request is still sent, marked **Google Maps could not be asked**,
+  so you check the pin yourself, rather than stopping staff from adding stores.
+  Tell me if you want it to refuse instead.
+
 ### The leave alarm: it vibrates and rings in the app, covers clock-out, and has a switch (migration 0125, new app build)
 - **What was done:** the phone already rang when a marketer walked out of a
   store without checking out. Now:

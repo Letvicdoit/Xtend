@@ -18,6 +18,10 @@ export interface AdminStoreRequest {
   status: 'pending' | 'approved' | 'rejected'
   decision_note: string | null
   already_added: boolean
+  google_status?: 'confirmed' | 'unchecked'
+  google_name?: string | null
+  google_address?: string | null
+  google_distance_m?: number | null
   created_at: string
   decided_at: string | null
   person: string
@@ -103,6 +107,17 @@ export function RequestCard({ r }: { r: AdminStoreRequest }) {
           Sent by <span className="font-semibold text-foreground">{r.person}</span> · {formatLagos(r.created_at)}
         </p>
       </div>
+      {r.google_status === 'confirmed' ? (
+        <p className="rounded-xl bg-success/10 px-3 py-2 text-sm font-semibold text-success">
+          Confirmed on Google Maps{r.google_name ? `: ${r.google_name}` : ''}
+          {r.google_address ? `, ${r.google_address}` : ''}
+          {r.google_distance_m != null ? ` (their pin is ${r.google_distance_m} m from Google's)` : ''}
+        </p>
+      ) : (
+        <p className="rounded-xl bg-warning/10 px-3 py-2 text-sm font-semibold text-warning">
+          Google Maps could not be asked (no key, or the month&apos;s limit). Check the pin yourself before approving.
+        </p>
+      )}
       <a
         href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`}
         target="_blank"
