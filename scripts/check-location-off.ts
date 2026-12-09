@@ -46,8 +46,9 @@ const device = read('src/app/api/track/device/route.ts')
 check(/record_location_state/.test(device) && /p_off_since: state\.off_since/.test(device), 'the tracker route records it')
 check(/location_off: \(\) => flushLocationOffAlerts\(\)/.test(read('src/app/api/cron/alerts/route.ts')), 'the five-minute job tells supervisors')
 const movement = read('src/app/admin/tracking/page.tsx')
-check(/Location off since/.test(movement) && /Location turned off/.test(movement) && /LocationOffSetting/.test(movement),
-  'Movement shows who has location off now, each time it was off, and the admin\'s minutes')
+check(/LocationOffSetting/.test(movement) && /location_off_spells/.test(movement),
+  'Movement keeps the admin\'s location-off minutes and reads the spells (who has it off now is on the Live monitor)')
+check(/location_off/.test(read('src/app/admin/monitor/page.tsx')), 'the Live monitor shows who has location off now')
 check(!/supervisor|alert/i.test(read('src/components/staff-guide.tsx').match(/Turn your location back on[\s\S]{0,400}/)?.[0] ?? ''),
   'the staff guide says what to do, not who is told')
 

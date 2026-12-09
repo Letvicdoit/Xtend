@@ -53,7 +53,8 @@ for (const page of [
   'src/app/admin/marketer-reports/page.tsx', 'src/app/admin/support/page.tsx', 'src/app/admin/messages/page.tsx',
   'src/app/admin/integrity/page.tsx', 'src/app/admin/excuses/page.tsx', 'src/app/admin/notifications/page.tsx',
 ]) {
-  check(/from '@\/components\/admin\/page-kit'/.test(read(page)) && /StatCard/.test(read(page)), `${page.split('/').slice(-2).join('/')} uses the shared page look`)
+  // Movement is a full-width map without figure cards (2026-12), so it needs the page parts only.
+  check(/from '@\/components\/admin\/page-kit'/.test(read(page)) && (page.includes('tracking/') || /StatCard/.test(read(page))), `${page.split('/').slice(-2).join('/')} uses the shared page look`)
 }
 
 for (const page of ['src/app/admin/ask/page.tsx', 'src/app/admin/guide/page.tsx']) {

@@ -99,7 +99,7 @@ export default async function AlertsPage({
       <PageHeader
         eyebrow={session.profile.role === 'admin' ? 'Company review' : 'Team review'}
         title="Alerts"
-        note={`Review what happened, check the context, then follow up.${session.profile.role === 'admin' ? ' Resolve one alert or select several together.' : ' Your team only. Admins resolve alerts.'}`}
+        note={`Review what happened, check the context, then follow up.${session.profile.role === 'admin' ? ' Resolve one alert or select several together.' : ' Your team only. Resolve one alert or select several together.'}`}
         chips={
           <>
             {range && <Chip icon={CalendarDays}>{range}</Chip>}
@@ -360,7 +360,7 @@ export default async function AlertsPage({
 
           <AlertsList
             alerts={alerts}
-            canResolve={session.profile.role === 'admin'}
+            canResolve
             autoRefresh={live}
             now={now}
             emptyText={

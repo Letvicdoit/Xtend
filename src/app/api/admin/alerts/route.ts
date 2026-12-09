@@ -9,13 +9,13 @@ const schema = z.object({
 })
 
 /**
- * Several alerts resolved with one note. Admins only, like resolving one.
+ * Several alerts resolved with one note, by an admin or by a supervisor (their own team's alerts only: the database refuses the rest).
  * resolve_alerts (052) does it in one transaction with an audit row per
  * alert; before that update runs, each goes through resolve_alert in turn.
  */
 export async function POST(request: Request) {
   try {
-    await requireApiSession(['admin'])
+    await requireApiSession(['admin', 'supervisor'])
     const parsed = schema.safeParse(await request.json())
     if (!parsed.success) {
       return Response.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 })

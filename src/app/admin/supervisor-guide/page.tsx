@@ -232,7 +232,10 @@ export default async function SupervisorGuidePage() {
           <p>
             <Ui>Alerts</Ui> shows when someone on your team left their store during a shift, clocked in away
             from it, or had location off. Each alert links to their movement that day, a phone check and a
-            call. Follow up, then tell your admin what you found; admins resolve alerts.
+            call. Follow up, then press <Ui>Resolve</Ui> (or select several and resolve them together) with a note
+            of what you found. You can resolve your own team&apos;s alerts only, and each one is written to the audit
+            log with your name. On a person&apos;s day you can also fix their record, hold their clock-out and flag a
+            photo for anyone on your team, including people who share your store.
           </p>
           <p>
             <Ui>Messages</Ui> is your chat with each merchandiser and marketer on your team: stock, the

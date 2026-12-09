@@ -469,7 +469,7 @@ begin
       (select id from public.location_alerts where alert_type = 'low_accuracy' limit 1), 'nope');
     perform assert(false, 'a merchandiser must not resolve alerts');
   exception when others then
-    perform assert(sqlerrm like '%Admins only%', 'a merchandiser cannot resolve an alert');
+    perform assert(sqlerrm like 'Only an admin or the person%', 'a merchandiser cannot resolve an alert');
   end;
 
   -- The audit trail is admin-only. A merchandiser must not be able to
@@ -3613,7 +3613,7 @@ begin
         perform public.resolve_alerts(array[a1, a2], 'nope');
         perform assert(false, 'alerts: a merchandiser must not resolve alerts together');
       exception when others then
-        perform assert(sqlerrm like '%Admins only%', 'alerts: a merchandiser cannot resolve alerts together');
+        perform assert(sqlerrm like 'Only an admin or the person%', 'alerts: a merchandiser cannot resolve alerts together');
       end;
       perform act_as(boss);
       n := public.resolve_alerts(array[a1, a2, a3], 'Spoke to Ada about the morning');
@@ -8330,6 +8330,63 @@ begin
     end;
   exception when others then
     if sqlerrm <> 'teamrule-0123-done' then raise; end if;
+  end;
+
+  -- 0124: a supervisor resolves their own team's alerts. Rolled back.
+  begin
+    declare
+      sup uuid := gen_random_uuid();
+      other uuid := gen_random_uuid();
+      mine uuid := gen_random_uuid();
+      theirs uuid := gen_random_uuid();
+      x1 uuid;
+      x2 uuid;
+      x3 uuid;
+      n integer;
+    begin
+      insert into auth.users (id, email) values (sup, 'ar.sup@xpel.ng'), (other, 'ar.other@xpel.ng'), (mine, 'ar.mine@xpel.ng'), (theirs, 'ar.theirs@xpel.ng');
+      insert into public.profiles (id, full_name, email, role) values
+        (sup, 'AR Sup', 'ar.sup@xpel.ng', 'supervisor'), (other, 'AR Other', 'ar.other@xpel.ng', 'supervisor');
+      insert into public.profiles (id, full_name, email, role, supervisor_id, push_exempt) values
+        (mine, 'AR Mine', 'ar.mine@xpel.ng', 'marketer', sup, true),
+        (theirs, 'AR Theirs', 'ar.theirs@xpel.ng', 'marketer', other, true);
+      insert into public.location_alerts (user_id, alert_type, distance_m) values (mine, 'left_geofence', 400) returning id into x1;
+      insert into public.location_alerts (user_id, alert_type, distance_m) values (mine, 'off_site_clock', 900) returning id into x2;
+      insert into public.location_alerts (user_id, alert_type, distance_m) values (theirs, 'left_geofence', 500) returning id into x3;
+
+      perform act_as(sup);
+      perform public.resolve_alert(x1, 'Called them');
+      perform assert((select is_resolved and resolved_by = sup and note = 'Called them' from public.location_alerts where id = x1),
+        'alert 0124: a supervisor resolves their own team''s alert');
+      perform assert(exists (select 1 from public.audit_log where action = 'alert.resolve' and target_id = x1 and actor_id = sup),
+        'alert 0124: and it is audited with their name');
+      begin
+        perform public.resolve_alert(x3, 'nope');
+        perform assert(false, 'alert 0124: another team''s alert is refused');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only an admin or the person%', 'alert 0124: another team''s alert is refused');
+      end;
+      begin
+        perform public.resolve_alerts(array[x2, x3], 'nope');
+        perform assert(false, 'alert 0124: a list with another team''s alert is refused');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only an admin or the person%'
+                       and not (select is_resolved from public.location_alerts where id = x2),
+          'alert 0124: a list with another team''s alert is refused and nothing is resolved');
+      end;
+      n := public.resolve_alerts(array[x2], 'Spoke to them');
+      perform assert(n = 1 and (select is_resolved from public.location_alerts where id = x2), 'alert 0124: a supervisor resolves their team''s alerts together');
+      perform act_as(mine);
+      begin
+        perform public.resolve_alert(x3, 'nope');
+        perform assert(false, 'alert 0124: staff cannot resolve');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only an admin or the person%', 'alert 0124: staff cannot resolve');
+      end;
+      raise exception 'alertres-0124-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'alertres-0124-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

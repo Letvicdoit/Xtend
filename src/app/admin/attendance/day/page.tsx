@@ -265,17 +265,21 @@ export default async function DayOverview({ searchParams }: { searchParams: Prom
   // admin, HR, or their own supervisor. The database checks it again.
   const today = lagosDateString()
   const viewer = session.profile.role
+  // A supervisor's team is decided in Postgres (supervises_user): people who report to them, or
+  // share their store, or are allocated to it. Not only direct reports.
+  const onTeam =
+    viewer === 'supervisor' ? (await supabase.rpc('supervises_user', { target: id })).data === true : false
   const canFix =
     date === today &&
     person.is_active &&
     (person.role === 'merchandiser' || person.role === 'marketer') &&
-    (viewer === 'admin' || viewer === 'hr' || person.supervisor_id === session.userId)
+    (viewer === 'admin' || viewer === 'hr' || onTeam)
   // The clock-out hold (0111): any day's page, for the same people. Read
   // with * so the page still works before 0111 adds the column.
   const canHold =
     person.is_active &&
     (person.role === 'merchandiser' || person.role === 'marketer') &&
-    (viewer === 'admin' || viewer === 'hr' || person.supervisor_id === session.userId)
+    (viewer === 'admin' || viewer === 'hr' || onTeam)
   const { data: holdRow } = canHold
     ? await supabase.from('profiles').select('*').eq('id', id).maybeSingle<{
         hold_clock_out?: boolean
@@ -321,7 +325,7 @@ export default async function DayOverview({ searchParams }: { searchParams: Prom
       ])
     : [[] as { id: string; name: string }[], [] as CorrectionRow[]]
 
-  const canFlag = viewer === 'admin' || (viewer === 'supervisor' && person.supervisor_id === session.userId)
+  const canFlag = viewer === 'admin' || onTeam
   const prev = addDays(date, -1)
   const next = addDays(date, 1)
   const dayHref = (d: string) => `/admin/attendance/day?person=${id}&date=${d}`

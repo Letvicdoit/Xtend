@@ -33,7 +33,7 @@ check(/11:00/.test(t) && /At Shoprite/.test(t), 'a block says the Lagos time and
 const page = read('src/app/admin/monitor/page.tsx')
 check(page.includes("requireSession(['admin', 'supervisor'])"), 'only admins and supervisors open it')
 check(page.includes("supabase.rpc('monitor_now'") && page.includes("supabase.rpc('monitor_slots'"), 'it reads through the database functions, so RLS and teams apply')
-check(page.includes('AutoRefresh seconds={300}'), 'it refreshes itself every 5 minutes')
+check(page.includes('AutoRefresh seconds={60}'), 'it refreshes itself every minute')
 check(read('src/components/admin/admin-nav.tsx').includes("'/admin/monitor'"), 'the menu links to it')
 check(read('scripts/test-sql.sh').includes('0120_live_monitor.sql'), 'the migration is in the SQL test run')
 check(read('src/app/admin/guide/page.tsx').includes('Live monitor'), 'the admin guide explains it')

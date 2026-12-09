@@ -8381,9 +8381,16 @@ CREATE FUNCTION public.resolve_alert(p_alert_id uuid, p_note text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
+declare
+  who uuid;
 begin
-  if not public.is_admin() then
-    raise exception 'Admins only';
+  select a.user_id into who from public.location_alerts a where a.id = p_alert_id;
+  -- The same answer whether or not the alert exists, for anyone who may not resolve it.
+  if not (public.is_admin() or (who is not null and public.supervises_user(who))) then
+    raise exception 'Only an admin or the person''s supervisor can resolve an alert';
+  end if;
+  if who is null then
+    raise exception 'Alert not found';
   end if;
 
   update public.location_alerts
@@ -8393,14 +8400,9 @@ begin
       note        = p_note
   where id = p_alert_id;
 
-  if not found then
-    raise exception 'Alert not found';
-  end if;
-
-  perform public.write_audit(
-    'alert.resolve', 'location_alerts', p_alert_id,
-    jsonb_build_object('note', p_note)
-  );
+  -- Supervisors cannot call write_audit, so the row is written here.
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'alert.resolve', 'location_alerts', p_alert_id, jsonb_build_object('note', p_note));
 end;
 $$;
 
@@ -8417,14 +8419,23 @@ declare
   done uuid;
   n integer := 0;
 begin
-  if not public.is_admin() then
-    raise exception 'Admins only';
+  if not (public.is_admin() or public.current_user_role() = 'supervisor'::user_role) then
+    raise exception 'Only an admin or the person''s supervisor can resolve an alert';
   end if;
   if coalesce(array_length(p_alert_ids, 1), 0) = 0 then
     return 0;
   end if;
   if array_length(p_alert_ids, 1) > 500 then
     raise exception 'Resolve at most 500 alerts at a time';
+  end if;
+
+  -- A supervisor's list can only ever hold their own team's alerts: any
+  -- other is refused, and nothing is resolved.
+  if not public.is_admin() and exists (
+    select 1 from public.location_alerts a
+    where a.id = any(p_alert_ids) and not public.supervises_user(a.user_id)
+  ) then
+    raise exception 'Only an admin or the person''s supervisor can resolve an alert';
   end if;
 
   for done in
@@ -8436,10 +8447,9 @@ begin
     where id = any(p_alert_ids) and not is_resolved
     returning id
   loop
-    perform public.write_audit(
-      'alert.resolve', 'location_alerts', done,
-      jsonb_build_object('note', p_note, 'together_with', array_length(p_alert_ids, 1))
-    );
+    insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+    values (auth.uid(), 'alert.resolve', 'location_alerts', done,
+            jsonb_build_object('note', p_note, 'together_with', array_length(p_alert_ids, 1)));
     n := n + 1;
   end loop;
 
