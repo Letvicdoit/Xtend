@@ -1141,6 +1141,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **Follow roads**: `POST /api/admin/snap-roads` (admin/supervisor, 60/h per user, `GOOGLE_MAPS_API_KEY`, Roads API Snap to Roads, max 100 points) and a Follow roads toggle on `TrailMap` that draws snapped stretches; raw points untouched | none |
 | 2026-12-09 | **Live map and Nigeria-only maps**: `MonitorMap` (`src/components/admin/monitor-map.tsx`) on the Live monitor from `monitor_now` `last_lat`/`last_lng` (page refresh every 60 s; pins redrawn, view kept); `MonitorRow` gains `last_lat`/`last_lng`; Attendance map and spot picker use `useLeafletMap({ nigeria: true })` | none |
 | 2026-12-09 | **Gemini key format**: the Google Gemini `keyPattern` in `src/lib/ai/providers.ts` allows a dot, so newer `AQ.` keys are accepted | none |
 | 2026-12-09 | **Base map switch**: `useLeafletMap` (`src/components/admin/map-base.tsx`) takes a Google or OpenStreetMap choice (`provider`, `setProvider`, remembered in localStorage `xtend-base-map`, default Google) and `MapFrame` shows a Google / OpenStreetMap switch when the browser key is set; Google is still the default and falls back by itself when it fails | none |

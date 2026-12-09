@@ -50,6 +50,20 @@ the old app).
 
 ---
 
+## 2026-12-09 (Follow roads)
+
+### Movement trails can follow the roads
+- **What was done:** a **Follow roads** button above a person's trail map. It
+  sends each unbroken stretch of the day to Google's Roads API (Snap to
+  Roads) and draws the cleaned route along the road. The recorded points are
+  never changed; press the button again to go back to the raw line.
+- **The impact:** jittery GPS trails look like the route the person drove.
+  Each press costs a few Roads API requests (billed by Google), limited to 60
+  per person per hour.
+- **What you need to do:** Roads API must be enabled on the Google Cloud
+  project and ticked in the restrictions of the server key
+  `GOOGLE_MAPS_API_KEY`. Redeploy Xtend. No migration.
+
 ## 2026-12-09 (Live map, Nigeria only)
 
 ### A live map on the Live monitor, and every dashboard map stays in Nigeria

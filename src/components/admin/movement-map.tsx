@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MapFrame, useLeafletMap } from '@/components/admin/map-base'
 import { formatLagos, metres } from '@/lib/utils'
@@ -158,6 +158,61 @@ export function TrailMap({
   name?: string
   photo?: string | null
 }) {
+  // "Follow roads": each unbroken stretch is cleaned with Google's Roads API
+  // (server route), cached per stretch; the raw points are always kept.
+  const [follow, setFollow] = useState(false)
+  const [snapped, setSnapped] = useState<Record<string, [number, number][]>>({})
+  const [snapNote, setSnapNote] = useState<string | null>(null)
+  const runs = (() => {
+    const out: { key: string; from: number; to: number }[] = []
+    let start = 0
+    const pts = trail.points
+    for (let i = 1; i <= pts.length; i++) {
+      const brk =
+        i === pts.length ||
+        (new Date(pts[i].at).getTime() - new Date(pts[i - 1].at).getTime()) / 60000 >= GAP_MINUTES
+      if (brk) {
+        if (i - start >= 2) {
+          // Over 100 points: cut into pieces the route accepts.
+          for (let a = start; a < i - 1; a += 99) {
+            const to = Math.min(a + 99, i - 1)
+            out.push({ key: `${pts[a].at}|${pts[to].at}`, from: a, to })
+          }
+        }
+        start = i
+      }
+    }
+    return out
+  })()
+
+  useEffect(() => {
+    if (!follow) return
+    let cancelled = false
+    ;(async () => {
+      for (const r of runs) {
+        if (cancelled || snapped[r.key]) continue
+        const res = await fetch('/api/admin/snap-roads', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ points: trail.points.slice(r.from, r.to + 1).map((p) => ({ lat: p.lat, lng: p.lng })) }),
+        }).catch(() => null)
+        if (cancelled) return
+        if (!res || !res.ok) {
+          const err = res ? ((await res.json().catch(() => null)) as { error?: string } | null) : null
+          setSnapNote(err?.error ?? 'Could not follow the roads')
+          setFollow(false)
+          return
+        }
+        const { line } = (await res.json()) as { line: [number, number][] }
+        if (line.length >= 2) setSnapped((prev) => ({ ...prev, [r.key]: line }))
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [follow, trail])
+
   // Fitted again only for another person or another stretch of days.
   const fitKey = `${trail.person?.id ?? name ?? ''}|${trail.date}|${trail.points[0]?.at ?? ''}`
   const map = useDrawnMap(
@@ -176,7 +231,14 @@ export function TrailMap({
       }
 
       const points = trail.points
+      const roadRuns = follow ? runs.filter((r) => snapped[r.key]) : []
+      const onRoad = new Set<number>()
+      for (const r of roadRuns) {
+        L.polyline(snapped[r.key], { color: OUTSIDE, weight: 4, opacity: 0.9 }).addTo(m)
+        for (let k = r.from + 1; k <= r.to; k++) onRoad.add(k)
+      }
       for (let i = 1; i < points.length; i++) {
+        if (onRoad.has(i)) continue
         const a = points[i - 1]
         const b = points[i]
         const gap = (new Date(b.at).getTime() - new Date(a.at).getTime()) / 60000 >= GAP_MINUTES
@@ -241,10 +303,28 @@ export function TrailMap({
       }
       return bounds
     },
-    [trail, name, photo],
+    [trail, name, photo, follow, snapped],
     fitKey,
   )
-  return <MapFrame map={map} />
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          aria-pressed={follow}
+          onClick={() => {
+            setSnapNote(null)
+            setFollow((f) => !f)
+          }}
+          className="min-h-9 rounded-full border border-border bg-card px-4 text-sm font-semibold hover:bg-muted aria-pressed:border-brand aria-pressed:bg-tint aria-pressed:text-brand"
+        >
+          {follow ? 'Following roads' : 'Follow roads'}
+        </button>
+        {snapNote && <span className="text-sm text-destructive">{snapNote}</span>}
+      </div>
+      <MapFrame map={map} />
+    </div>
+  )
 }
 
 /** Refreshes the page's data on a timer, for today's live view. */
