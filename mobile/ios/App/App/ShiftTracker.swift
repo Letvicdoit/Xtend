@@ -1,6 +1,7 @@
 import Capacitor
 import CoreLocation
 import Foundation
+import Network
 import UIKit
 import UserNotifications
 
@@ -49,6 +50,8 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
     private let queueKey = "xtend.tracker.queue"
     private var sending = false
     private var lastFailure: Date?
+    /// Tells us the moment the phone has a connection again (2026-12-10).
+    private var pathMonitor: NWPathMonitor?
     /// Follow live: the latest position, when one was last sent, and when
     /// the server was last asked anything.
     private var liveLocation: CLLocation?
@@ -110,6 +113,7 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
                 self.manager.showsBackgroundLocationIndicator = true
             }
             self.manager.startUpdatingLocation()
+            self.watchNetwork()
             if CLLocationManager.significantLocationChangeMonitoringAvailable() {
                 self.manager.startMonitoringSignificantLocationChanges()
             }
@@ -185,6 +189,8 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
         defaults.removeObject(forKey: "xtend.tracker.offSince")
         defaults.removeObject(forKey: "xtend.tracker.onAt")
         defaults.removeObject(forKey: "xtend.tracker.nagAt")
+        pathMonitor?.cancel()
+        pathMonitor = nil
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["xtend-location-off"])
         setVisit(nil)
         DispatchQueue.main.async {
@@ -361,6 +367,21 @@ final class ShiftTrackerCore: NSObject, CLLocationManagerDelegate {
         defaults.set(now.timeIntervalSince1970, forKey: "xtend.tracker.lastAt")
         defaults.set(l.coordinate.latitude, forKey: "xtend.tracker.lastLat")
         defaults.set(l.coordinate.longitude, forKey: "xtend.tracker.lastLng")
+    }
+
+    /// Positions saved with no signal are sent the moment a connection comes back,
+    /// not at the next position a couple of minutes later, and without waiting out
+    /// the pause after a failed try.
+    private func watchNetwork() {
+        guard pathMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard let self = self, path.status == .satisfied else { return }
+            self.lastFailure = nil
+            if self.queued > 0 { DispatchQueue.main.async { self.flush() } }
+        }
+        monitor.start(queue: DispatchQueue(label: "xtend.tracker.network"))
+        pathMonitor = monitor
     }
 
     /// Sends now even with nothing waiting, so the server's answer comes at once.

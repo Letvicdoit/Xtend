@@ -4,6 +4,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { FieldNav } from '@/components/field/field-nav'
 import { PhoneBeacon } from '@/components/field/phone-beacon'
 import { LeaveAlarm } from '@/components/field/leave-alarm'
+import { NotificationRequired } from '@/components/field/notification-required'
 import { NativeBridge } from '@/components/native-bridge'
 import { ActivityPing } from '@/components/activity-ping'
 import type { PlaceDue } from '@/components/field/name-place'
@@ -70,6 +71,8 @@ export default async function FieldLayout({ children }: { children: React.ReactN
         </main>
         <PhoneBeacon />
         <LeaveAlarm />
+        {/* Notifications must be on (2026-12-10); admins viewing as staff and people an admin excused are not stopped. */}
+        <NotificationRequired exempt={isAdmin || session.profile.push_exempt === true} />
         <NativeBridge />
         <ActivityPing />
         <ReconfirmDialog />

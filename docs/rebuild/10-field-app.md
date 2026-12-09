@@ -612,6 +612,8 @@ the authoritative distance is computed by the database.
 
 ### 4.2 Notification gate (`notification-gate.tsx`, `use-push.ts`)
 
+**Required everywhere (2026-12-10).** `NotificationRequired` (`src/components/field/notification-required.tsx`, mounted in `src/app/field/layout.tsx` with `exempt = isAdmin || profile.push_exempt`) covers the whole field app with one full-screen dialog while `usePush().state` is `off` (button **Turn on notifications**) or `denied` (steps for the phone's Settings and **I turned them on**); `/field/support` and `/field/guide` stay open; it re-reads every 30 s and when the app becomes visible, so it clears by itself. `unsupported` and `unconfigured` are not stopped (the clock-in gate explains them).
+
 - Required only for **clock-in** (not clock-out) and only when
   `profile.push_exempt` is false. Postgres trigger `attendance_push_check`
   refuses a clock-in for a field role without a live push subscription:

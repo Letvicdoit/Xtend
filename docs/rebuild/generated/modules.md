@@ -2646,6 +2646,12 @@ this says why, and turns them on in one tap where the browser allows.
 
 Exports: `NotificationGate`
 
+## `src/components/field/notification-required.tsx`
+
+Screens that stay open while notifications are off, so help is always one tap away.
+
+Exports: `NotificationRequired`
+
 ## `src/components/field/off-site-sheet.tsx`
 
 "You are off site" (0106): pops up whenever someone tries to clock in or

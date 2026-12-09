@@ -14,6 +14,8 @@ import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.service.notification.StatusBarNotification;
 import android.location.Location;
@@ -128,8 +130,10 @@ public class ShiftTrackerService extends Service implements LocationListener {
     /** Held while a tick looks for a fresh position (separate from sending). */
     private PowerManager.WakeLock tickLock;
     private LocationListener freshListener = null;
-    private long lastFailureAt = 0;
+    private volatile long lastFailureAt = 0;
     private volatile boolean sending = false;
+    /** Tells us the moment the phone has a connection again (2026-12-10). */
+    private ConnectivityManager.NetworkCallback netCallback;
     /** Follow live: the latest position, and when one was last sent. */
     private volatile Location liveLoc = null;
     private volatile long lastLiveAt = 0;
@@ -273,6 +277,7 @@ public class ShiftTrackerService extends Service implements LocationListener {
             return START_NOT_STICKY;
         }
         prefs(this).edit().putBoolean("running", true).apply();
+        watchNetwork();
         boolean alarm = intent != null && ACTION_TICK.equals(intent.getAction());
         if (thread == null) {
             begin();
@@ -726,6 +731,30 @@ public class ShiftTrackerService extends Service implements LocationListener {
         flush();
     }
 
+    /**
+     * Positions saved with no signal are sent the moment a connection comes
+     * back (2026-12-10), not at the next position a couple of minutes later,
+     * and without waiting out the pause after a failed try.
+     */
+    private void watchNetwork() {
+        if (netCallback != null) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    lastFailureAt = 0;
+                    if (queued(ShiftTrackerService.this) > 0) flush();
+                }
+            };
+            cm.registerDefaultNetworkCallback(netCallback);
+        } catch (Exception e) {
+            // No network watching on this phone: the next position still sends what is saved.
+            netCallback = null;
+        }
+    }
+
     /** Sends what is waiting, on its own thread. */
     private void flush() {
         if (sending) return;
@@ -908,6 +937,13 @@ public class ShiftTrackerService extends Service implements LocationListener {
             handler.removeCallbacks(liveTick);
         }
         if (freshListener != null) endFresh(freshListener);
+        if (netCallback != null) {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) cm.unregisterNetworkCallback(netCallback);
+            } catch (Exception ignored) {}
+            netCallback = null;
+        }
         if (tickLock != null && tickLock.isHeld()) tickLock.release();
         if (locations != null) {
             try {

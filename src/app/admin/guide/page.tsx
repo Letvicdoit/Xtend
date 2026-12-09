@@ -448,7 +448,10 @@ export default async function AdminGuidePage() {
             phone app, a marketer who walks out of the store they are checked in at without checking out hears
             their phone ring like an alarm, <Ui>Check out before you leave</Ui>, until they open it; still outside
             two minutes later, it rings again (on iPhone, every minute). Checking out or going back in stops it.
-            It needs the newest phone app. From 0125 the alarm has a switch on <Ui>Movement</Ui> (<Ui>Ring and vibrate
+            It needs the newest phone app. Notifications are required to use the staff app at all (2026-12-10): until they
+            are on, the staff app shows one screen asking them to turn them on, and Support stays open. Excuse someone on
+            <Ui> Staff</Ui> if their phone truly cannot receive them. The phone also sends what it saved with no signal the
+            moment signal returns. From 0125 the alarm has a switch on <Ui>Movement</Ui> (<Ui>Ring and vibrate
             when someone moves away without checking out</Ui>), and it also covers merchandisers: once they may clock
             out (their <Ui>Can clock out from</Ui> time, or 15 minutes before the end of their day) and they step away
             from the store they clocked in at without clocking out, the phone rings <Ui>Clock out before you go</Ui>.
