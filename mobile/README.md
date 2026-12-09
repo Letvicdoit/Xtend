@@ -164,7 +164,9 @@ store.
      affected). The upload goes to **TestFlight**
      (version `1.0.<code>`, build `<code>`, the same numbers as the APK).
      It appears in App Store Connect after Apple processes it (5–30 minutes).
-     Run it any time with **Actions → Mobile apps → Run workflow**.
+     Run it any time with **Actions → Mobile apps → Run workflow**. A
+     build whose number is already on TestFlight (a website-only change) is
+     not uploaded again.
    - In **TestFlight**, add an *External testing* group, add the build and
      turn on the **public link**. Save that link in GitHub as a repository
      **variable** (Settings → Secrets and variables → Actions → *Variables*)

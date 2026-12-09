@@ -56,6 +56,14 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### iPhone build: no failed upload after website-only changes
+- **What was done:** a merge that does not change the phone app keeps the
+  same build number, which TestFlight refuses twice. The iPhone build now
+  skips the upload when that build is already on TestFlight.
+- **The impact:** no red iPhone build after ordinary website changes; a new
+  TestFlight build comes only when the app itself changes.
+- **What you need to do:** nothing.
+
 ### iPhone app uploaded to TestFlight
 - **What was done:** with the app created in App Store Connect, the iPhone
   build signed and uploaded Xtend 1.0.140 (build 140) to TestFlight. Every

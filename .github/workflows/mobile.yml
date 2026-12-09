@@ -234,9 +234,16 @@ jobs:
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID || secrets.ASC_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID || secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # TestFlight refuses a build number twice, and a website-only change
+          # keeps the same one (see Version): upload only a new build.
+          published=$(gh release view ios --json name --jq .name 2>/dev/null || true)
           if [ "${{ github.ref_name }}" != "${{ github.event.repository.default_branch }}" ]; then
             echo "Not the production branch: no TestFlight upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ "$published" = "Xtend for iPhone $XTEND_VERSION_NAME" ]; then
+            echo "::notice::Build $XTEND_VERSION_CODE is already on TestFlight (no change in mobile/ since): nothing to upload."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           elif [ -z "$APPSTORE_API_KEY_P8" ] || [ -z "$APPSTORE_KEY_ID" ] || [ -z "$APPSTORE_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
             echo "::notice::Apple secrets not set, so no TestFlight upload. Needed as repository secrets (or organisation secrets this repository may use): APPSTORE_API_KEY_P8 (or ASC_KEY_P8), APPSTORE_KEY_ID (or ASC_KEY_ID), APPSTORE_ISSUER_ID (or ASC_ISSUER_ID), APPLE_TEAM_ID. Missing now: $(for n in APPSTORE_API_KEY_P8 APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPLE_TEAM_ID; do [ -z "${!n}" ] && printf '%s ' "$n"; done)(mobile/README.md)."
