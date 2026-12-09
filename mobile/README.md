@@ -152,7 +152,9 @@ store.
      once), note its **Key ID** and the **Issuer ID** shown above the list.
    - In GitHub, **Settings → Secrets and variables → Actions**, add four
      repository secrets: `APPSTORE_API_KEY_P8` (the whole `.p8` file),
-     `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID`.
+     `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID`. (The shorter
+     names `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` work too; this
+     organisation uses them.)
    - From then on every build of the production branch archives the app
      with Xcode's automatic signing and uploads it to **TestFlight**
      (version `1.0.<code>`, build `<code>`, the same numbers as the APK).
