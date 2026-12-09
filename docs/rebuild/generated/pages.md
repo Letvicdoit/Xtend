@@ -323,7 +323,7 @@ On screen: Merchandisers count every product on the Xpel stock count sheet: how 
 
 - File: `src/app/admin/store-requests/page.tsx`
 - Who: ['admin', 'supervisor']
-- Components: `admin/page-kit`, `admin/store-requests-panel`, `ui/badge`
+- Components: `admin/page-kit`, `admin/store-requests-panel`
 
 ## `/admin/supervisor-guide` — Supervisor guide — Xtend
 

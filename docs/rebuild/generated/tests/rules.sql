@@ -8440,5 +8440,99 @@ begin
     if sqlerrm <> 'leavealarm-0125-done' then raise; end if;
   end;
 
+  -- 0127: edit, take back or delete a store request. Rolled back.
+  begin
+    declare
+      sup uuid := gen_random_uuid();
+      other uuid := gen_random_uuid();
+      pe uuid := gen_random_uuid();
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      rid uuid;
+      res jsonb;
+      oid uuid;
+    begin
+      insert into auth.users (id, email) values (sup, 'sm.sup@xpel.ng'), (other, 'sm.other@xpel.ng'), (pe, 'sm.pe@xpel.ng');
+      insert into public.profiles (id, full_name, email, role) values
+        (sup, 'SM Sup', 'sm.sup@xpel.ng', 'supervisor'), (other, 'SM Other', 'sm.other@xpel.ng', 'supervisor');
+      insert into public.profiles (id, full_name, email, role, supervisor_id, push_exempt)
+      values (pe, 'SM Person', 'sm.pe@xpel.ng', 'marketer', sup, true);
+      rid := public.submit_store_request_vetted(pe, 'Manage Store', 'Manage road, Lagos', null, 6.6, 3.34, 'confirmed',
+        '{"name":"Manage Store","address":"Manage road","lat":6.6,"lng":3.34,"distance_m":5}');
+
+      -- Edit while waiting.
+      perform act_as(other);
+      begin
+        perform public.edit_store_request(rid, 'Hack', 'Hack road', 6.6, 3.34);
+        perform assert(false, 'store manage 0127: another team cannot edit');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only an admin or the person%', 'store manage 0127: another team cannot edit');
+      end;
+      perform act_as(sup);
+      perform public.edit_store_request(rid, 'Manage Store Ltd', 'New road, Lagos', 6.61, 3.35);
+      perform assert((select name = 'Manage Store Ltd' and address = 'New road, Lagos' and lat = 6.61 and google_status = 'unchecked'
+                      from public.store_requests where id = rid), 'store manage 0127: a supervisor edits their team''s request, and it is marked unchecked');
+      perform assert(exists (select 1 from public.audit_log where action = 'store_request.edit' and target_id = rid), 'store manage 0127: editing is audited');
+      begin
+        perform public.edit_store_request(rid, 'X', 'New road, Lagos', 6.61, 3.35);
+        perform assert(false, 'store manage 0127: the name is checked');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Type the store''s name', 'store manage 0127: the name is checked');
+      end;
+
+      -- Approve, then take back: allocation and the store it added go.
+      res := public.decide_store_request(rid, true, null, 120);
+      oid := (res->>'outlet_id')::uuid;
+      begin
+        perform public.edit_store_request(rid, 'Manage Store Ltd', 'New road, Lagos', 6.61, 3.35);
+        perform assert(false, 'store manage 0127: an answered request cannot be edited');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only a request that is still waiting%', 'store manage 0127: an answered request cannot be edited');
+      end;
+      res := public.revoke_store_request(rid);
+      perform assert((res->>'store_removed')::boolean and not exists (select 1 from public.outlets where id = oid)
+                     and not exists (select 1 from public.staff_outlets where user_id = pe),
+        'store manage 0127: taking back an approval removes the allocation and the store it added');
+      perform assert((select status = 'pending' and outlet_id is null and decided_at is null from public.store_requests where id = rid),
+        'store manage 0127: and the request is waiting again');
+      begin
+        perform public.revoke_store_request(rid);
+        perform assert(false, 'store manage 0127: a waiting request has nothing to take back');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'That request is already waiting%', 'store manage 0127: a waiting request has nothing to take back');
+      end;
+
+      -- A store others use is kept.
+      res := public.decide_store_request(rid, true, null, 120);
+      oid := (res->>'outlet_id')::uuid;
+      insert into public.staff_outlets (user_id, outlet_id) select p.id, oid from public.profiles p where p.role = 'merchandiser' limit 1;
+      res := public.revoke_store_request(rid);
+      perform assert((res->>'store_kept')::boolean and exists (select 1 from public.outlets where id = oid),
+        'store manage 0127: a store someone else is placed at is kept');
+      delete from public.staff_outlets where outlet_id = oid;
+
+      -- Declined, then reconsidered.
+      perform public.decide_store_request(rid, false, 'No');
+      perform public.revoke_store_request(rid);
+      perform assert((select status from public.store_requests where id = rid) = 'pending', 'store manage 0127: a declined request can be reconsidered');
+
+      -- Delete: only the record.
+      perform act_as(other);
+      begin
+        perform public.delete_store_request(rid);
+        perform assert(false, 'store manage 0127: another team cannot delete');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Only an admin or the person%', 'store manage 0127: another team cannot delete');
+      end;
+      perform act_as(boss_id);
+      perform public.delete_store_request(rid);
+      perform assert(not exists (select 1 from public.store_requests where id = rid)
+                     and exists (select 1 from public.audit_log where action = 'store_request.delete' and target_id = rid),
+        'store manage 0127: an admin deletes a request, and it is audited');
+      raise exception 'storemanage-0127-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'storemanage-0127-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

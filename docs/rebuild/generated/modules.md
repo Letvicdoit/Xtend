@@ -2325,7 +2325,7 @@ Exports: `StoreImporter`
 
 The switch: can staff suggest a store from their phones?
 
-Exports: `AdminStoreRequest`, `StoreRequestsSwitch`, `RequestCard`
+Exports: `AdminStoreRequest`, `StoreRequestsSwitch`, `RequestCard`, `AnsweredCard`
 
 ## `src/components/admin/store-staff.tsx`
 

@@ -2,7 +2,7 @@
 
 # API routes
 
-153 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+154 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1198,7 +1198,20 @@ const schema = z.object({
 ```
 - Tables and views: `staff_roles`
 
-## `POST /api/admin/store-requests/[id]`
+## `POST /api/admin/store-requests/[id]/revoke`
+
+- File: `src/app/api/admin/store-requests/[id]/revoke/route.ts`
+- Who: ['admin', 'supervisor']
+
+Takes back an answer (revoke_store_request, 0127; audited there): an
+approved request loses its allocation and the store it added when nobody
+else uses it; either way the request is waiting again. The person is told
+when an approval is taken back.
+
+- Database functions: `revoke_store_request`
+- Tables and views: `store_requests`
+
+## `POST, PATCH, DELETE /api/admin/store-requests/[id]`
 
 - File: `src/app/api/admin/store-requests/[id]/route.ts`
 - Who: ['admin', 'supervisor']
@@ -1213,9 +1226,16 @@ const schema = z.object({
   note: z.string().trim().max(400).optional(),
   radius: z.number().int().min(25).max(2000).default(150),
 })
+
+const editSchema = z.object({
+  name: thingName(160, 'store name'),
+  address: address.refine((v) => (v ?? '').trim().length >= 3, 'Type the store\u2019s address'),
+  /** A new Google Maps link replaces the pin; left out, the pin stays. */
+  link: z.string().trim().max(2000).optional(),
+})
 ```
 
-- Database functions: `decide_store_request`
+- Database functions: `decide_store_request`, `edit_store_request`, `delete_store_request`
 - Tables and views: `store_requests`
 
 ## `PATCH /api/admin/store-requests`

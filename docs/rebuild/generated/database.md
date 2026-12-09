@@ -1645,12 +1645,14 @@ Policies:
 - `delete_for_good(p_kind text, p_id uuid, p_confirm text)` → jsonb · definer · 0098_delete_for_good.sql
 - `delete_for_good_preview(p_kind text, p_id uuid)` → jsonb · definer · 0098_delete_for_good.sql
 - `delete_for_good_target(p_kind text, p_id uuid)` → text · definer · 0098_delete_for_good.sql
+- `delete_store_request(p_id uuid)` → void · definer · 0127_store_request_manage.sql
 - `digest(bytea, text)` → bytea
 - `digest(text, text)` → bytea
 - `dismiss_place_due(p_due uuid, p_reason text)` → void · definer · 0045_mandatory_place_naming.sql
 - `distance_metres(lat1 double precision, lng1 double precision, lat2 double precision, lng2 double precision)` → double precision · 0001_init.sql
 - `distance_words(p_m double precision)` → text · 0106_on_site_only.sql
 - `early_clock_out_blocked()` → boolean · definer · 0109_no_early_clock_out.sql
+- `edit_store_request(p_id uuid, p_name text, p_address text, p_lat double precision, p_lng double precision)` → void · definer · 0127_store_request_manage.sql
 - `encrypt(bytea, bytea, text)` → bytea
 - `encrypt_iv(bytea, bytea, bytea, text)` → bytea
 - `end_store_visit(p_visit_id uuid, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_place_name text, p_address text, p_selfie_path text, p_thumb_path text)` → jsonb · definer · 0091_visit_checkout_photo.sql
@@ -1864,6 +1866,7 @@ Policies:
 - `retention_notice_due(p_through timestamp with time zone)` → TABLE(user_id uuid, role text, selfies integer, report_photos integer, report_files integer) · definer · 0091_visit_checkout_photo.sql
 - `review_integrity_flag(p_id uuid, p_note text)` → void · definer · 0022_integrity_checks.sql
 - `review_integrity_flags(p_ids uuid[], p_note text)` → integer · definer · 0054_integrity_ask.sql
+- `revoke_store_request(p_id uuid)` → jsonb · definer · 0127_store_request_manage.sql
 - `revoke_tracking_tokens()` → void · definer · 0050_background_tracking.sql
 - `safe_ts(p text)` → timestamp with time zone · 0026_phone_evidence.sql
 - `safe_uuid(p text)` → uuid · 0026_phone_evidence.sql
