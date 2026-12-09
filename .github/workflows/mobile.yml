@@ -29,6 +29,9 @@ concurrency:
 # phones pick up the new address with their next app update.
 env:
   XTEND_URL: ${{ vars.APP_URL || 'https://www.withxtend.com' }}
+  # The TestFlight public link the download page's iPhone button opens.
+  # The repository variable IOS_TESTFLIGHT_URL overrides it.
+  XTEND_TESTFLIGHT_URL: ${{ vars.IOS_TESTFLIGHT_URL || 'https://testflight.apple.com/join/aX7m5RhJ' }}
 
 jobs:
   android:
@@ -332,26 +335,33 @@ jobs:
         run: python3 ios/ci/appstore_signing.py cleanup
 
       # The download page and the update check read this: the "ios" release's
-      # title carries the version, its notes the TestFlight public link (the
-      # repository variable IOS_TESTFLIGHT_URL), so the iPhone button works
-      # without touching Vercel. No file is attached: iPhones install from
-      # TestFlight.
+      # title carries the version, its notes the TestFlight public link
+      # (XTEND_TESTFLIGHT_URL), so the iPhone button works without touching
+      # Vercel. No file is attached: iPhones install from TestFlight. With no
+      # new upload (a website-only change) it only puts the link in the notes
+      # when they lack it.
       - name: Publish for the download page
-        if: steps.apple.outputs.ready == 'true'
+        if: github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
-          IOS_TESTFLIGHT_URL: ${{ vars.IOS_TESTFLIGHT_URL }}
+          UPLOADED: ${{ steps.apple.outputs.ready == 'true' }}
         run: |
-          title="Xtend for iPhone $XTEND_VERSION_NAME"
-          if [ -n "$IOS_TESTFLIGHT_URL" ]; then
-            link="Install: $IOS_TESTFLIGHT_URL"
+          link="Install: $XTEND_TESTFLIGHT_URL"
+          if [ "$UPLOADED" = "true" ]; then
+            title="Xtend for iPhone $XTEND_VERSION_NAME"
+            notes="Build $XTEND_VERSION_CODE from ${GITHUB_SHA::7}, uploaded to TestFlight by run ${{ github.run_number }}. $link"
+            if gh release view ios >/dev/null 2>&1; then
+              gh release edit ios --title "$title" --notes "$notes"
+            else
+              gh release create ios --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+            fi
+          elif body=$(gh release view ios --json body --jq .body 2>/dev/null); then
+            case "$body" in
+              *"$link"*) echo "The download page already has the TestFlight link." ;;
+              *) build=$(gh release view ios --json name --jq .name | grep -oE '[0-9]+$')
+                 gh release edit ios --notes "Build $build on TestFlight. $link"
+                 echo "TestFlight link added for the download page." ;;
+            esac
           else
-            link="No TestFlight link yet: set the repository variable IOS_TESTFLIGHT_URL (or IOS_APP_URL in Vercel)."
-            echo "::warning::$link"
-          fi
-          notes="Build $XTEND_VERSION_CODE from ${GITHUB_SHA::7}, uploaded to TestFlight by run ${{ github.run_number }}. $link"
-          if gh release view ios >/dev/null 2>&1; then
-            gh release edit ios --title "$title" --notes "$notes"
-          else
-            gh release create ios --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+            echo "Nothing on TestFlight yet: no iPhone link to publish."
           fi

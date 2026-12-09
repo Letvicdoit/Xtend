@@ -168,9 +168,11 @@ store.
      build whose number is already on TestFlight (a website-only change) is
      not uploaded again.
    - In **TestFlight**, add an *External testing* group, add the build and
-     turn on the **public link**. Save that link in GitHub as a repository
+     turn on the **public link**. The link
+     (`https://testflight.apple.com/join/aX7m5RhJ`) is the workflow's
+     default; to change it, save a new one in GitHub as the repository
      **variable** (Settings → Secrets and variables → Actions → *Variables*)
-     named `IOS_TESTFLIGHT_URL`. Every later upload then publishes itself on
+     `IOS_TESTFLIGHT_URL`. Every later upload then publishes itself on
      this repo's **ios** release, and the download page, update prompts and
      Admin → Updates pick up the link and build number with no redeploy.
      (`IOS_APP_URL` and `IOS_LATEST_BUILD` in the site's settings still work
