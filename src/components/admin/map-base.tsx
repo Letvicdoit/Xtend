@@ -14,6 +14,7 @@ import {
   type GoogleType,
 } from '@/lib/base-map'
 import { cn } from '@/lib/utils'
+import { NIGERIA_BORDER } from '@/lib/nigeria-border'
 
 // Nigeria, south-west and north-east corners. The Movement maps open on the
 // whole country and cannot be panned or zoomed out beyond it.
@@ -106,6 +107,24 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
           holdToNigeria(map)
         } else {
           map.setView([9.082, 8.6753], 6) // Nigeria
+        }
+        if (nigeria) {
+          // Only Nigeria shows: everything outside its border is covered in
+          // plain grey (a world-sized shape with Nigeria cut out), and the
+          // border is outlined. Clicks pass through to the map.
+          L.polygon(
+            [
+              [
+                [-89, -179],
+                [-89, 179],
+                [89, 179],
+                [89, -179],
+              ],
+              NIGERIA_BORDER,
+            ],
+            { stroke: false, fillColor: '#e7e5e4', fillOpacity: 1, interactive: false },
+          ).addTo(map)
+          L.polyline(NIGERIA_BORDER, { color: '#8a3a12', weight: 2, opacity: 0.8, interactive: false }).addTo(map)
         }
         const tileOptions = nigeria ? { noWrap: true, bounds: NIGERIA_EDGE } : {}
 

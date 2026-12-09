@@ -50,6 +50,17 @@ the old app).
 
 ---
 
+## 2026-12-09 (Nigeria-only map)
+
+### The dashboard maps show only Nigeria
+- **What was done:** on the Movement, Live monitor, Follow live, Attendance
+  and store-location maps, everything outside Nigeria's border is now covered
+  in plain grey and the border is outlined. Before, neighbouring countries
+  were still visible beside Nigeria.
+- **The impact:** the map looks like a map of Nigeria only. Pins and routes
+  inside Nigeria are unaffected.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (Movement page, full-width map)
 
 ### Movement shows a full-width map
