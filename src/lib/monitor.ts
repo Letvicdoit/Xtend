@@ -11,6 +11,8 @@ export interface MonitorRow {
   state: 'moving' | 'still' | 'silent' | 'location_off'
   at_store: string | null
   place: string | null
+  last_lat: number | null
+  last_lng: number | null
   last_heard_at: string | null
   minutes_since_heard: number | null
   moved_m: number | null

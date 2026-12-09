@@ -50,6 +50,23 @@ the old app).
 
 ---
 
+## 2026-12-09 (Live map, Nigeria only)
+
+### A live map on the Live monitor, and every dashboard map stays in Nigeria
+- **What was done:** the Live monitor page now has a **Live map**: a pin for
+  everyone on shift where they were last heard, coloured by state (on the
+  move, still, not heard, location off). The page refreshes every minute and
+  the pins move by themselves, without resetting the zoom you chose. The
+  Attendance map and the store location picker are now held to Nigeria too,
+  like the Movement and Follow live maps (you cannot pan or zoom out beyond
+  the country).
+- **The impact:** you can watch the team move on one map, on Google's map when
+  the key is set. Pins follow the Everyone / On the move / Not heard / Location
+  off tabs.
+- **What you need to do:** redeploy Xtend in Dokploy. No migration. The pins
+  are only as fresh as the phones' last report (roughly every few minutes);
+  for one person second by second, use Follow live on Movement.
+
 ## 2026-12-09 (Gemini key format)
 
 ### New-style Google Gemini keys are accepted

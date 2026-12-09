@@ -48,7 +48,7 @@ export function AttendanceMap({
   /** Each person's name and profile photo, for their pins. */
   people?: Record<string, { name: string; photo?: string | null }>
 }) {
-  const map = useLeafletMap()
+  const map = useLeafletMap({ nigeria: true })
   const layer = useRef<any>(null)
   const { L, map: m } = map
 

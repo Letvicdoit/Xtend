@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Footprints, MapPin, MapPinOff, Navigation, PhoneOff, Radio, Users, WifiOff } from 'lucide-react'
 import { EmptyState, PageHeader, Panel, StatCard, StatGrid, TabLinks } from '@/components/admin/page-kit'
 import { AutoRefresh } from '@/components/admin/movement-map'
+import { MonitorMap, type MonitorPin } from '@/components/admin/monitor-map'
 import { buttonVariants } from '@/components/ui/button'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -46,17 +47,29 @@ export default async function MonitorPage({ searchParams }: { searchParams: Prom
   const atStore = rows.filter((r) => r.at_store && r.state !== 'location_off').length
   const dataOff = rows.filter((r) => r.data_off).length
   const shown = filter === 'all' ? rows : rows.filter((r) => r.state === filter)
+  const pins: MonitorPin[] = shown
+    .filter((r) => r.last_lat != null && r.last_lng != null)
+    .map((r) => ({
+      user_id: r.user_id,
+      name: r.full_name,
+      state: r.state,
+      lat: r.last_lat as number,
+      lng: r.last_lng as number,
+      heard: r.last_heard_at,
+      place: r.place,
+      store: r.at_store,
+    }))
   const href = (state: string, window = minutes) =>
     `/admin/monitor?${new URLSearchParams({ ...(state === 'all' ? {} : { state }), ...(window === 15 ? {} : { window: String(window) }) }).toString()}`
 
   return (
     <div className="space-y-6">
-      <AutoRefresh seconds={300} />
+      <AutoRefresh seconds={60} />
 
       <PageHeader
         eyebrow="Live"
         title="Monitor"
-        note={`Everyone on shift now, judged on the last ${minutes} minutes. It refreshes by itself every 5 minutes. Updated ${formatLagos(new Date(), false)}.`}
+        note={`Everyone on shift now, judged on the last ${minutes} minutes. It refreshes by itself every minute. Updated ${formatLagos(new Date(), false)}.`}
         actions={
           <Link href="/admin/tracking" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             Movement and trails
@@ -102,6 +115,12 @@ export default async function MonitorPage({ searchParams }: { searchParams: Prom
           ))}
         </div>
       </div>
+
+      {pins.length > 0 && (
+        <Panel icon={MapPin} title="Live map" note={`Where each person was last heard. ${pins.length} of ${shown.length} on the map; it moves by itself every minute.`}>
+          <MonitorMap pins={pins} />
+        </Panel>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState icon={Radio}>Nobody is clocked in right now.</EmptyState>

@@ -24,7 +24,7 @@ export function SpotPicker({
   value: Spot | null
   onPick: (spot: Spot) => void
 }) {
-  const map = useLeafletMap()
+  const map = useLeafletMap({ nigeria: true })
   const { L, map: m } = map
   const layer = useRef<any>(null)
   const pin = useRef<any>(null)
