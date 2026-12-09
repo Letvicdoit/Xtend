@@ -746,7 +746,7 @@ export default async function AdminGuidePage() {
             <Ui> Answered</Ui> you can open the pin on Google Maps and <Ui>Take back and reconsider</Ui> (migration 0127): an
             approved request loses its allocation, and the store it added is removed if nobody else uses it (otherwise it
             stays), the person is told, and the request goes back to <Ui>Waiting for you</Ui> to be edited and answered again.
-            <Ui> Delete</Ui> removes only the record: a store it added stays. Supervisors can do the same for their own team. Each person can have 5 waiting at a time. Every request is vetted by Google Maps before it
+            <Ui> Delete</Ui> removes only the record: a store it added stays. Supervisors can do the same for their own team. The person gets a notification for each of these: approved, declined, edited, taken back or reopened, and deleted. Each person can have 5 waiting at a time. Every request is vetted by Google Maps before it
             is sent (migration 0126): Google must know a store with that name and address, and the link’s pin must be where Google puts it, or the person is told what to check and nothing is sent. A request
             shows <Ui>Confirmed on Google Maps</Ui> with Google’s name and address; if Google could not be asked (no key, or the
             month’s limit) it still arrives, marked, and you check the pin yourself.
