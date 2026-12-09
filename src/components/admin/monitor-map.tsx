@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { MapFrame, useLeafletMap, NIGERIA } from '@/components/admin/map-base'
+import { MapFrame, useLeafletMap } from '@/components/admin/map-base'
 import { initialsOf } from '@/components/admin/attendance-map'
 import { formatLagos } from '@/lib/utils'
 
@@ -80,8 +80,6 @@ export function MonitorMap({ pins }: { pins: MonitorPin[] }) {
       if (bounds.length) {
         m.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 })
         fitted.current = true
-      } else {
-        m.fitBounds(NIGERIA)
       }
     }
   }, [L, m, pins])

@@ -104,7 +104,9 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
           ...(nigeria ? { maxBounds: NIGERIA_EDGE, maxBoundsViscosity: 1, worldCopyJump: false } : {}),
         })
         if (nigeria) {
-          map.fitBounds(NIGERIA)
+          // Open filled with Nigeria (no grey edges), centred on the middle
+          // of the country; zooming out still shows the whole country.
+          map.setView([9.08, 8.0], map.getBoundsZoom(NIGERIA, true))
           holdToNigeria(map)
         } else {
           map.setView([9.082, 8.6753], 6) // Nigeria

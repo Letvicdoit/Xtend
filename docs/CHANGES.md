@@ -50,6 +50,15 @@ the old app).
 
 ---
 
+## 2026-12-09 (Map opens filled)
+
+### Maps open zoomed in, filling the frame
+- **What was done:** the Movement and Live monitor maps now open zoomed in on
+  the middle of Nigeria so the map fills the whole frame, with no grey edges.
+  Zoom out to see the whole country. A person's route still opens on their
+  route.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (Full-screen map)
 
 ### Maps can go full screen
