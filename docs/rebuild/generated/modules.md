@@ -462,7 +462,9 @@ Never blocked, whatever they send:
   token; old app builds send Java's or iOS's default user agent);
 - health and version checks (`/api/health`, `/api/version`: Docker's
   HEALTHCHECK, deploy.sh, uptime monitors);
-- static files and `robots.txt` (a crawler must be able to read it).
+- static files and `robots.txt` (a crawler must be able to read it);
+- the privacy policy (`/privacy`): Apple and Google check the app's
+  privacy policy link, sometimes with automated tools.
 
 Exports: `OPEN_PATH_PREFIXES`, `OPEN_FILES`, `BOT_AGENT_PATTERNS`, `BotDecision`, `isOpenPath`, `isBotUserAgent`, `botDecision`, `BOT_BLOCKED_BODY`
 

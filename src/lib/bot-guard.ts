@@ -17,7 +17,9 @@ import { APP_AGENT_MARK } from '@/lib/app-agent'
  *   token; old app builds send Java's or iOS's default user agent);
  * - health and version checks (`/api/health`, `/api/version`: Docker's
  *   HEALTHCHECK, deploy.sh, uptime monitors);
- * - static files and `robots.txt` (a crawler must be able to read it).
+ * - static files and `robots.txt` (a crawler must be able to read it);
+ * - the privacy policy (`/privacy`): Apple and Google check the app's
+ *   privacy policy link, sometimes with automated tools.
  */
 
 /** Paths answered to anyone. Prefix match on a whole path segment. */
@@ -30,6 +32,7 @@ export const OPEN_PATH_PREFIXES = [
   '/_next/image',
   '/icons',
   '/brand',
+  '/privacy',
 ] as const
 
 /** Single files answered to anyone. */

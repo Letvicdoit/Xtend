@@ -112,6 +112,7 @@ const OPEN = [
   '/api/health', '/api/version',
   '/_next/static/chunks/main.js', '/_next/image', '/icons/icon-192.png', '/brand/xpel.svg',
   '/sw.js', '/manifest.webmanifest', '/favicon.ico', '/robots.txt', '/guide/clock-in.png',
+  '/privacy',
 ]
 const NATIVE_AND_JOBS = [
   null, '', 'curl/8.5.0', 'node', 'Wget/1.21', 'python-requests/2.31',
@@ -125,7 +126,7 @@ for (const path of OPEN) {
   for (const ua of NATIVE_AND_JOBS) assert.deepEqual(botDecision(path, ua), { block: false, reason: 'open-path' }, `${path} ${ua}`)
 }
 // Prefixes match whole segments only.
-for (const path of ['/api/cronjob', '/api/trackers', '/api/healthy', '/api/versions', '/login', '/', '/admin']) {
+for (const path of ['/privacy-old', '/api/cronjob', '/api/trackers', '/api/healthy', '/api/versions', '/login', '/', '/admin']) {
   assert.equal(isOpenPath(path), false, path)
   assert.equal(botDecision(path, 'curl/8.5.0').block, true, path)
 }

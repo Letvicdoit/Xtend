@@ -70,7 +70,7 @@ the shift starts and ends from 0069.
   `/api/version` and static files are never refused (40 §1.8a).
 - Refreshes the Supabase session cookie on every navigation so staff are not
   logged out mid-shift.
-- Public paths: `/login`, `/deactivated`, `/offline`, `/download`, `/guide`
+- Public paths: `/login`, `/deactivated`, `/offline`, `/download`, `/guide`, `/privacy`
   (and anything under them).
 - `/api/*` is never redirected: API routes answer 401/403 in JSON themselves
   (the offline outbox and login form rely on JSON, not an HTML redirect).
@@ -152,7 +152,7 @@ sheet overlapping it (`-mt-10`, `rounded-t-[2rem]`).
 - Card link **"Get the Xtend app"** / "For Android and iPhone" → `/download`,
   hidden when the user agent is the native app (`isAppUserAgent`).
 - Footer: Xpel lockup, "Accounts are created by an administrator. There is
-  no public signup." and link **"How to use Xtend"** → `/guide`.
+  no public signup." and links **"How to use Xtend"** → `/guide` · **"Privacy"** → `/privacy`.
 
 ### 1.6 Sign-in API (`POST /api/auth/sign-in`)
 
