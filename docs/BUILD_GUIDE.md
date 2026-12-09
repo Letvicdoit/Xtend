@@ -1141,6 +1141,7 @@ Newest first. Dates are when the work landed on the main branch.
 
 | Date | Change | Migration |
 |---|---|---|
+| 2026-12-09 | **I am at the store**: `StoreRequestForm` reads the phone's fix (`requireFix`), fills name/address from `/api/geocode`, and `POST /api/store-requests` accepts `lat`/`lng` instead of `link` | none |
 | 2026-12-09 | **Follow roads**: `POST /api/admin/snap-roads` (admin/supervisor, 60/h per user, `GOOGLE_MAPS_API_KEY`, Roads API Snap to Roads, max 100 points) and a Follow roads toggle on `TrailMap` that draws snapped stretches; raw points untouched | none |
 | 2026-12-09 | **Live map and Nigeria-only maps**: `MonitorMap` (`src/components/admin/monitor-map.tsx`) on the Live monitor from `monitor_now` `last_lat`/`last_lng` (page refresh every 60 s; pins redrawn, view kept); `MonitorRow` gains `last_lat`/`last_lng`; Attendance map and spot picker use `useLeafletMap({ nigeria: true })` | none |
 | 2026-12-09 | **Gemini key format**: the Google Gemini `keyPattern` in `src/lib/ai/providers.ts` allows a dot, so newer `AQ.` keys are accepted | none |

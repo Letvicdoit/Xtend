@@ -50,6 +50,17 @@ the old app).
 
 ---
 
+## 2026-12-09 (I am at the store)
+
+### Suggest a store by standing in it
+- **What was done:** on Add or suggest a store there is now an **I am at the
+  store** button. It reads the phone's location, names the spot (Google first,
+  when set up) and fills the store name and address. The person checks them
+  and sends. The pasted Google Maps link is no longer needed when this is used,
+  but still works.
+- **The impact:** adding a store takes one tap instead of copying a link.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (Follow roads)
 
 ### Movement trails can follow the roads

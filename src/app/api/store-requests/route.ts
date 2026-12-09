@@ -10,9 +10,15 @@ import { notifyWatchers } from '@/lib/notify'
 export const maxDuration = 30
 
 const schema = z.object({
-  link: z.string().trim().min(3, 'Paste the store’s Google Maps link').max(2000),
+  link: z.string().trim().max(2000).optional(),
+  // "I am at the store": the phone's own position, instead of a link.
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
   name: thingName(160, 'store name'),
   address: address.refine((v) => (v ?? '').trim().length >= 3, 'Type the store’s address'),
+}).refine((v) => (v.lat != null && v.lng != null) || (v.link ?? '').length >= 3, {
+  message: 'Paste the store’s Google Maps link, or tap I am at the store',
+  path: ['link'],
 })
 
 /**
@@ -32,7 +38,9 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return Response.json({ error: parsed.error.issues[0]?.message ?? 'Check the form' }, { status: 400 })
     }
-    const { link, name } = parsed.data
+    const { name } = parsed.data
+    const here = parsed.data.lat != null && parsed.data.lng != null ? { lat: parsed.data.lat, lng: parsed.data.lng } : null
+    const link = here ? `https://www.google.com/maps?q=${here.lat},${here.lng}` : (parsed.data.link ?? '')
     const supabase = await createServerSupabase()
 
     const { data: enabled } = await supabase.rpc('store_requests_enabled')
@@ -40,7 +48,7 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Adding a store is switched off right now.' }, { status: 403 })
     }
 
-    const found = await placeFromMapLink(link)
+    const found = here ? { point: here, short: false } : await placeFromMapLink(link)
     if (!found.point) {
       return Response.json(
         {
