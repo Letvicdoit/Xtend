@@ -1,5 +1,5 @@
 import { createServerSupabase } from '@/lib/supabase/server'
-import { publishedAndroidApk } from '@/lib/app-release'
+import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 import { requiredBuild, type ReleaseNote, type VersionInfo } from '@/lib/app-update'
 import { namedCache } from '@/lib/ttl-cache'
 
@@ -61,8 +61,12 @@ export async function GET() {
       info.android.latest_version = apk.version
     }
   }
+  // IOS_LATEST_BUILD wins; otherwise the newest build the workflow put on
+  // TestFlight (the "ios" release), with its link when IOS_APP_URL is unset.
   const envIos = Number(process.env.IOS_LATEST_BUILD)
-  if (Number.isInteger(envIos)) info.ios.latest_build = envIos
+  const ios = await publishedIosApp()
+  info.ios.latest_build = Number.isInteger(envIos) ? envIos : (ios?.build ?? null)
+  if (!info.ios.url && ios?.url) info.ios.url = ios.url
 
   try {
     const supabase = await createServerSupabase()

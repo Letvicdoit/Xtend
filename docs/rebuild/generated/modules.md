@@ -148,15 +148,20 @@ Exports: `reloadFresh`, `reportAppError`
 
 ## `src/lib/app-release.ts`
 
-The Android app the mobile workflow publishes on GitHub
-(.github/workflows/mobile.yml): the "android" release of this repo,
-whose xtend.apk is replaced on every build of the production branch.
+The phone apps the mobile workflow publishes on GitHub
+(.github/workflows/mobile.yml):
+
+  android  the "android" release, whose xtend.apk is replaced on every
+           build of the production branch;
+  ios      the "ios" release, updated after each TestFlight upload: its
+           title carries the version and its notes the TestFlight link
+           (the repository variable IOS_TESTFLIGHT_URL).
 
 Looked up at most every ten minutes, so the download page keeps well
 inside GitHub's limit for anonymous requests. Null when the repo is
 private, nothing is published yet, or GitHub cannot be reached.
 
-Exports: `PublishedApk`, `publishedAndroidApk`
+Exports: `PublishedApk`, `PublishedIosApp`, `publishedAndroidApk`, `publishedIosApp`, `iosLinkIn`
 
 ## `src/lib/app-update-notice.ts`
 

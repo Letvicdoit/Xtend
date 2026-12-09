@@ -4,7 +4,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { AtOnceSetting, ForceUpdateSetting, PublishUpdate, RemindToUpdate, WithdrawRelease } from '@/components/admin/update-tools'
-import { publishedAndroidApk } from '@/lib/app-release'
+import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 import { installStatus, lowestAllowed, requiredBuild, type InstallStatus } from '@/lib/app-update'
 import { cn, formatLagos } from '@/lib/utils'
 
@@ -58,6 +58,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
     // Read apart, so a database before 0119 still shows the 0113 switch.
     supabase.from('system_settings').select('force_app_at_once').maybeSingle(),
   ])
+  const iosApp = await publishedIosApp()
   // null: migration 0119 not run yet.
   const atOnce = atOnceError ? null : ((atOnceRow as { force_app_at_once?: boolean } | null)?.force_app_at_once ?? true)
   const forced = new Map(((forcedRows ?? []) as { user_id: string; platform: string; build: number }[]).map((f) => [`${f.user_id}|${f.platform}`, f.build]))
@@ -70,7 +71,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const who = new Map(((people ?? []) as { id: string; full_name: string; role: string; is_active: boolean }[]).map((p) => [p.id, p]))
 
   const androidLatest = Number(process.env.ANDROID_LATEST_BUILD) || apk?.build || null
-  const iosLatest = Number(process.env.IOS_LATEST_BUILD) || null
+  const iosLatest = Number(process.env.IOS_LATEST_BUILD) || iosApp?.build || null
   const min = (minimum ?? { android: null, ios: null }) as { android: number | null; ios: number | null }
   const live = {
     build,
@@ -126,7 +127,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
           value={apk?.version ?? (androidLatest ? `build ${androidLatest}` : '—')}
           note={min.android ? `Lowest allowed: build ${min.android}` : 'No lowest build set'}
         />
-        <Fact label="iPhone app" value={iosLatest ? `build ${iosLatest}` : process.env.IOS_APP_URL ? 'Published' : 'Not yet'} note={min.ios ? `Lowest allowed: build ${min.ios}` : 'No lowest build set'} />
+        <Fact label="iPhone app" value={iosLatest ? `build ${iosLatest}` : process.env.IOS_APP_URL || iosApp?.url ? 'Published' : 'Not yet'} note={min.ios ? `Lowest allowed: build ${min.ios}` : 'No lowest build set'} />
         <Fact label="On an older app" value={String(counts.old_app + counts.must_update)} note={`${counts.must_update} must update`} warn={counts.old_app + counts.must_update > 0} />
       </div>
 

@@ -956,8 +956,9 @@ export default async function AdminGuidePage() {
                 The Android app installs from the download page. The iPhone app goes through Apple&apos;s
                 TestFlight: once the Apple Developer account is connected (four secrets in GitHub, steps in
                 the project&apos;s mobile README), every update uploads itself to TestFlight. Turn on the
-                TestFlight public link, put it in the site settings as <Ui>IOS_APP_URL</Ui>, and the download
-                page&apos;s iPhone button works. iPhone staff install TestFlight first, then Xtend.
+                TestFlight public link and save it in GitHub as the variable <Ui>IOS_TESTFLIGHT_URL</Ui>: from
+                the next update the download page&apos;s iPhone button works by itself, and iPhone staff are told
+                when a newer app is out. iPhone staff install TestFlight first, then Xtend.
               </>,
             ]}
           />

@@ -29,9 +29,16 @@ the live database, so it cannot tell which of these are already done.)
    ```
 5. **iPhone app on TestFlight**: the Android app is published by itself on
    the download page after each merge (signed). The iPhone app is built but
-   not uploaded until the App Store keys are set as repository secrets
-   (`APPSTORE_API_KEY_P8`, `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`,
-   `APPLE_TEAM_ID`; see `mobile/README.md`, "iPhone app on TestFlight").
+   not uploaded until GitHub can see the App Store keys. The last build
+   (2026-12-09) found all four empty. In GitHub → **Letvicdoit/Xtend →
+   Settings → Secrets and variables → Actions**, they must be listed under
+   *Repository secrets* (or under *Organization secrets* with this
+   repository given access) with exactly these names:
+   `APPSTORE_API_KEY_P8`, `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`,
+   `APPLE_TEAM_ID` (see `mobile/README.md`, step 4). Then, once the first
+   build shows in TestFlight, turn on its **public link** and save it as
+   the repository **variable** `IOS_TESTFLIGHT_URL` (Variables tab); the
+   download page's iPhone button then works by itself.
 6. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
 7. **Try fingerprint sign-in on one Android phone and one iPhone** before
@@ -51,6 +58,23 @@ the old app).
 ---
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone app: the download page links to it by itself
+- **What was done:** after each iPhone build is uploaded to TestFlight, GitHub
+  now publishes its version and TestFlight link (an "ios" release, like the
+  Android one). The download page (`/download`, linked from the sign-in page
+  as "Get the Xtend app") reads it, so the **Get it for iPhone** button turns
+  on without any change in Vercel. The update check, the "please update"
+  reminders and the admin **Updates** page also learn the newest iPhone build
+  from it. When a build cannot upload, GitHub now says which Apple key is
+  missing.
+- **The impact:** iPhone staff can install Xtend from the same page as
+  Android staff, and are told when a newer iPhone app is out. Nothing changes
+  until the first TestFlight upload; until then the iPhone card still says
+  "Coming soon" and points to the website.
+- **What you need to do:** make the four Apple keys visible to this
+  repository and set `IOS_TESTFLIGHT_URL` (item 5 of "Waiting on you").
+  `IOS_APP_URL` / `IOS_LATEST_BUILD` in Vercel still work and win if set.
 
 ### Store requests: view, edit, take back or delete (migration 0127)
 - **What was done:** on **Store requests**:
