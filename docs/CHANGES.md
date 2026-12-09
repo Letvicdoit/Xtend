@@ -66,7 +66,9 @@ the old app).
     simply reopens. Either way it goes back to **Waiting for you** so you can
     edit and approve it again. The person is told when an approval is taken
     back.
-  Supervisors can do the same for their own team. Taking back and deleting
+  Supervisors can do the same for their own team. The person who sent the store is
+  notified each time: approved, declined, edited, taken back or reopened, or
+  removed. Taking back and deleting
   ask "Are you sure?" first, and every change is in the audit log.
 - **The impact:** a wrong pin or a typo no longer means declining and asking
   the person to send it again, and a store approved by mistake can be undone.

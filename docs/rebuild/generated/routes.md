@@ -1206,7 +1206,7 @@ const schema = z.object({
 Takes back an answer (revoke_store_request, 0127; audited there): an
 approved request loses its allocation and the store it added when nobody
 else uses it; either way the request is waiting again. The person is told
-when an approval is taken back.
+(an approval taken back, or a declined request reopened).
 
 - Database functions: `revoke_store_request`
 - Tables and views: `store_requests`

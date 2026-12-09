@@ -106,7 +106,7 @@ export function RequestCard({ r }: { r: AdminStoreRequest }) {
   }
 
   async function remove() {
-    if (!window.confirm(`Delete the request for ${r.name}? ${r.person} will not be told. Nothing else changes.`)) return
+    if (!window.confirm(`Delete the request for ${r.name}? ${r.person} is told it was removed. Nothing else changes.`)) return
     setBusy(true)
     setError(null)
     try {
@@ -264,14 +264,14 @@ export function AnsweredCard({ r }: { r: AdminStoreRequest }) {
       r.status === 'approved'
         ? `${r.person} loses ${r.name} from their stores, and the store is removed if nobody else uses it. `
         : ''
-    if (!window.confirm(`Take back the answer for ${r.name}? ${consequence}It goes back to Waiting for you so you can edit and answer it again.`)) return
+    if (!window.confirm(`Take back the answer for ${r.name}? ${consequence}${r.person} is told. It goes back to Waiting for you so you can edit and answer it again.`)) return
     void call(`/api/admin/store-requests/${r.id}/revoke`, 'POST', (json) =>
       setMessage(json.store_removed ? 'Taken back. The store was removed.' : json.store_kept ? 'Taken back. The store stays because others use it.' : 'Taken back.'),
     )
   }
 
   function remove() {
-    if (!window.confirm(`Delete the record of ${r.name}? ${r.status === 'approved' ? 'The store and the allocation stay. ' : ''}${r.person} will not be told.`)) return
+    if (!window.confirm(`Delete the record of ${r.name}? ${r.status === 'approved' ? 'The store and the allocation stay. ' : ''}${r.person} is told it was removed.`)) return
     void call(`/api/admin/store-requests/${r.id}`, 'DELETE', () => undefined)
   }
 

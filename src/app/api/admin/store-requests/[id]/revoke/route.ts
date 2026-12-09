@@ -6,7 +6,7 @@ import { notifyUsers } from '@/lib/notify'
  * Takes back an answer (revoke_store_request, 0127; audited there): an
  * approved request loses its allocation and the store it added when nobody
  * else uses it; either way the request is waiting again. The person is told
- * when an approval is taken back.
+ * (an approval taken back, or a declined request reopened).
  */
 export async function POST(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
@@ -20,10 +20,14 @@ export async function POST(_request: Request, ctx: { params: Promise<{ id: strin
       .maybeSingle<{ user_id: string; name: string; status: string }>()
     const { data, error } = await supabase.rpc('revoke_store_request', { p_id: id })
     if (error) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
-    if (before?.status === 'approved') {
+    // The person is told either way: an approval taken back, or a declined request reopened.
+    if (before) {
       await notifyUsers([before.user_id], {
-        title: 'Your store was taken back',
-        body: `${before.name} was taken out of your stores while the office looks at it again.`,
+        title: before.status === 'approved' ? 'Your store was taken back' : 'Your store request is open again',
+        body:
+          before.status === 'approved'
+            ? `${before.name} was taken out of your stores while the office looks at it again.`
+            : `The office is looking at ${before.name} again.`,
         url: '/field/store-request',
         senderId: session.userId,
         detail: { kind: 'store_request_revoked', request_id: id },

@@ -71,14 +71,14 @@ const editSchema = z.object({
  */
 export async function PATCH(request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
-    await requireApiSession(['admin', 'supervisor'])
+    const session = await requireApiSession(['admin', 'supervisor'])
     const { id } = await ctx.params
     const parsed = editSchema.safeParse(await request.json().catch(() => null))
     if (!parsed.success) {
       return Response.json({ error: parsed.error.issues[0]?.message ?? 'Check the form' }, { status: 400 })
     }
     const supabase = await createServerSupabase()
-    const { data: current } = await supabase.from('store_requests').select('lat, lng').eq('id', id).maybeSingle<{ lat: number; lng: number }>()
+    const { data: current } = await supabase.from('store_requests').select('lat, lng, user_id').eq('id', id).maybeSingle<{ lat: number; lng: number; user_id: string }>()
     if (!current) return Response.json({ error: 'That request no longer exists' }, { status: 404 })
     let point = { lat: current.lat, lng: current.lng }
     if (parsed.data.link) {
@@ -96,6 +96,14 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       p_lng: point.lng,
     })
     if (error) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
+    // The person is told the office changed their request.
+    await notifyUsers([current.user_id], {
+      title: 'Your store request was updated',
+      body: `The office updated the details of ${parsed.data.name}. It is still waiting for an answer.`,
+      url: '/field/store-request',
+      senderId: session.userId,
+      detail: { kind: 'store_request_edited', request_id: id },
+    })
     return Response.json({ ok: true })
   } catch (error) {
     return apiError(error)
@@ -105,11 +113,22 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
 /** Deletes the record of a request. A store it added stays (delete_store_request, 0127; audited there). */
 export async function DELETE(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
-    await requireApiSession(['admin', 'supervisor'])
+    const session = await requireApiSession(['admin', 'supervisor'])
     const { id } = await ctx.params
     const supabase = await createServerSupabase()
+    const { data: before } = await supabase.from('store_requests').select('user_id, name').eq('id', id).maybeSingle<{ user_id: string; name: string }>()
     const { error } = await supabase.rpc('delete_store_request', { p_id: id })
     if (error) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
+    // The person is told their request was removed.
+    if (before) {
+      await notifyUsers([before.user_id], {
+        title: 'Your store request was removed',
+        body: `The office removed your request for ${before.name}.`,
+        url: '/field/store-request',
+        senderId: session.userId,
+        detail: { kind: 'store_request_deleted', request_id: id },
+      })
+    }
     return Response.json({ ok: true })
   } catch (error) {
     return apiError(error)
