@@ -46,6 +46,19 @@ export interface LeafletMap {
   base: BaseChoice
   googleType: GoogleType
   setGoogleType: (t: GoogleType) => void
+  /** The base map the office chose: Google (the default) or OpenStreetMap. */
+  provider: 'google' | 'osm'
+  setProvider: (p: 'google' | 'osm') => void
+}
+
+const PROVIDER_KEY = 'xtend-base-map'
+
+function savedProvider(): 'google' | 'osm' {
+  try {
+    return window.localStorage.getItem(PROVIDER_KEY) === 'osm' ? 'osm' : 'google'
+  } catch {
+    return 'google'
+  }
 }
 
 /**
@@ -64,13 +77,22 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
   const [loaded, setLoaded] = useState<{ L: any; map: any } | null>(null)
   const [base, setBase] = useState<BaseChoice>('wait')
   const [googleType, setType] = useState<GoogleType>('roadmap')
+  const [provider, setProviderState] = useState<'google' | 'osm'>('google')
   const googleLayer = useRef<any>(null)
+  // The office's choice (read from this browser when the map is made) and the
+  // map's own "decide" step, so the switch can re-run it without a reload.
+  const wantOsm = useRef(false)
+  const decideNow = useRef<() => void>(() => undefined)
 
   useEffect(() => {
     let disposed = false
     let map: any
     const timers: ReturnType<typeof setTimeout>[] = []
     let stopAuth: () => void = () => undefined
+
+    const chosen = savedProvider()
+    wantOsm.current = chosen === 'osm'
+    setProviderState(chosen)
 
     loadLeaflet()
       .then((L) => {
@@ -100,7 +122,7 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
 
         const decide = () => {
           if (disposed) return
-          const choice = chooseBaseMap({ hasKey, ...state, waitedMs: Date.now() - started })
+          const choice: BaseChoice = wantOsm.current ? 'osm' : chooseBaseMap({ hasKey, ...state, waitedMs: Date.now() - started })
           if (choice === current) return
           if (current === 'google' && googleLayer.current) map.removeLayer(googleLayer.current)
           if (current === 'osm' && osm) map.removeLayer(osm)
@@ -160,6 +182,7 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
             })
             .catch(googleFailed)
         }
+        decideNow.current = decide
         decide()
 
         setLoaded({ L, map })
@@ -190,6 +213,18 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
     })
   }, [])
 
+  /** Google or OpenStreetMap, on the same map, remembered on this browser. */
+  const setProvider = useCallback((p: 'google' | 'osm') => {
+    wantOsm.current = p === 'osm'
+    setProviderState(p)
+    try {
+      window.localStorage.setItem(PROVIDER_KEY, p)
+    } catch {
+      // Not remembered; it still switches for this visit.
+    }
+    decideNow.current()
+  }, [])
+
   return {
     container,
     error,
@@ -199,6 +234,8 @@ export function useLeafletMap({ nigeria = false }: { nigeria?: boolean } = {}): 
     base,
     googleType,
     setGoogleType,
+    provider,
+    setProvider,
   }
 }
 
@@ -218,8 +255,30 @@ export function MapFrame({
       {!map.ready && !map.error && <Skeleton className="absolute inset-0 z-10" />}
       {map.error && <p className="p-8 text-center text-sm text-muted-foreground">{map.error}</p>}
       <div ref={map.container} className={`${height} w-full`} />
-      {map.ready && label.note && (
+      {map.ready && (label.note || hasGoogleMapsKey()) && (
         <div className="pointer-events-none absolute right-2 top-2 z-[1000] flex flex-col items-end gap-1.5">
+          {hasGoogleMapsKey() && (
+            <div
+              role="group"
+              aria-label="Base map"
+              className="pointer-events-auto flex overflow-hidden rounded-full border border-border bg-white text-xs font-semibold shadow"
+            >
+              {([['google', 'Google'], ['osm', 'OpenStreetMap']] as const).map(([value, text]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={map.provider === value}
+                  onClick={() => map.setProvider(value)}
+                  className={cn(
+                    'min-h-8 px-3 py-1.5',
+                    map.provider === value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted',
+                  )}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          )}
           {label.satelliteSwitch && (
             <div
               role="group"
@@ -242,9 +301,11 @@ export function MapFrame({
               ))}
             </div>
           )}
-          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground shadow-sm">
-            {label.note}
-          </span>
+          {label.note && (
+            <span className="rounded-full bg-white/90 px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground shadow-sm">
+              {label.note}
+            </span>
+          )}
         </div>
       )}
     </div>

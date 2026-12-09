@@ -50,6 +50,23 @@ the old app).
 
 ---
 
+## 2026-12-09 (Google map)
+
+### Google is the map, with a switch to OpenStreetMap
+- **What was done:** the dashboard maps (Attendance, Movement, Follow live,
+  store location picker) already use Google's map whenever the browser key
+  `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` is set, and fall back to
+  OpenStreetMap if Google does not load. They now also have a small
+  **Google | OpenStreetMap** switch in the top right corner of the map, next
+  to Map | Satellite. Your choice is remembered on that browser.
+- **The impact:** with the key set, every map opens on Google, which names
+  Nigerian shops and streets better. You can flip to OpenStreetMap yourself
+  without waiting for a failure.
+- **What you need to do:** `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` is built
+  into the app, so **redeploy (rebuild) Xtend in Dokploy** after adding it.
+  Then open `/api/health` and check `google_maps_browser` is `true`. No
+  migration.
+
 ## 2026-12-09 (Supervisors approve stores)
 
 ### A supervisor approves or declines their own team's store requests (migration 0122)
