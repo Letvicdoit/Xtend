@@ -202,6 +202,8 @@ export async function followFast(intervalMs: number): Promise<boolean> {
  * Nothing in a browser or an older app.
  */
 export async function visitChanged(closed = false): Promise<void> {
+  // The app's own alarm (LeaveAlarm) looks again too, in a browser as well.
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('xtend-visit-changed'))
   if (!hasShiftTracker()) return
   await callNative('ShiftTracker', 'visitChanged', { closed }).catch(() => {})
 }

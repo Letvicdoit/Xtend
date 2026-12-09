@@ -52,6 +52,30 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### The leave alarm: it vibrates and rings in the app, covers clock-out, and has a switch (migration 0125, new app build)
+- **What was done:** the phone already rang when a marketer walked out of a
+  store without checking out. Now:
+  1. **While the app is open** a red bar appears with **Check out now** (or
+     **Clock out now**), the phone vibrates and beeps every few seconds, until
+     they go back, act, or tap **Quiet**. This also works on iPhone, where an
+     alarm cannot ring while the app is open.
+  2. **Clock-out version for merchandisers:** once they may clock out (their
+     "can clock out from" time, or 15 minutes before the end of their day), if
+     they step away from the store they clocked in at without clocking out, the
+     phone rings **"Clock out before you go"** (with the app closed too, in the
+     new app build). Marketers keep the store check-out alarm.
+  3. **A switch** on **Movement** (admins): "Ring and vibrate when someone moves
+     away without checking out". Off stops the alarm everywhere.
+  The staff guide has a new answer for "My phone is ringing 'Clock out before
+  you go'".
+- **The impact:** people clock out and check out before they leave, so times
+  at stores and end-of-day records are right.
+- **What you need to do:** run `supabase/migrations/0125_leave_alarm_switch.sql`
+  in Supabase, deploy, and **publish the new Android and iPhone app builds**
+  for the closed-app clock-out alarm (the in-app alarm works after the deploy
+  alone). Until the migration is run the switch shows a message and the alarm
+  stays on.
+
 ### Supervisors can do everything under Attendance for their team (migration 0124)
 - **What was done:** a supervisor could see their team's alerts but not resolve
   them, and could only fix a day, hold a clock-out or flag a photo for people

@@ -448,7 +448,12 @@ export default async function AdminGuidePage() {
             phone app, a marketer who walks out of the store they are checked in at without checking out hears
             their phone ring like an alarm, <Ui>Check out before you leave</Ui>, until they open it; still outside
             two minutes later, it rings again (on iPhone, every minute). Checking out or going back in stops it.
-            It needs the newest phone app. A marketer who clocks in
+            It needs the newest phone app. From 0125 the alarm has a switch on <Ui>Movement</Ui> (<Ui>Ring and vibrate
+            when someone moves away without checking out</Ui>), and it also covers merchandisers: once they may clock
+            out (their <Ui>Can clock out from</Ui> time, or 15 minutes before the end of their day) and they step away
+            from the store they clocked in at without clocking out, the phone rings <Ui>Clock out before you go</Ui>.
+            While the app is open it also shakes the phone, beeps and shows a red bar (<Ui>Quiet</Ui> silences it);
+            that part works on iPhone too, where an alarm cannot ring with the app open. A marketer who clocks in
             inside one of their own stores is checked in there at the same time; the clock-in
             selfie is that check-in&apos;s photo too, so it shows on both.
           </p>

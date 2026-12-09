@@ -3,6 +3,7 @@ import { FIELD_ROLES, requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { FieldNav } from '@/components/field/field-nav'
 import { PhoneBeacon } from '@/components/field/phone-beacon'
+import { LeaveAlarm } from '@/components/field/leave-alarm'
 import { NativeBridge } from '@/components/native-bridge'
 import { ActivityPing } from '@/components/activity-ping'
 import type { PlaceDue } from '@/components/field/name-place'
@@ -68,6 +69,7 @@ export default async function FieldLayout({ children }: { children: React.ReactN
           {children}
         </main>
         <PhoneBeacon />
+        <LeaveAlarm />
         <NativeBridge />
         <ActivityPing />
         <ReconfirmDialog />

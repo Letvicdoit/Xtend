@@ -4352,6 +4352,18 @@ $$;
 
 
 --
+-- Name: leave_alarm_enabled(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.leave_alarm_enabled() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select s.leave_alarm_on from public.system_settings s where s.id), true)
+$$;
+
+
+--
 -- Name: link_day_pings(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9118,6 +9130,28 @@ $$;
 
 
 --
+-- Name: set_leave_alarm_on(boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_leave_alarm_on(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_on is null then
+    raise exception 'Say on or off';
+  end if;
+  update public.system_settings set leave_alarm_on = p_on, updated_at = now() where id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'leave_alarm.switch', 'system_settings', null, jsonb_build_object('on', p_on));
+end;
+$$;
+
+
+--
 -- Name: set_location_off_alert_minutes(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12078,6 +12112,7 @@ CREATE TABLE public.system_settings (
     location_off_alert_minutes integer DEFAULT 15 NOT NULL,
     force_app_at_once boolean DEFAULT true NOT NULL,
     store_requests_on boolean DEFAULT true NOT NULL,
+    leave_alarm_on boolean DEFAULT true NOT NULL,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
     CONSTRAINT system_settings_id_check CHECK (id),
@@ -12132,6 +12167,13 @@ COMMENT ON COLUMN public.system_settings.force_app_at_once IS 'On: a phone app o
 --
 
 COMMENT ON COLUMN public.system_settings.store_requests_on IS 'On: merchandisers and marketers can suggest a store with a Google Maps link, for an admin to approve (0121).';
+
+
+--
+-- Name: COLUMN system_settings.leave_alarm_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.leave_alarm_on IS 'On: the phone rings and vibrates when someone leaves a store without checking out, or steps away from their store after clock-out time without clocking out (0125).';
 
 
 --
@@ -19726,6 +19768,15 @@ GRANT ALL ON FUNCTION public.learn_place_for(p_user uuid, p_lat double precision
 
 
 --
+-- Name: FUNCTION leave_alarm_enabled(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.leave_alarm_enabled() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.leave_alarm_enabled() TO authenticated;
+GRANT ALL ON FUNCTION public.leave_alarm_enabled() TO service_role;
+
+
+--
 -- Name: FUNCTION link_day_pings(p_opening uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20863,6 +20914,14 @@ GRANT ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) TO service_role
 
 REVOKE ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) TO authenticated;
+
+
+--
+-- Name: FUNCTION set_leave_alarm_on(p_on boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_leave_alarm_on(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_leave_alarm_on(p_on boolean) TO authenticated;
 
 
 --

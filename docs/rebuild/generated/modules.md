@@ -896,6 +896,17 @@ map (and the phone app) never pay for it.
 
 Exports: `loadLeaflet`, `hasGoogleMapsKey`, `onGoogleAuthFailure`, `loadGoogleMutant`
 
+## `src/lib/leave-watch.ts`
+
+What a person's phone should watch for the leave alarm right now: the
+store visit they are checked in at, else (once they may clock out) the
+store they clocked in at, else nothing. Null too while the office has the
+alarm switched off (0125). Read with the caller's own client: the phone's
+server route (the service role, with the tracking token) or the person's
+own session (the app's in-app alarm).
+
+Exports: `loadLeaveWatch`
+
 ## `src/lib/location-diagnosis.ts`
 
 Why is the location slow? While the app waits for the phone's location
@@ -1827,7 +1838,7 @@ rings an alarm when the person steps outside it without checking out.
 Pure, so scripts/check-visit-leave.ts can test it; the phones use the
 same rule (ShiftTrackerService.java, ShiftTracker.swift).
 
-Exports: `OpenVisitRow`, `PLACE_RADIUS_M`, `openVisitForPhone`, `leftTheStore`, `LEAVE_ALARM`, `leaveAlarmBody`
+Exports: `OpenVisitRow`, `PLACE_RADIUS_M`, `PhoneWatch`, `openVisitForPhone`, `ClockInRow`, `SHIFT_ALARM`, `shiftAlarmBody`, `shiftWatchForPhone`, `leftTheStore`, `LEAVE_ALARM`, `leaveAlarmBody`
 
 ## `src/lib/visit-reminder.ts`
 
@@ -2089,6 +2100,12 @@ Exports: `SEV_COLOUR`, `Stat`, `RiskList`, `SevCount`, `Trend`, `KindBars`
 ## `src/components/admin/journey-strip.tsx`
 
 Exports: `LEG_COLOUR`, `legTitle`, `JourneyStrip`, `JourneyKey`
+
+## `src/components/admin/leave-alarm-switch.tsx`
+
+The office's switch for the leave alarm (migration 0125).
+
+Exports: `LeaveAlarmSwitch`
 
 ## `src/components/admin/leave-decisions.tsx`
 
@@ -2548,6 +2565,12 @@ Exports: `GuideSheet`
 Absent entirely on older Android WebViews, so it is read defensively.
 
 Exports: `WakeLockState`, `HeartbeatStatus`, `useHeartbeat`
+
+## `src/components/field/leave-alarm.tsx`
+
+How long the buzz pattern takes, and how often it repeats while they are away.
+
+Exports: `LeaveAlarm`
 
 ## `src/components/field/leave-form.tsx`
 

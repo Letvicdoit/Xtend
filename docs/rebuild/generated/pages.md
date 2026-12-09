@@ -367,7 +367,7 @@ On screen: Put merchandisers and marketers on a supervisor&apos;s team. A superv
 
 - File: `src/app/admin/tracking/page.tsx`
 - Who: ['admin', 'supervisor']
-- Components: `admin/location-off-setting`, `admin/page-kit`, `ui/alert`, `ui/button`, `ui/input`, `ui/label`, `ui/select`, `admin/movement-map`, `admin/journey-strip`, `admin/live-locations`
+- Components: `admin/location-off-setting`, `admin/leave-alarm-switch`, `admin/page-kit`, `ui/alert`, `ui/button`, `ui/input`, `ui/label`, `ui/select`, `admin/movement-map`, `admin/journey-strip`, `admin/live-locations`
 
 A compact figure for a person's journey: eight of them, four a row.
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CalendarDays, CircleAlert, ListOrdered, Radio, Users } from 'lucide-react'
 import { LocationOffSetting } from '@/components/admin/location-off-setting'
+import { LeaveAlarmSwitch } from '@/components/admin/leave-alarm-switch'
 import { Chip, PageHeader, SectionTitle } from '@/components/admin/page-kit'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -57,6 +58,14 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
         .select('location_off_alert_minutes')
         .maybeSingle()
         .then(({ data, error }) => (error ? null : ((data as { location_off_alert_minutes?: number } | null)?.location_off_alert_minutes ?? null)))
+    : null
+  // The leave alarm's switch (0125); null before that migration.
+  const leaveAlarm = isAdmin
+    ? await supabase
+        .from('system_settings')
+        .select('leave_alarm_on')
+        .maybeSingle()
+        .then(({ data, error }) => (error ? null : ((data as { leave_alarm_on?: boolean } | null)?.leave_alarm_on ?? null)))
     : null
   const today = lagosDateString()
   const isDate = (v?: string) => /^\d{4}-\d{2}-\d{2}$/.test(v ?? '')
@@ -204,6 +213,11 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
                 When someone turns location off on shift, the phone asks them to turn it back on.
               </p>
               <LocationOffSetting minutes={offMinutes} />
+            </div>
+          )}
+          {isAdmin && (
+            <div className="mt-3">
+              <LeaveAlarmSwitch on={leaveAlarm} />
             </div>
           )}
         </div>

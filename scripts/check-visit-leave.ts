@@ -54,7 +54,7 @@ check(/UNTimeIntervalNotificationTrigger\(timeInterval: 60, repeats: true\)/.tes
   'iPhone rings again every minute until they check out or go back in')
 check(/setVisit\(context, null\);/.test(android) && /setVisit\(nil\)/.test(ios), 'the end of the shift stops it on both phones')
 
-check(/openVisitForPhone\(open as OpenVisitRow \| null\)/.test(read('src/app/api/track/device/route.ts')),
+check(/loadLeaveWatch\(admin, got\.user_id\)/.test(read('src/app/api/track/device/route.ts')) && /openVisitForPhone\(open as OpenVisitRow \| null\)/.test(read('src/lib/leave-watch.ts')),
   'the tracker\'s answer names the open visit')
 const visits = read('src/components/field/store-visits.tsx')
 check(/void visitChanged\(\)/.test(visits) && /void visitChanged\(true\)/.test(visits), 'check-in and check-out tell the phone at once')
