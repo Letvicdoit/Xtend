@@ -48,6 +48,10 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 - `APP_ONLY_CODE` = `'app_only'`
 - `APP_ONLY_PATH` = `'/app-only'`
 
+## `src/lib/app-release.ts`
+
+- `DEFAULT_IOS_APP_URL` = `'https://testflight.apple.com/join/aX7m5RhJ'` — The phone apps the mobile workflow publishes on GitHub (.github/workflows/mobile.yml): android the "android" release, whose xtend.apk is replaced on every build of the production branch; ios the "ios" release, updated after each TestFlight upload: its title carries the version and its notes the TestFlight link (the repository variable IOS_TESTFLIGHT_URL). Looked up at most every ten minutes, so the download page keeps well inside GitHub's limit for anonymous requests. Null when the repo is private, nothing is published yet, or GitHub cannot be reached. / import { namedCache } from '@/lib/ttl-cache' const REPO = process.env.APP_RELEASE_REPO || 'abahvictor360-sketch/Xtend' The TestFlight public link (the mobile workflow's XTEND_TESTFLIGHT_URL default). Used when the "ios" release cannot be read: GitHub's anonymous limit is shared with other sites on the same servers, so the lookup can fail for a while, and the iPhone button must not fall back to "coming soon". /
+
 ## `src/lib/app-update-notice.ts`
 
 - `NOTICE_HOURS` = `{ from: 7, to: 20 }` — The phone notification that tells someone a new Xtend app is out (migration 0082). Pure: shared by the alerts job and scripts/check-updates.ts. / Lagos hours (inclusive start, exclusive end) when it may be sent: not at night.

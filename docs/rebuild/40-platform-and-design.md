@@ -1523,7 +1523,7 @@ and `UpdateManager` read the build from the release name's third number. iOS bui
 after a TestFlight upload the workflow creates or updates the `ios` release (title `Xtend for iPhone 1.0.<code>`, notes
 "Build <code> from <sha>, uploaded to TestFlight by run <n>. Install: <XTEND_TESTFLIGHT_URL>" (workflow env: `vars.IOS_TESTFLIGHT_URL` or `https://testflight.apple.com/join/aX7m5RhJ`), no asset; without an upload the step still runs on the default branch and sets the notes to "Build <n> on TestFlight. Install: <link>" when they lack the link; job permission
 `contents: write`), which `publishedIosApp()` reads (link = first `https://testflight.apple.com/…` or
-`https://apps.apple.com/…` in the notes); `IOS_LATEST_BUILD` / `IOS_APP_URL` override it. Admins can set minimum builds
+`https://apps.apple.com/…` in the notes); `IOS_LATEST_BUILD` / `IOS_APP_URL` override it. When the release cannot be read or has no link, `/download` and `/api/version` use `DEFAULT_IOS_APP_URL` (`https://testflight.apple.com/join/aX7m5RhJ`, exported by `src/lib/app-release.ts`), so the iPhone button never falls back to "Coming soon". Admins can set minimum builds
 (`app_minimum_builds`) to force an install.
 
 **`/privacy`** (`src/app/privacy/page.tsx`): public privacy policy, also the Privacy Policy URL for App Store / Play.

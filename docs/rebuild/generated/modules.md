@@ -161,7 +161,7 @@ Looked up at most every ten minutes, so the download page keeps well
 inside GitHub's limit for anonymous requests. Null when the repo is
 private, nothing is published yet, or GitHub cannot be reached.
 
-Exports: `PublishedApk`, `PublishedIosApp`, `publishedAndroidApk`, `publishedIosApp`, `iosLinkIn`
+Exports: `DEFAULT_IOS_APP_URL`, `PublishedApk`, `PublishedIosApp`, `publishedAndroidApk`, `publishedIosApp`, `iosLinkIn`
 
 ## `src/lib/app-update-notice.ts`
 

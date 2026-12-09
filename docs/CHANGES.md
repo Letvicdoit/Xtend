@@ -51,6 +51,21 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### iPhone button always shows on the download page
+- **What was done:** the download page now uses the TestFlight link
+  (https://testflight.apple.com/join/aX7m5RhJ) whenever it cannot read the
+  newest iPhone build from GitHub. Before, it showed "Coming soon" instead.
+- **The impact:** iPhone staff always see **Get it for iPhone** on
+  https://www.withxtend.com/download. GitHub limits how often a website may
+  ask it for this information, and that limit is shared with other websites
+  on the same servers. When it was reached, the iPhone button disappeared
+  (this is what you saw on 2026-12-09) while Android kept working from an
+  earlier answer. The app's "please update" reminder on iPhone also always has
+  somewhere to send people now.
+- **What you need to do:** deploy the latest code, then open the download page
+  again. When the app is on the App Store, set `IOS_APP_URL` to the App Store
+  link so the page uses that instead.
+
 ### Privacy policy page
 - **What was done:** a public privacy policy at
   **https://www.withxtend.com/privacy**, linked from the sign-in page and the

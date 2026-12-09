@@ -207,8 +207,9 @@ needs the repo to be public, which it is.
 `IOS_TESTFLIGHT_URL` variable are set: each TestFlight upload updates the
 **ios** release, and the download page's iPhone button opens the TestFlight
 link. `IOS_APP_URL` in the site's settings (e.g. the App Store link later)
-overrides it. Until then the iPhone card shows "Coming soon" and points to
-the website.
+overrides it. If the site cannot read the release (GitHub's anonymous limit is
+shared with other sites), the button still opens the TestFlight public link
+(`DEFAULT_IOS_APP_URL` in `src/lib/app-release.ts`).
 
 Optional overrides in Vercel: `ANDROID_APK_URL` (e.g. a Google Play link
 once the app is published there) and `APP_VERSION` (shown under the
