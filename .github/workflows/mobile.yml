@@ -254,6 +254,9 @@ jobs:
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID || secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          # Sign the archive for distribution: a development signature would
+          # need a registered test iPhone ("Your team has no devices…"), an
+          # App Store / TestFlight one does not.
           key="$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8"
           printf '%s\n' "$APPSTORE_API_KEY_P8" > "$key"
           auth=(-allowProvisioningUpdates
@@ -268,6 +271,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/Xtend.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
             CURRENT_PROJECT_VERSION="$XTEND_VERSION_CODE" \
             MARKETING_VERSION="$XTEND_VERSION_NAME" \
             "${auth[@]}" \

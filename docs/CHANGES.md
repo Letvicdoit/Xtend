@@ -54,6 +54,14 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### iPhone app: signed for TestFlight without a test iPhone
+- **What was done:** the first upload with your keys reached Apple but
+  stopped: Xcode tried to sign for testing on a registered iPhone, and the
+  team has none. The build now signs straight for the App Store/TestFlight,
+  which needs no registered phone.
+- **The impact:** the next production build should reach TestFlight.
+- **What you need to do:** nothing new (see item 5 of "Waiting on you").
+
 ### iPhone app: the build reads your Apple keys under their saved names
 - **What was done:** the iPhone build now also accepts the App Store keys
   under the names they were saved with in the organisation (`ASC_KEY_P8`,
