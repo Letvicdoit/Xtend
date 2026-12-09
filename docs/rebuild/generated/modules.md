@@ -1647,7 +1647,7 @@ pins the shop), and Geocoding for the address alone. The answer counts
 only when the two agree, so a branch of the same chain on another street
 never passes for this one. A store with no address is never confirmed.
 
-Exports: `GooglePoint`, `GoogleStoreAnswer`, `AGREE_WITHIN_M`, `googleAgrees`, `RECHECK_DAYS`, `RETRY_UNCONFIRMED_DAYS`, `needsLookup`
+Exports: `GooglePoint`, `GoogleStoreAnswer`, `AGREE_WITHIN_M`, `googleAgrees`, `RECHECK_DAYS`, `RETRY_UNCONFIRMED_DAYS`, `needsLookup`, `StoreVet`, `vetStoreRequest`, `vetRefusal`
 
 ## `src/lib/store-count-status.ts`
 

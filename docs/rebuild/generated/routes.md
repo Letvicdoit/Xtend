@@ -2400,7 +2400,7 @@ table, read as the caller, has said which file it is.
 A merchandiser or marketer suggests a store: its Google Maps link, name
 and address. The position is read from the link here; the admin approves
 or declines it on Store requests (decide_store_request, migration 0121),
-and an approved store is allocated to the person who sent it. The admins
+and an approved store is allocated to the person who sent it. Google Maps vets it first. The admins
 and the person's supervisor are told.
 
 ```ts
@@ -2417,7 +2417,7 @@ const schema = z.object({
 })
 ```
 
-- Database functions: `store_requests_enabled`, `submit_store_request`
+- Database functions: `store_requests_enabled`, `submit_store_request_vetted`, `submit_store_request`
 
 ## `POST /api/support/[id]/message`
 

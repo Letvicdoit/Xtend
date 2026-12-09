@@ -5,6 +5,10 @@ import { address, thingName } from '@/lib/fields'
 import { allowAttempt } from '@/lib/rate-limit'
 import { GEOCODE_LOOKUPS_PER_HOUR, HOUR_MS } from '@/lib/usage-limits'
 import { placeFromMapLink } from '@/lib/map-place'
+import { askGoogleAboutStore } from '@/lib/geocode'
+import { vetRefusal, vetStoreRequest } from '@/lib/store-check'
+import { createAdminSupabase } from '@/lib/supabase/admin'
+import { logProblem } from '@/lib/log'
 import { notifyWatchers } from '@/lib/notify'
 
 export const maxDuration = 30
@@ -25,7 +29,7 @@ const schema = z.object({
  * A merchandiser or marketer suggests a store: its Google Maps link, name
  * and address. The position is read from the link here; the admin approves
  * or declines it on Store requests (decide_store_request, migration 0121),
- * and an approved store is allocated to the person who sent it. The admins
+ * and an approved store is allocated to the person who sent it. Google Maps vets it first. The admins
  * and the person's supervisor are told.
  */
 export async function POST(request: Request) {
@@ -60,24 +64,57 @@ export async function POST(request: Request) {
       )
     }
 
-    const { data: id, error } = await supabase.rpc('submit_store_request', {
+    // Vetted by Google Maps before it can be sent (0126): Google must know a store with this
+    // name and address, and the pin in the link must be where Google puts it. If Google cannot
+    // be asked (no key, or the month's limit), the request still goes, marked unchecked, and
+    // the office is told on Store requests to check the pin themselves.
+    let status: 'confirmed' | 'unchecked' = 'unchecked'
+    let google: Record<string, unknown> | null = null
+    try {
+      const answer = await askGoogleAboutStore(name, parsed.data.address ?? '')
+      if (answer) {
+        const vet = vetStoreRequest(answer, parsed.data.address ?? '', found.point)
+        if (!vet.ok) return Response.json({ error: vetRefusal(vet, name), google: vet.reason }, { status: 422 })
+        status = 'confirmed'
+        google = { name: vet.name, address: vet.address, lat: vet.lat, lng: vet.lng, distance_m: vet.distance_m }
+      }
+    } catch (error) {
+      logProblem('store request Google check failed', error)
+    }
+
+    // The database takes it only from here (service role): a phone cannot skip the check.
+    let { data: id, error } = await createAdminSupabase().rpc('submit_store_request_vetted', {
+      p_user: session.userId,
       p_name: name,
       p_address: parsed.data.address ?? '',
       p_link: link,
       p_lat: found.point.lat,
       p_lng: found.point.lng,
+      p_google_status: status,
+      p_google: google,
     })
+    // Before migration 0126 the vetted way in does not exist: the earlier one still works.
+    if (error && (error.code === 'PGRST202' || error.code === '42883')) {
+      status = 'unchecked'
+      ;({ data: id, error } = await supabase.rpc('submit_store_request', {
+        p_name: name,
+        p_address: parsed.data.address ?? '',
+        p_link: link,
+        p_lat: found.point.lat,
+        p_lng: found.point.lng,
+      }))
+    }
     if (error || !id) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
 
     await notifyWatchers({
       subjectId: session.userId,
       title: `${session.profile.full_name} suggested a store`,
-      body: `${name}. Open Store requests to approve or decline it.`,
+      body: `${name}. ${status === 'confirmed' ? 'Confirmed on Google Maps.' : 'Google Maps could not be asked: check the pin.'} Open Store requests to approve or decline it.`,
       url: '/admin/store-requests',
       detail: { kind: 'store_request', request_id: id },
     })
 
-    return Response.json({ id }, { status: 201 })
+    return Response.json({ id, checked_by_google: status === 'confirmed' }, { status: 201 })
   } catch (error) {
     return apiError(error)
   }

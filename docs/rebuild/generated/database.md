@@ -1022,6 +1022,12 @@ Policies:
 | decided_by | uuid(uuid) | yes |  |
 | decided_at | timestamp with time zone(timestamptz) | yes |  |
 | created_at | timestamp with time zone(timestamptz) |  | now() |
+| google_status | text(text) |  | 'unchecked'::text |
+| google_name | text(text) | yes |  |
+| google_address | text(text) | yes |  |
+| google_lat | double precision(float8) | yes |  |
+| google_lng | double precision(float8) | yes |  |
+| google_distance_m | integer(int4) | yes |  |
 
 Policies:
 - `store_requests_read` SELECT to authenticated: using `((user_id = auth.uid()) OR is_admin() OR supervises_user(user_id))`
@@ -1908,7 +1914,8 @@ Policies:
 - `store_visits_today()` → SETOF store_visit_detail · definer · 0016_visits_without_allocation.sql
 - `submit_count_sheet(p_outlet_id uuid, p_path text, p_file_name text)` → uuid · definer · 0064_count_sheets_any_time_report_files.sql
 - `submit_store_count(p_outlet_id uuid, p_lines jsonb, p_lat double precision, p_lng double precision, p_accuracy_m double precision, p_photo_path text)` → integer · definer · 0040_xpel_count_sheet.sql
-- `submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision)` → uuid · definer · 0121_store_requests.sql
+- `submit_store_request(p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision)` → uuid · definer · 0126_store_requests_google.sql
+- `submit_store_request_vetted(p_user uuid, p_name text, p_address text, p_link text, p_lat double precision, p_lng double precision, p_google_status text, p_google jsonb)` → uuid · definer · 0126_store_requests_google.sql
 - `supervises_user(target uuid)` → boolean · definer · 0017_supervisor_manages_staff.sql
 - `supervisor_covers(p_supervisor uuid, p_user uuid)` → boolean · definer · 0067_report_photos_offline.sql
 - `support_assignees(p_thread uuid)` → TABLE(user_id uuid, full_name text, role user_role) · definer · 0053_support_notifications.sql

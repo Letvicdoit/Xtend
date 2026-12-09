@@ -738,7 +738,10 @@ export default async function AdminGuidePage() {
             name is already added (spacing and capitals ignored), nobody is added twice: they are allocated to the
             existing store. <Ui>Decline</Ui> adds nothing and sends your note. The switch at the top turns the feature off
             for everyone (staff no longer see <Ui>Add a store</Ui>) and back on; requests already sent can still be
-            answered. Each person can have 5 waiting at a time.
+            answered. Each person can have 5 waiting at a time. Every request is vetted by Google Maps before it
+            is sent (migration 0126): Google must know a store with that name and address, and the link’s pin must be where Google puts it, or the person is told what to check and nothing is sent. A request
+            shows <Ui>Confirmed on Google Maps</Ui> with Google’s name and address; if Google could not be asked (no key, or the
+            month’s limit) it still arrives, marked, and you check the pin yourself.
           </p>
           <p className="font-semibold">Add a store (Outlets)</p>
           <Steps

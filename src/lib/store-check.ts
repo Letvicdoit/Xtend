@@ -52,3 +52,36 @@ export function needsLookup(
   const age = now - Date.parse(saved.looked_up_at)
   return age > (saved.confirmed ? RECHECK_DAYS : RETRY_UNCONFIRMED_DAYS) * 86_400_000
 }
+
+/**
+ * Vetting a store a member of staff suggests (2026-12-10): Google Maps must
+ * know a store with that name and address (the two Google answers agree,
+ * `googleAgrees`), and the pin in the link they sent must be where Google
+ * puts it, within AGREE_WITHIN_M. A link to some other place, or a name
+ * and address Google cannot find, is refused with the reason. Pure.
+ */
+export type StoreVet =
+  | { ok: true; name: string | null; address: string | null; lat: number; lng: number; distance_m: number }
+  | { ok: false; reason: 'no_match' | 'far'; distance_m: number | null }
+
+export function vetStoreRequest(answer: GoogleStoreAnswer, address: string, pin: GooglePoint): StoreVet {
+  const spot = googleAgrees(answer, address)
+  if (!spot) return { ok: false, reason: 'no_match', distance_m: null }
+  const distance = haversineMetres(pin.lat, pin.lng, spot.lat, spot.lng)
+  if (distance > AGREE_WITHIN_M) return { ok: false, reason: 'far', distance_m: Math.round(distance) }
+  return {
+    ok: true,
+    name: answer.places?.name ?? null,
+    address: answer.places?.address ?? answer.geocode?.address ?? null,
+    lat: spot.lat,
+    lng: spot.lng,
+    distance_m: Math.round(distance),
+  }
+}
+
+/** What the person is told when Google Maps does not vouch for their store. */
+export function vetRefusal(vet: Extract<StoreVet, { ok: false }>, name: string): string {
+  return vet.reason === 'far'
+    ? `The link you sent points about ${vet.distance_m} m from where Google Maps puts ${name} at that address. Open the store itself in Google Maps, press Share, and send that link.`
+    : `Google Maps could not confirm a store called ${name} at that address. Check the name and the address (as Google Maps shows them), then send the link of the store itself.`
+}

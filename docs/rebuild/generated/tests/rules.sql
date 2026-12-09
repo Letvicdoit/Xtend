@@ -8161,6 +8161,31 @@ begin
         perform assert(sqlerrm like 'You already have 5 stores waiting%', 'store request 0121: five waiting at most');
       end;
 
+      -- Vetted by Google (0126): the server's way in records what Google said.
+      perform assert((select google_status from public.store_requests where id = rid) = 'unchecked', 'store request 0126: without Google the request is marked unchecked');
+      delete from public.store_requests where name = 'Limit Store 4';
+      rid2 := public.submit_store_request_vetted(pe, 'Vetted Store', 'Vetted road, Lagos', null, 6.6, 3.34, 'confirmed',
+        '{"name":"Vetted Store Ltd","address":"Vetted road, Lagos","lat":6.6001,"lng":3.3401,"distance_m":14}');
+      perform assert((select google_status = 'confirmed' and google_name = 'Vetted Store Ltd' and google_distance_m = 14
+                      from public.store_requests where id = rid2), 'store request 0126: what Google said is kept');
+      begin
+        perform public.submit_store_request_vetted(pe, 'Other Store', 'Other road, Lagos', null, 6.6, 3.34, 'maybe', null);
+        perform assert(false, 'store request 0126: only confirmed or unchecked');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Unknown Google check result', 'store request 0126: only confirmed or unchecked');
+      end;
+      begin
+        perform public.submit_store_request_vetted(pe, 'Other Store', 'Other road, Lagos', null, 6.6, 3.34, 'confirmed', null);
+        perform assert(false, 'store request 0126: confirmed needs Google''s spot');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'A store Google confirmed needs%', 'store request 0126: confirmed needs Google''s spot');
+      end;
+      delete from public.store_requests where id = rid2;
+      insert into public.store_requests (user_id, name, address, lat, lng) values (pe, 'Limit Store 4', 'Limit road 4', 6.6, 3.34);
+      perform assert(not has_function_privilege('authenticated', 'public.submit_store_request_vetted(uuid, text, text, text, double precision, double precision, text, jsonb)', 'execute')
+                     and not has_function_privilege('authenticated', 'public.submit_store_request(text, text, text, double precision, double precision)', 'execute'),
+        'store request 0126: a phone cannot send a store itself, only through the vetted route');
+
       -- Staff and supervisors cannot answer.
       begin
         perform public.decide_store_request(rid, true);
