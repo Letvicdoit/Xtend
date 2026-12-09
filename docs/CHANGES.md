@@ -27,18 +27,13 @@ the live database, so it cannot tell which of these are already done.)
    alter table public.clock_out_reminders drop constraint if exists clock_out_reminders_stage_check;
    alter table public.clock_out_reminders add constraint clock_out_reminders_stage_check check (stage in (1, 2, 3, 4));
    ```
-5. **iPhone app on TestFlight**: the Android app is published by itself on
-   the download page after each merge (signed). The iPhone app is built but
-   not uploaded until GitHub can see the App Store keys. The last build
-   (2026-12-09) found all four empty. In GitHub → **Letvicdoit/Xtend →
-   Settings → Secrets and variables → Actions**, they must be listed under
-   *Repository secrets* (or under *Organization secrets* with this
-   repository given access) with exactly these names:
-   `APPSTORE_API_KEY_P8`, `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`,
-   `APPLE_TEAM_ID` (see `mobile/README.md`, step 4). Then, once the first
-   build shows in TestFlight, turn on its **public link** and save it as
-   the repository **variable** `IOS_TESTFLIGHT_URL` (Variables tab); the
-   download page's iPhone button then works by itself.
+5. **iPhone app on TestFlight**: the four Apple keys are now saved as
+   organisation secrets (`APPLE_TEAM_ID`, `ASC_KEY_P8`, `ASC_KEY_ID`,
+   `ASC_ISSUER_ID`) and the build reads them. Still to do: once the first
+   build shows in TestFlight, turn on its **public link** and save it in
+   GitHub → **Letvicdoit/Xtend → Settings → Secrets and variables → Actions
+   → Variables** as `IOS_TESTFLIGHT_URL`; the download page's iPhone button
+   then works by itself.
 6. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
 7. **Try fingerprint sign-in on one Android phone and one iPhone** before
@@ -58,6 +53,15 @@ the old app).
 ---
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone app: the build reads your Apple keys under their saved names
+- **What was done:** the iPhone build now also accepts the App Store keys
+  under the names they were saved with in the organisation (`ASC_KEY_P8`,
+  `ASC_KEY_ID`, `ASC_ISSUER_ID`), as well as the longer `APPSTORE_…` names.
+- **The impact:** production builds sign the iPhone app and upload it to
+  TestFlight, then publish its link for the download page.
+- **What you need to do:** turn on the TestFlight public link and save it as
+  `IOS_TESTFLIGHT_URL` (item 5 of "Waiting on you").
 
 ### iPhone app: the download page links to it by itself
 - **What was done:** after each iPhone build is uploaded to TestFlight, GitHub
