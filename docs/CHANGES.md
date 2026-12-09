@@ -50,6 +50,18 @@ the old app).
 
 ---
 
+## 2026-12-09 (Movement page, full-width map)
+
+### Movement shows a full-width map
+- **What was done:** removed the four count cards (On shift, In a store, Away
+  from their store, Not heard) and the "On shift now" list beside the map. The
+  live map now spans the full width. The admin setting "tell their supervisor
+  after N minutes" moved under the map.
+- **The impact:** a bigger map. Click a pin to open that person's route; the
+  Live monitor page still lists everyone with their state, and Follow live is
+  on each person's route page.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-09 (I am at the store)
 
 ### Suggest a store by standing in it

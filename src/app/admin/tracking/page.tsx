@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { CalendarDays, CircleAlert, ListOrdered, MapPinOff, Radio, Store, Users, WifiOff } from 'lucide-react'
-import { Chip, PageHeader, SectionTitle, StatCard, StatGrid } from '@/components/admin/page-kit'
+import { CalendarDays, CircleAlert, ListOrdered, Radio, Users } from 'lucide-react'
+import { LocationOffSetting } from '@/components/admin/location-off-setting'
+import { Chip, PageHeader, SectionTitle } from '@/components/admin/page-kit'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { Alert } from '@/components/ui/alert'
@@ -9,7 +10,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { AutoRefresh, LiveMap, TrailMap } from '@/components/admin/movement-map'
-import { LocationOffSetting } from '@/components/admin/location-off-setting'
 import { JourneyKey, JourneyStrip, LEG_COLOUR, legTitle } from '@/components/admin/journey-strip'
 import type { LiveLocation } from '@/components/admin/live-locations'
 import { avatarUrls, withAvatars } from '@/lib/avatars'
@@ -50,6 +50,14 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
   const isAdmin = session.profile.role === 'admin'
   const search = await searchParams
   const supabase = await createServerSupabase()
+  // How long location may be off on shift before the supervisor is told.
+  const offMinutes = isAdmin
+    ? await supabase
+        .from('system_settings')
+        .select('location_off_alert_minutes')
+        .maybeSingle()
+        .then(({ data, error }) => (error ? null : ((data as { location_off_alert_minutes?: number } | null)?.location_off_alert_minutes ?? null)))
+    : null
   const today = lagosDateString()
   const isDate = (v?: string) => /^\d{4}-\d{2}-\d{2}$/.test(v ?? '')
   const date = isDate(search.date) && search.date! <= today ? search.date! : today
@@ -71,17 +79,6 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
     supabase.rpc('live_locations'),
   ])
   const onShift = await withAvatars(supabase, (live ?? []) as LiveLocation[])
-  // Location switched off on the phone during the shift (0115): open now,
-  // and every time it was off for the person and days shown.
-  const { data: offNow } = await supabase.from('location_off_spells').select('user_id, started_at').is('ended_at', null)
-  const offMinutes = isAdmin
-    ? await supabase
-        .from('system_settings')
-        .select('location_off_alert_minutes')
-        .maybeSingle()
-        .then(({ data, error }) => (error ? null : ((data as { location_off_alert_minutes?: number } | null)?.location_off_alert_minutes ?? null)))
-    : null
-  const offSince = new Map(((offNow ?? []) as { user_id: string; started_at: string }[]).map((o) => [o.user_id, o.started_at]))
   const person = (people ?? []).find((p) => p.id === search.person) ?? null
   const personPhoto = person ? ((await avatarUrls(supabase, [person.id])).get(person.id) ?? null) : null
 
@@ -118,9 +115,6 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
   ]
   const exportQuery = `person=${person?.id ?? ''}&date=${date}&until=${until}`
   const liveView = !person
-  const inStore = onShift.filter((r) => r.inside_geofence).length
-  const away = onShift.filter((r) => r.inside_geofence === false).length
-  const quiet = onShift.filter((r) => (r.minutes_since_ping ?? 999) > 15).length
 
   return (
     <div className="space-y-6">
@@ -201,107 +195,17 @@ export default async function TrackingPage({ searchParams }: { searchParams: Pro
       {problem && <Alert variant="destructive">{problem}</Alert>}
 
       {liveView && (
-        <StatGrid>
-          <StatCard icon={Users} label="On shift" value={String(onShift.length)} tone="good" note="Clocked in and not out" />
-          <StatCard
-            icon={Store}
-            label="In a store"
-            value={String(inStore)}
-            note="Inside their store's area"
-            bar={onShift.length ? (inStore / onShift.length) * 100 : null}
-          />
-          <StatCard
-            icon={MapPinOff}
-            label="Away from their store"
-            value={String(away)}
-            tone={away ? 'bad' : 'muted'}
-            note={away ? 'Outside their store now' : 'Nobody away'}
-            bar={onShift.length ? (away / onShift.length) * 100 : null}
-          />
-          <StatCard
-            icon={WifiOff}
-            label="Not heard in 15+ min"
-            value={String(quiet)}
-            tone={quiet ? 'warn' : 'muted'}
-            note={quiet ? 'No position lately' : 'Everyone heard from'}
-            bar={onShift.length ? (quiet / onShift.length) * 100 : null}
-          />
-        </StatGrid>
-      )}
-
-      {liveView && (
-        <div className="grid gap-5 xl:grid-cols-3">
-          <div className="xl:col-span-2">
-            <LiveMap rows={onShift} date={today} />
-            <Legend />
-          </div>
-          <div className="surface min-w-0 space-y-3 p-4 sm:p-5">
-            <SectionTitle
-              icon={Users}
-              title={`On shift now (${onShift.length})`}
-              note="Tap a name for their route today; Follow live shows them moving, a few seconds behind."
-            />
-            {onShift.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nobody is on shift right now.</p>
-            ) : (
-              <ul className="divide-y divide-border text-sm">
-                {onShift.map((r) => {
-                  const stale = (r.minutes_since_ping ?? 999) > 15
-                  return (
-                    <li key={r.user_id} className="flex items-center gap-1">
-                      <Link
-                        href={`/admin/tracking?person=${r.user_id}&date=${today}`}
-                        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-tint"
-                      >
-                        <span
-                          className={cn(
-                            'h-2.5 w-2.5 shrink-0 rounded-full',
-                            stale
-                              ? 'bg-muted-foreground'
-                              : r.inside_geofence === false
-                                ? 'bg-[#8a3a12]'
-                                : 'bg-[#d1511a]',
-                          )}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{r.full_name}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {r.last_place_name ?? r.outlet_name ?? 'No position yet'}
-                            {r.minutes_since_ping != null && ` · ${r.minutes_since_ping} min ago`}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-xs font-semibold">
-                          {offSince.has(r.user_id) ? (
-                            <span className="text-destructive">Location off since {formatLagos(offSince.get(r.user_id)!, false)}</span>
-                          ) : r.inside_geofence === false
-                            ? `${metres(r.distance_from_outlet_m)} away`
-                            : r.inside_geofence
-                              ? 'In store'
-                              : ''}
-                        </span>
-                      </Link>
-                      <Link
-                        href={`/admin/follow/${r.user_id}`}
-                        className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-brand hover:bg-tint"
-                        aria-label={`Follow ${r.full_name} live`}
-                      >
-                        <Radio className="h-4 w-4" />
-                        <span className="hidden sm:inline">Follow live</span>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            {isAdmin && (
-              <div className="border-t border-border pt-3">
-                <p className="mb-2 text-xs text-muted-foreground">
-                  When someone turns location off on shift, the phone asks them to turn it back on, and it shows here.
-                </p>
-                <LocationOffSetting minutes={offMinutes} />
-              </div>
-            )}
-          </div>
+        <div>
+          <LiveMap rows={onShift} date={today} />
+          <Legend />
+          {isAdmin && (
+            <div className="mt-4 flex flex-wrap items-end gap-3 text-sm text-muted-foreground">
+              <p className="max-w-md text-xs">
+                When someone turns location off on shift, the phone asks them to turn it back on.
+              </p>
+              <LocationOffSetting minutes={offMinutes} />
+            </div>
+          )}
         </div>
       )}
 
