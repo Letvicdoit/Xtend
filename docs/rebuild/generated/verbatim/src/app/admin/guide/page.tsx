@@ -511,7 +511,8 @@ export default async function AdminGuidePage() {
             because Location was switched off or there was no signal (<Ui>No location</Ui>). Filter by kind, open or resolved, person, store and dates. Each alert shows how
             long it has been open and links to Movement, Check an excuse, a phone check and a call. People
             with three or more alerts are listed at the top. Tick several and resolve them together with one
-            note; each is still written to the audit log.
+            note; each is still written to the audit log. A supervisor can resolve the alerts of their own team the
+            same way (migration 0124); the location-off minutes setting stays with admins.
           </p>
           <p>
             <Ui>Messages</Ui>: every merchandiser and marketer has one chat with their supervisor, for

@@ -222,7 +222,7 @@ On screen: A monthly target in units, for a person or a store. A person's own ta
 
 - File: `src/app/admin/monitor/page.tsx`
 - Who: ['admin', 'supervisor']
-- Components: `admin/page-kit`, `admin/movement-map`, `ui/button`
+- Components: `admin/page-kit`, `admin/movement-map`, `admin/monitor-map`, `ui/button`
 
 On screen: &ldquo;Not heard&rdquo; means nothing came from the phone for the whole window: it is off, has no data, or the app was closed. &ldquo;Data off&rdquo; means uploads are waiting on the phone, or it said it had no network. Someone is &ldquo;on the move&rdquo; when their positions in the window spread 150 metres or more.
 
@@ -367,11 +367,11 @@ On screen: Put merchandisers and marketers on a supervisor&apos;s team. A superv
 
 - File: `src/app/admin/tracking/page.tsx`
 - Who: ['admin', 'supervisor']
-- Components: `admin/page-kit`, `ui/alert`, `ui/button`, `ui/input`, `ui/label`, `ui/select`, `admin/movement-map`, `admin/location-off-setting`, `admin/journey-strip`, `admin/live-locations`
+- Components: `admin/location-off-setting`, `admin/page-kit`, `ui/alert`, `ui/button`, `ui/input`, `ui/label`, `ui/select`, `admin/movement-map`, `admin/journey-strip`, `admin/live-locations`
 
 A compact figure for a person's journey: eight of them, four a row.
 
-On screen: When someone turns location off on shift, the phone asks them to turn it back on, and it shows here.
+On screen: Nothing heard for
 
 ## `/admin/updates` — Updates — Xtend
 

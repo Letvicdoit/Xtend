@@ -1845,8 +1845,8 @@ Policies:
 - `reset_resolve_categories(p_categories text[])` → text[] · 0066_test_mode_reset.sql
 - `reset_staff_tables()` → text[] · 0066_test_mode_reset.sql
 - `reset_test_data(p_actor uuid, p_categories text[])` → jsonb · definer · 0091_visit_checkout_photo.sql
-- `resolve_alert(p_alert_id uuid, p_note text)` → void · definer · 0002_logic.sql
-- `resolve_alerts(p_alert_ids uuid[], p_note text)` → integer · definer · 0052_visits_alerts.sql
+- `resolve_alert(p_alert_id uuid, p_note text)` → void · definer · 0124_supervisor_resolves_alerts.sql
+- `resolve_alerts(p_alert_ids uuid[], p_note text)` → integer · definer · 0124_supervisor_resolves_alerts.sql
 - `resolve_notification_targets(p_audience notification_audience, p_detail jsonb)` → TABLE(user_id uuid, full_name text, role user_role, outlet_name text, devices integer) · definer · 0006_push_notifications.sql
 - `resolve_support_thread(p_thread uuid)` → void · definer · 0031_support_messages.sql
 - `retention_announce()` → timestamp with time zone · definer · 0067_report_photos_offline.sql

@@ -40,8 +40,8 @@ check(/path: c\.selfie_path/.test(page) && /path: v\.selfie_path/.test(page) && 
   'the gallery has the clock-in/out, check-in and check-out photos')
 check(/\.sort\(\(a, b\) => Date\.parse\(a\.at\) - Date\.parse\(b\.at\)\)/.test(page), 'in the order they were taken')
 check(/signSelfies\(supabase, photos\.map\(\(p\) => p\.path\)\)/.test(page), 'photos are signed links, through the viewer’s own access')
-check(/const canFlag = viewer === 'admin' \|\| \(viewer === 'supervisor' && person\.supervisor_id === session\.userId\)/.test(page),
-  'the flag button shows for admins and the person’s own supervisor only (HR looks)')
+check(/const canFlag = viewer === 'admin' \|\| onTeam/.test(page) && /rpc\('supervises_user'/.test(page),
+  'the flag button shows for admins and the person’s supervisor (the team rule) only (HR looks)')
 check(/aria-label="The day before"/.test(page) && /next <= today/.test(page), 'previous and next day, never past today')
 
 const gallery = read('src/components/admin/day-photo-gallery.tsx')

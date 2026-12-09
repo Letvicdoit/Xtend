@@ -1134,6 +1134,12 @@ scripts/check-field-guide.ts can test every case.
 
 Exports: `NextStepState`, `NextStepAction`, `NextStep`, `nextStep`
 
+## `src/lib/nigeria-border.ts`
+
+Nigeria's border as [lat, lng] points (Natural Earth, public domain), thinned for the map mask.
+
+Exports: `NIGERIA_BORDER`
+
 ## `src/lib/notification-log.ts`
 
 The notification history, audiences in plain words, reach figures and
@@ -2119,6 +2125,15 @@ Exports: `NIGERIA`, `LeafletMap`, `useLeafletMap`, `MapFrame`
 A row of the Marketer reports page (loadMarketerRows).
 
 Exports: `MarketerListRow`, `MarketerReportList`
+
+## `src/components/admin/monitor-map.tsx`
+
+Everyone on shift, where they were last heard, on the map. The page
+refreshes its data every minute (the monitor page), so the pins move by
+themselves: the map is made once and only the pins are redrawn, keeping the
+zoom the office chose. The map stays within Nigeria.
+
+Exports: `MonitorPin`, `MonitorMap`
 
 ## `src/components/admin/movement-map.tsx`
 

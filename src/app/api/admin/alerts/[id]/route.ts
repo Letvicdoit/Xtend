@@ -5,10 +5,10 @@ import { note } from '@/lib/fields'
 
 const schema = z.object({ note: note(1000) })
 
-/** Resolution and its audit row are one database transaction. */
+/** An admin, or the person's supervisor (0124), resolves an alert. Resolution and its audit row are one database transaction. */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
-    await requireApiSession(['admin'])
+    await requireApiSession(['admin', 'supervisor'])
     const { id } = await ctx.params
     const parsed = schema.safeParse(await request.json())
     if (!parsed.success) {

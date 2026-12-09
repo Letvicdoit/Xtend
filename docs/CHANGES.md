@@ -50,6 +50,57 @@ the old app).
 
 ---
 
+## 2026-12-10 (Supervisor Attendance tools)
+
+### Supervisors can do everything under Attendance for their team (migration 0124)
+- **What was done:** a supervisor could see their team's alerts but not resolve
+  them, and could only fix a day, hold a clock-out or flag a photo for people
+  who report to them directly. Now, for their own team, a supervisor can:
+  **resolve alerts** (one, or several together, with a note, each written to the
+  audit log with their name); and on a person's day **fix their record, hold
+  their clock-out and flag a photo** for anyone they supervise, including people
+  who share their store or were given to them with "Everyone at once". Photos,
+  Live monitor, Movement, Store visits, Marketer reports, Messages, Support and
+  Analytics were already open to them. A supervisor still never sees or
+  changes another team's people.
+- **The impact:** supervisors can finish the follow-up themselves instead of
+  asking an admin to resolve each alert.
+- **What you need to do:** run `supabase/migrations/0124_supervisor_resolves_alerts.sql`
+  in Supabase, then deploy. One thing stays with admins: the "minutes before
+  a location-off alert" setting on Movement, because it changes the rule for
+  the whole company. Tell me if supervisors should change that too.
+
+### A person's report can be 1, 2, 3 or 4 weeks (no migration)
+- **What was done:** on a person's record under **Photos**, choose the length
+  of the report: **Today, 1 week, 2 weeks, 3 weeks or 4 weeks** (the days up to
+  today), or pick your own dates (31 days at most). **Download report (PDF)**
+  and **Photos and lists (ZIP)** cover exactly the days shown, so a 3-week
+  report is one click.
+- **The impact:** weekly and 3-week reports for HR or a review without picking
+  dates. Photos older than 14 days are gone, so the older part of a long
+  report shows times, places and written reports without the pictures.
+- **What you need to do:** deploy.
+
+### Photos for everyone, and each person's whole record, as a PDF report or ZIP (no migration)
+- **What was done:** a new page, **Photos** (menu → Attendance), shows every
+  **clock-in, clock-out, store check-in and store check-out** photo of everyone
+  for the last 7 days (or Today, 3 or 14 days), a column a day, with the time
+  under each, and a name search. Click a **name** to open that person's whole
+  record: all four kinds of photo between two days (up to 31 at a time), by
+  day, with the store, where the phone was and whether it was at the store,
+  and the **daily reports they wrote**. Click a photo to see it full size.
+  Export it as **Download report (PDF)** (a branded report with their written
+  reports and the pictures, four to a row) or **Photos and lists (ZIP)** (the
+  pictures named by day and time, plus `record.csv` and `reports.csv` that open
+  in Excel), or **Print or save as PDF**. A supervisor sees only their own
+  team. Every download is written to the audit log.
+- **The impact:** one place to look through a person's pictures and reports,
+  and a file to keep for HR or a dispute.
+- **What you need to do:** deploy. Xtend deletes clock-in and store photos
+  after 14 days (migration 0067), so a record older than that shows the times,
+  places and written reports without the pictures. Download a record before
+  then if you need the photos. Tell me if you want the 14 days changed.
+
 ## 2026-12-09 (Map opens filled)
 
 ### Maps open zoomed in, filling the frame
@@ -240,37 +291,6 @@ the old app).
 - **What you need to do:** redeploy Xtend in Dokploy. No migration.
 
 ## 2026-12-10
-
-### A person's report can be 1, 2, 3 or 4 weeks (no migration)
-- **What was done:** on a person's record under **Photos**, choose the length
-  of the report: **Today, 1 week, 2 weeks, 3 weeks or 4 weeks** (the days up to
-  today), or pick your own dates (31 days at most). **Download report (PDF)**
-  and **Photos and lists (ZIP)** cover exactly the days shown, so a 3-week
-  report is one click.
-- **The impact:** weekly and 3-week reports for HR or a review without picking
-  dates. Photos older than 14 days are gone, so the older part of a long
-  report shows times, places and written reports without the pictures.
-- **What you need to do:** deploy.
-
-### Photos for everyone, and each person's whole record, as a PDF report or ZIP (no migration)
-- **What was done:** a new page, **Photos** (menu → Attendance), shows every
-  **clock-in, clock-out, store check-in and store check-out** photo of everyone
-  for the last 7 days (or Today, 3 or 14 days), a column a day, with the time
-  under each, and a name search. Click a **name** to open that person's whole
-  record: all four kinds of photo between two days (up to 31 at a time), by
-  day, with the store, where the phone was and whether it was at the store,
-  and the **daily reports they wrote**. Click a photo to see it full size.
-  Export it as **Download report (PDF)** (a branded report with their written
-  reports and the pictures, four to a row) or **Photos and lists (ZIP)** (the
-  pictures named by day and time, plus `record.csv` and `reports.csv` that open
-  in Excel), or **Print or save as PDF**. A supervisor sees only their own
-  team. Every download is written to the audit log.
-- **The impact:** one place to look through a person's pictures and reports,
-  and a file to keep for HR or a dispute.
-- **What you need to do:** deploy. Xtend deletes clock-in and store photos
-  after 14 days (migration 0067), so a record older than that shows the times,
-  places and written reports without the pictures. Download a record before
-  then if you need the photos. Tell me if you want the 14 days changed.
 
 ## 2026-12-08
 

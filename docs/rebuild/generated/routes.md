@@ -2,7 +2,7 @@
 
 # API routes
 
-150 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+151 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -66,9 +66,9 @@ const schema = z.discriminatedUnion('action', [
 ## `POST /api/admin/alerts/[id]`
 
 - File: `src/app/api/admin/alerts/[id]/route.ts`
-- Who: ['admin']
+- Who: ['admin', 'supervisor']
 
-Resolution and its audit row are one database transaction.
+An admin, or the person's supervisor (0124), resolves an alert. Resolution and its audit row are one database transaction.
 
 ```ts
 const schema = z.object({ note: note(1000) })
@@ -79,9 +79,9 @@ const schema = z.object({ note: note(1000) })
 ## `POST /api/admin/alerts`
 
 - File: `src/app/api/admin/alerts/route.ts`
-- Who: ['admin']
+- Who: ['admin', 'supervisor']
 
-Several alerts resolved with one note. Admins only, like resolving one.
+Several alerts resolved with one note, by an admin or by a supervisor (their own team's alerts only: the database refuses the rest).
 resolve_alerts (052) does it in one transaction with an audit row per
 alert; before that update runs, each goes through resolve_alert in turn.
 
@@ -1120,6 +1120,25 @@ const schema = z.object({
 ```
 
 - Database functions: `set_work_pattern`
+
+## `POST /api/admin/snap-roads`
+
+- File: `src/app/api/admin/snap-roads/route.ts`
+- Who: ['admin', 'supervisor']
+
+Cleans one stretch of a trail (at most 100 points) with Google's Roads API
+(Snap to Roads), so a jittery GPS line follows the road. Admin and
+supervisor only; the server key GOOGLE_MAPS_API_KEY must have Roads API
+enabled. Nothing is stored: the raw points stay as recorded.
+
+```ts
+const schema = z.object({
+  points: z
+    .array(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }))
+    .min(2)
+    .max(100),
+})
+```
 
 ## `GET /api/admin/staff-logins`
 
@@ -2364,9 +2383,15 @@ and the person's supervisor are told.
 
 ```ts
 const schema = z.object({
-  link: z.string().trim().min(3, 'Paste the store’s Google Maps link').max(2000),
+  link: z.string().trim().max(2000).optional(),
+  // "I am at the store": the phone's own position, instead of a link.
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
   name: thingName(160, 'store name'),
   address: address.refine((v) => (v ?? '').trim().length >= 3, 'Type the store’s address'),
+}).refine((v) => (v.lat != null && v.lng != null) || (v.link ?? '').length >= 3, {
+  message: 'Paste the store’s Google Maps link, or tap I am at the store',
+  path: ['link'],
 })
 ```
 

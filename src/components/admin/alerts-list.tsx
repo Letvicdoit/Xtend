@@ -228,7 +228,7 @@ export function AlertsList({
                       </div>
                     )}
                     {!alert.is_resolved && !canResolve && (
-                      <p className="text-xs text-muted-foreground">Open. An admin resolves alerts.</p>
+                      <p className="text-xs text-muted-foreground">Open.</p>
                     )}
                   </div>
                 </CardContent>
