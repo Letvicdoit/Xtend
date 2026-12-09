@@ -15,6 +15,14 @@
 import { namedCache } from '@/lib/ttl-cache'
 
 const REPO = process.env.APP_RELEASE_REPO || 'abahvictor360-sketch/Xtend'
+
+/**
+ * The TestFlight public link (the mobile workflow's XTEND_TESTFLIGHT_URL
+ * default). Used when the "ios" release cannot be read: GitHub's anonymous
+ * limit is shared with other sites on the same servers, so the lookup can
+ * fail for a while, and the iPhone button must not fall back to "coming soon".
+ */
+export const DEFAULT_IOS_APP_URL = 'https://testflight.apple.com/join/aX7m5RhJ'
 const ASSET = 'xtend.apk'
 
 export interface PublishedApk {
@@ -61,7 +69,7 @@ export async function publishedIosApp(): Promise<PublishedIosApp | null> {
     if (!release) return null
     const { version, build } = versionOf(release)
     if (build == null) return null
-    return { url: iosLinkIn(release.body), version, build }
+    return { url: iosLinkIn(release.body) ?? DEFAULT_IOS_APP_URL, version, build }
   })
 }
 

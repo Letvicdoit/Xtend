@@ -5,7 +5,7 @@ import { ArrowRight, BellRing, Download, Smartphone, WifiOff, Zap } from 'lucide
 import { XpelLockup, XpelTile } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
 import { APP_COOKIE, isAppRequest } from '@/lib/app-agent'
-import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
+import { DEFAULT_IOS_APP_URL, publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -23,7 +23,8 @@ type Platform = 'android' | 'ios'
  *                    (src/lib/app-release.ts)
  *   IOS_APP_URL      optional: the TestFlight invite or App Store link.
  *                    Without it, the link the mobile workflow published
- *                    with the newest TestFlight build (the "ios" release)
+ *                    with the newest TestFlight build (the "ios" release),
+ *                    else the TestFlight public link (DEFAULT_IOS_APP_URL)
  *   APP_VERSION      optional, shown under the buttons (the GitHub
  *                    release's version otherwise)
  *
@@ -46,7 +47,7 @@ export default async function DownloadPage() {
   ])
   const links: Record<Platform, string | null> = {
     android: process.env.ANDROID_APK_URL || published?.url || null,
-    ios: process.env.IOS_APP_URL || iosPublished?.url || null,
+    ios: process.env.IOS_APP_URL || iosPublished?.url || DEFAULT_IOS_APP_URL,
   }
   const versions: Record<Platform, string | null> = {
     android: process.env.APP_VERSION || published?.version || null,

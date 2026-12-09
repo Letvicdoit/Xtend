@@ -1,5 +1,5 @@
 import { createServerSupabase } from '@/lib/supabase/server'
-import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
+import { DEFAULT_IOS_APP_URL, publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 import { requiredBuild, type ReleaseNote, type VersionInfo } from '@/lib/app-update'
 import { namedCache } from '@/lib/ttl-cache'
 
@@ -66,7 +66,7 @@ export async function GET() {
   const envIos = Number(process.env.IOS_LATEST_BUILD)
   const ios = await publishedIosApp()
   info.ios.latest_build = Number.isInteger(envIos) ? envIos : (ios?.build ?? null)
-  if (!info.ios.url && ios?.url) info.ios.url = ios.url
+  if (!info.ios.url) info.ios.url = ios?.url ?? DEFAULT_IOS_APP_URL
 
   try {
     const supabase = await createServerSupabase()

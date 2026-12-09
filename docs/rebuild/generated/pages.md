@@ -439,7 +439,8 @@ Where staff get the Xtend app (mobile/). Public, no sign-in.
                    (src/lib/app-release.ts)
   IOS_APP_URL      optional: the TestFlight invite or App Store link.
                    Without it, the link the mobile workflow published
-                   with the newest TestFlight build (the "ios" release)
+                   with the newest TestFlight build (the "ios" release),
+                   else the TestFlight public link (DEFAULT_IOS_APP_URL)
   APP_VERSION      optional, shown under the buttons (the GitHub
                    release's version otherwise)
 
