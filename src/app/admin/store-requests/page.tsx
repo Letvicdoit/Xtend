@@ -1,10 +1,8 @@
 import { MapPinned } from 'lucide-react'
 import { EmptyState, PageHeader, Panel } from '@/components/admin/page-kit'
-import { RequestCard, StoreRequestsSwitch, type AdminStoreRequest } from '@/components/admin/store-requests-panel'
-import { Badge } from '@/components/ui/badge'
+import { AnsweredCard, RequestCard, StoreRequestsSwitch, type AdminStoreRequest } from '@/components/admin/store-requests-panel'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { formatLagos } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Store requests — Xtend' }
@@ -65,17 +63,7 @@ export default async function StoreRequestsPage() {
           <h2 className="text-lg font-bold">Answered</h2>
           <ul className="grid gap-2 lg:grid-cols-2">
             {answered.map((r) => (
-              <li key={r.id} className="surface min-w-0 space-y-1 p-3 text-sm">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 font-semibold">{r.name}</p>
-                  <Badge variant={r.status === 'approved' ? 'success' : 'destructive'}>{r.status === 'approved' ? 'Approved' : 'Declined'}</Badge>
-                </div>
-                <p className="text-muted-foreground">
-                  {r.person} · {r.decided_at ? formatLagos(r.decided_at) : ''}
-                  {r.already_added ? ' · store was already added, so they were allocated to it' : ''}
-                </p>
-                {r.decision_note && <p>{r.decision_note}</p>}
-              </li>
+              <AnsweredCard key={r.id} r={r} />
             ))}
           </ul>
         </section>

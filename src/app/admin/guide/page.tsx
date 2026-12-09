@@ -741,7 +741,12 @@ export default async function AdminGuidePage() {
             name is already added (spacing and capitals ignored), nobody is added twice: they are allocated to the
             existing store. <Ui>Decline</Ui> adds nothing and sends your note. The switch at the top turns the feature off
             for everyone (staff no longer see <Ui>Add a store</Ui>) and back on; requests already sent can still be
-            answered. Each person can have 5 waiting at a time. Every request is vetted by Google Maps before it
+            answered. On a waiting request you can <Ui>Edit</Ui> its name, address and (with a new Google Maps link) its pin
+            before approving (an edited request is no longer marked as checked by Google), or <Ui>Delete</Ui> it. Under
+            <Ui> Answered</Ui> you can open the pin on Google Maps and <Ui>Take back and reconsider</Ui> (migration 0127): an
+            approved request loses its allocation, and the store it added is removed if nobody else uses it (otherwise it
+            stays), the person is told, and the request goes back to <Ui>Waiting for you</Ui> to be edited and answered again.
+            <Ui> Delete</Ui> removes only the record: a store it added stays. Supervisors can do the same for their own team. Each person can have 5 waiting at a time. Every request is vetted by Google Maps before it
             is sent (migration 0126): Google must know a store with that name and address, and the link’s pin must be where Google puts it, or the person is told what to check and nothing is sent. A request
             shows <Ui>Confirmed on Google Maps</Ui> with Google’s name and address; if Google could not be asked (no key, or the
             month’s limit) it still arrives, marked, and you check the pin yourself.

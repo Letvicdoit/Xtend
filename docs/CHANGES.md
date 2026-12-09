@@ -52,6 +52,27 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Store requests: view, edit, take back or delete (migration 0127)
+- **What was done:** on **Store requests**:
+  - **Edit** a waiting request before you approve it: the store's name, its
+    address and, by pasting a new Google Maps link, its pin. An edited request
+    is no longer marked as checked by Google Maps.
+  - **Delete** a request (waiting or answered). Only the record goes: a store it
+    added, and its allocations, stay.
+  - Under **Answered**, **View on Google Maps** (the pin), **Open Outlets**, and
+    **Take back and reconsider**: an approved request loses its allocation to
+    the person, and the store it added is removed if nobody else uses it (if
+    others are placed there or it has history, it stays); a declined one
+    simply reopens. Either way it goes back to **Waiting for you** so you can
+    edit and approve it again. The person is told when an approval is taken
+    back.
+  Supervisors can do the same for their own team. Taking back and deleting
+  ask "Are you sure?" first, and every change is in the audit log.
+- **The impact:** a wrong pin or a typo no longer means declining and asking
+  the person to send it again, and a store approved by mistake can be undone.
+- **What you need to do:** run `supabase/migrations/0127_store_request_manage.sql`
+  in Supabase, then deploy.
+
 ### Notifications are required to use the app, and saved movement is sent the moment signal returns (new app build, no migration)
 - **What was done:** (1) **Notifications:** until notifications are on for Xtend
   on that phone, the whole staff app is replaced by one screen, **Turn on

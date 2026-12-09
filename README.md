@@ -147,6 +147,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0124_supervisor_resolves_alerts.sql    # a supervisor resolves their own team's alerts
    supabase/migrations/0125_leave_alarm_switch.sql            # an admin switch for the leave alarm
    supabase/migrations/0126_store_requests_google.sql         # suggested stores are vetted by Google Maps before they are sent
+   supabase/migrations/0127_store_request_manage.sql          # edit, take back or delete a store request
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):

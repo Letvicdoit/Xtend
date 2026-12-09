@@ -3113,6 +3113,32 @@ $$;
 
 
 --
+-- Name: delete_store_request(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_store_request(p_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r public.store_requests;
+begin
+  select * into r from public.store_requests where id = p_id for update;
+  if not (public.is_admin() or (r.id is not null and public.supervises_user(r.user_id))) then
+    raise exception 'Only an admin or the person''s supervisor can change a store request';
+  end if;
+  if r.id is null then
+    raise exception 'That request no longer exists';
+  end if;
+  delete from public.store_requests where id = p_id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.delete', 'store_requests', p_id,
+          jsonb_build_object('name', r.name, 'user_id', r.user_id, 'status', r.status));
+end;
+$$;
+
+
+--
 -- Name: dismiss_place_due(uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3175,6 +3201,56 @@ CREATE FUNCTION public.early_clock_out_blocked() RETURNS boolean
     SET search_path TO 'public'
     AS $$
   select coalesce((select s.block_early_clock_out from public.system_settings s where s.id), true);
+$$;
+
+
+--
+-- Name: edit_store_request(uuid, text, text, double precision, double precision); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.edit_store_request(p_id uuid, p_name text, p_address text, p_lat double precision, p_lng double precision) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r public.store_requests;
+  nm text := btrim(coalesce(p_name, ''));
+  ad text := btrim(coalesce(p_address, ''));
+  moved boolean;
+begin
+  select * into r from public.store_requests where id = p_id for update;
+  if not (public.is_admin() or (r.id is not null and public.supervises_user(r.user_id))) then
+    raise exception 'Only an admin or the person''s supervisor can change a store request';
+  end if;
+  if r.id is null then
+    raise exception 'That request no longer exists';
+  end if;
+  if r.status <> 'pending' then
+    raise exception 'Only a request that is still waiting can be edited. Take back the answer first';
+  end if;
+  if length(nm) < 2 or length(nm) > 160 then
+    raise exception 'Type the store''s name';
+  end if;
+  if length(ad) < 3 or length(ad) > 400 then
+    raise exception 'Type the store''s address';
+  end if;
+  if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then
+    raise exception 'The store needs a position on the map';
+  end if;
+  if not (public.text_is_clean(nm) and public.text_is_clean(ad)) then
+    raise exception 'The name or address has characters that are not allowed';
+  end if;
+  moved := nm is distinct from r.name or ad is distinct from r.address
+           or p_lat is distinct from r.lat or p_lng is distinct from r.lng;
+  update public.store_requests
+     set name = nm, address = ad, lat = p_lat, lng = p_lng,
+         google_status = case when moved then 'unchecked' else google_status end
+   where id = p_id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.edit', 'store_requests', p_id,
+          jsonb_build_object('from', jsonb_build_object('name', r.name, 'address', r.address, 'lat', r.lat, 'lng', r.lng),
+                             'to', jsonb_build_object('name', nm, 'address', ad, 'lat', p_lat, 'lng', p_lng)));
+end;
 $$;
 
 
@@ -8712,6 +8788,64 @@ begin
     and (public.is_admin() or public.supervises_user(f.user_id));
   get diagnostics done = row_count;
   return done;
+end;
+$$;
+
+
+--
+-- Name: revoke_store_request(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.revoke_store_request(p_id uuid) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r public.store_requests;
+  removed boolean := false;
+  kept boolean := false;
+  others integer;
+begin
+  select * into r from public.store_requests where id = p_id for update;
+  if not (public.is_admin() or (r.id is not null and public.supervises_user(r.user_id))) then
+    raise exception 'Only an admin or the person''s supervisor can change a store request';
+  end if;
+  if r.id is null then
+    raise exception 'That request no longer exists';
+  end if;
+  if r.status = 'pending' then
+    raise exception 'That request is already waiting for an answer';
+  end if;
+
+  if r.status = 'approved' and r.outlet_id is not null then
+    delete from public.staff_outlets where user_id = r.user_id and outlet_id = r.outlet_id;
+    if not r.already_added then
+      -- The store this request added: removed only when nobody else uses it and it has no history.
+      select (select count(*) from public.staff_outlets s where s.outlet_id = r.outlet_id)
+           + (select count(*) from public.profiles p where p.outlet_id = r.outlet_id)
+        into others;
+      if others = 0 then
+        begin
+          delete from public.outlets where id = r.outlet_id;
+          removed := true;
+        exception when foreign_key_violation then
+          kept := true;
+        end;
+      else
+        kept := true;
+      end if;
+    end if;
+  end if;
+
+  update public.store_requests
+     set status = 'pending', outlet_id = null, already_added = false,
+         decision_note = null, decided_by = null, decided_at = null
+   where id = p_id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.revoke', 'store_requests', p_id,
+          jsonb_build_object('name', r.name, 'user_id', r.user_id, 'was', r.status,
+                             'store_removed', removed, 'store_kept', kept));
+  return jsonb_build_object('store_removed', removed, 'store_kept', kept);
 end;
 $$;
 
@@ -19469,6 +19603,14 @@ REVOKE ALL ON FUNCTION public.delete_for_good_target(p_kind text, p_id uuid) FRO
 
 
 --
+-- Name: FUNCTION delete_store_request(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.delete_store_request(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.delete_store_request(p_id uuid) TO authenticated;
+
+
+--
 -- Name: FUNCTION dismiss_place_due(p_due uuid, p_reason text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19493,6 +19635,14 @@ GRANT ALL ON FUNCTION public.distance_metres(lat1 double precision, lng1 double 
 REVOKE ALL ON FUNCTION public.early_clock_out_blocked() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.early_clock_out_blocked() TO authenticated;
 GRANT ALL ON FUNCTION public.early_clock_out_blocked() TO service_role;
+
+
+--
+-- Name: FUNCTION edit_store_request(p_id uuid, p_name text, p_address text, p_lat double precision, p_lng double precision); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.edit_store_request(p_id uuid, p_name text, p_address text, p_lat double precision, p_lng double precision) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.edit_store_request(p_id uuid, p_name text, p_address text, p_lat double precision, p_lng double precision) TO authenticated;
 
 
 --
@@ -20844,6 +20994,14 @@ GRANT ALL ON FUNCTION public.review_integrity_flag(p_id uuid, p_note text) TO se
 REVOKE ALL ON FUNCTION public.review_integrity_flags(p_ids uuid[], p_note text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.review_integrity_flags(p_ids uuid[], p_note text) TO authenticated;
 GRANT ALL ON FUNCTION public.review_integrity_flags(p_ids uuid[], p_note text) TO service_role;
+
+
+--
+-- Name: FUNCTION revoke_store_request(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.revoke_store_request(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.revoke_store_request(p_id uuid) TO authenticated;
 
 
 --
