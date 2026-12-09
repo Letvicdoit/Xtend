@@ -1521,7 +1521,7 @@ Versioning: Android `versionCode` = 100 + commits that changed `mobile/` or the 
 (website-only changes keep the same version, so the update prompt does not fire); the `/download` page
 and `UpdateManager` read the build from the release name's third number. iOS builds use the same numbers;
 after a TestFlight upload the workflow creates or updates the `ios` release (title `Xtend for iPhone 1.0.<code>`, notes
-"Build <code> from <sha>, uploaded to TestFlight by run <n>. Install: <IOS_TESTFLIGHT_URL>", no asset; job permission
+"Build <code> from <sha>, uploaded to TestFlight by run <n>. Install: <XTEND_TESTFLIGHT_URL>" (workflow env: `vars.IOS_TESTFLIGHT_URL` or `https://testflight.apple.com/join/aX7m5RhJ`), no asset; without an upload the step still runs on the default branch and sets the notes to "Build <n> on TestFlight. Install: <link>" when they lack the link; job permission
 `contents: write`), which `publishedIosApp()` reads (link = first `https://testflight.apple.com/…` or
 `https://apps.apple.com/…` in the notes); `IOS_LATEST_BUILD` / `IOS_APP_URL` override it. Admins can set minimum builds
 (`app_minimum_builds`) to force an install. The `/download` Android steps end with: "Says “App not installed” or

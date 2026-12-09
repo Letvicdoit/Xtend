@@ -27,15 +27,10 @@ the live database, so it cannot tell which of these are already done.)
    alter table public.clock_out_reminders drop constraint if exists clock_out_reminders_stage_check;
    alter table public.clock_out_reminders add constraint clock_out_reminders_stage_check check (stage in (1, 2, 3, 4));
    ```
-5. **iPhone app on TestFlight**: build 1.0.140 was uploaded to TestFlight on
-   2026-12-09 (you created the app in App Store Connect). Still to do: in
-   App Store Connect → Xtend → **TestFlight**, answer the export question if
-   asked, create an **External Testing** group, add the build, fill in the
-   test information and submit it for Beta App Review. Once approved, turn on
-   the group's **Public Link** and save it in GitHub → **Letvicdoit/Xtend →
-   Settings → Secrets and variables → Actions → Variables** as
-   `IOS_TESTFLIGHT_URL`, then re-run the Mobile apps workflow (or ask
-   Claude); the download page's iPhone button then works by itself.
+5. **Try the iPhone app** from the download page on one iPhone (Get it
+   for iPhone → install TestFlight → Accept → Install → sign in) before
+   telling iPhone staff. The TestFlight public link is
+   https://testflight.apple.com/join/aX7m5RhJ (you set it up on 2026-12-09).
 6. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
 7. **Try fingerprint sign-in on one Android phone and one iPhone** before
@@ -55,6 +50,19 @@ the old app).
 ---
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone app on the download page
+- **What was done:** the TestFlight public link
+  (https://testflight.apple.com/join/aX7m5RhJ) is now built into the mobile
+  build, which puts it on the download page's record after every build, even
+  when there is no new iPhone build to upload.
+- **The impact:** the **Get it for iPhone** button on the download page (and
+  the sign-in page's "Get the Xtend app") opens TestFlight, so iPhone staff
+  can install Xtend and sign in with their own details. It shows within about
+  ten minutes of the build finishing.
+- **What you need to do:** try it on one iPhone first (item 5 of "Waiting on
+  you"). If the link ever changes, set the GitHub variable
+  `IOS_TESTFLIGHT_URL` (it overrides the built-in one).
 
 ### iPhone build: no failed upload after website-only changes
 - **What was done:** a merge that does not change the phone app keeps the
