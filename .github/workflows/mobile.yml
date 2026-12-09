@@ -162,6 +162,8 @@ jobs:
   ios:
     name: iOS
     runs-on: macos-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
@@ -235,7 +237,7 @@ jobs:
             echo "Not the production branch: no TestFlight upload."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           elif [ -z "$APPSTORE_API_KEY_P8" ] || [ -z "$APPSTORE_KEY_ID" ] || [ -z "$APPSTORE_ISSUER_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
-            echo "::notice::Apple secrets not set, so no TestFlight upload (mobile/README.md)."
+            echo "::notice::Apple secrets not set, so no TestFlight upload. Needed as repository secrets (or organisation secrets this repository may use): APPSTORE_API_KEY_P8, APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPLE_TEAM_ID. Missing now: $(for n in APPSTORE_API_KEY_P8 APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPLE_TEAM_ID; do [ -z "${!n}" ] && printf '%s ' "$n"; done)(mobile/README.md)."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -287,3 +289,28 @@ jobs:
             "${auth[@]}"
           rm -f "$key"
           echo "::notice::Xtend for iPhone $XTEND_VERSION_NAME (build $XTEND_VERSION_CODE) uploaded to TestFlight. It appears in App Store Connect after Apple processes it (usually 5 to 30 minutes)."
+
+      # The download page and the update check read this: the "ios" release's
+      # title carries the version, its notes the TestFlight public link (the
+      # repository variable IOS_TESTFLIGHT_URL), so the iPhone button works
+      # without touching Vercel. No file is attached: iPhones install from
+      # TestFlight.
+      - name: Publish for the download page
+        if: steps.apple.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IOS_TESTFLIGHT_URL: ${{ vars.IOS_TESTFLIGHT_URL }}
+        run: |
+          title="Xtend for iPhone $XTEND_VERSION_NAME"
+          if [ -n "$IOS_TESTFLIGHT_URL" ]; then
+            link="Install: $IOS_TESTFLIGHT_URL"
+          else
+            link="No TestFlight link yet: set the repository variable IOS_TESTFLIGHT_URL (or IOS_APP_URL in Vercel)."
+            echo "::warning::$link"
+          fi
+          notes="Build $XTEND_VERSION_CODE from ${GITHUB_SHA::7}, uploaded to TestFlight by run ${{ github.run_number }}. $link"
+          if gh release view ios >/dev/null 2>&1; then
+            gh release edit ios --title "$title" --notes "$notes"
+          else
+            gh release create ios --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi

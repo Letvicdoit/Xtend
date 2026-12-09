@@ -437,7 +437,9 @@ Where staff get the Xtend app (mobile/). Public, no sign-in.
   ANDROID_APK_URL  optional: the APK or a Play Store link. Without it,
                    the APK the mobile workflow publishes on GitHub
                    (src/lib/app-release.ts)
-  IOS_APP_URL      the TestFlight invite or App Store link
+  IOS_APP_URL      optional: the TestFlight invite or App Store link.
+                   Without it, the link the mobile workflow published
+                   with the newest TestFlight build (the "ios" release)
   APP_VERSION      optional, shown under the buttons (the GitHub
                    release's version otherwise)
 

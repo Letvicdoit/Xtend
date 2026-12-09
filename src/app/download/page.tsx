@@ -5,7 +5,7 @@ import { ArrowRight, BellRing, Download, Smartphone, WifiOff, Zap } from 'lucide
 import { XpelLockup, XpelTile } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
 import { APP_COOKIE, isAppRequest } from '@/lib/app-agent'
-import { publishedAndroidApk } from '@/lib/app-release'
+import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -21,7 +21,9 @@ type Platform = 'android' | 'ios'
  *   ANDROID_APK_URL  optional: the APK or a Play Store link. Without it,
  *                    the APK the mobile workflow publishes on GitHub
  *                    (src/lib/app-release.ts)
- *   IOS_APP_URL      the TestFlight invite or App Store link
+ *   IOS_APP_URL      optional: the TestFlight invite or App Store link.
+ *                    Without it, the link the mobile workflow published
+ *                    with the newest TestFlight build (the "ios" release)
  *   APP_VERSION      optional, shown under the buttons (the GitHub
  *                    release's version otherwise)
  *
@@ -38,12 +40,18 @@ export default async function DownloadPage() {
 
   // A link set in Vercel wins; otherwise the APK the mobile workflow
   // published on GitHub, if there is one yet.
-  const published = process.env.ANDROID_APK_URL ? null : await publishedAndroidApk()
+  const [published, iosPublished] = await Promise.all([
+    process.env.ANDROID_APK_URL ? null : publishedAndroidApk(),
+    process.env.IOS_APP_URL ? null : publishedIosApp(),
+  ])
   const links: Record<Platform, string | null> = {
     android: process.env.ANDROID_APK_URL || published?.url || null,
-    ios: process.env.IOS_APP_URL || null,
+    ios: process.env.IOS_APP_URL || iosPublished?.url || null,
   }
-  const version = process.env.APP_VERSION || published?.version || null
+  const versions: Record<Platform, string | null> = {
+    android: process.env.APP_VERSION || published?.version || null,
+    ios: process.env.APP_VERSION || iosPublished?.version || null,
+  }
   const inApp = isAppRequest(ua, (await cookies()).get(APP_COOKIE)?.value)
 
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'www.withxtend.com'
@@ -92,7 +100,7 @@ export default async function DownloadPage() {
                 platform={p}
                 href={links[p]}
                 highlighted={device === p}
-                version={version}
+                version={versions[p]}
               />
             ))}
           </section>

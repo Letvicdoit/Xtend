@@ -1,7 +1,7 @@
 import 'server-only'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { notifyUsers } from '@/lib/notify'
-import { publishedAndroidApk } from '@/lib/app-release'
+import { publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
 import { LAST_REMINDER, noticeHour, updateNoticeMessage } from '@/lib/app-update-notice'
 import { logProblem } from '@/lib/log'
 
@@ -35,7 +35,7 @@ export async function flushAppUpdateNotices(at: Date = new Date()): Promise<{ cl
         version = apk.version
       }
     }
-    const ios = Number.isInteger(envIos) ? envIos : null
+    const ios = Number.isInteger(envIos) ? envIos : ((await publishedIosApp())?.build ?? null)
     if (android == null && ios == null) return { claimed: 0, delivered: 0 }
 
     const admin = createAdminSupabase()

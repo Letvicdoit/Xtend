@@ -158,10 +158,17 @@ store.
      (version `1.0.<code>`, build `<code>`, the same numbers as the APK).
      It appears in App Store Connect after Apple processes it (5–30 minutes).
      Run it any time with **Actions → Mobile apps → Run workflow**.
-   - In **TestFlight**, add an *External testing* group, add the build, turn
-     on the **public link**, and put that link in Vercel as `IOS_APP_URL`
-     (and the newest build number as `IOS_LATEST_BUILD`), then redeploy.
-     The first external build goes through a short Beta App Review.
+   - In **TestFlight**, add an *External testing* group, add the build and
+     turn on the **public link**. Save that link in GitHub as a repository
+     **variable** (Settings → Secrets and variables → Actions → *Variables*)
+     named `IOS_TESTFLIGHT_URL`. Every later upload then publishes itself on
+     this repo's **ios** release, and the download page, update prompts and
+     Admin → Updates pick up the link and build number with no redeploy.
+     (`IOS_APP_URL` and `IOS_LATEST_BUILD` in the site's settings still work
+     and win when set.) The first external build goes through a short Beta
+     App Review. Organisation secrets work too, if the organisation gives
+     this repository access to them; a run that cannot see them names the
+     missing ones in its notice.
    - On a Mac you can still do it by hand: `cd mobile && npm install && npx
      cap sync ios && npx cap open ios`, choose your team under *Signing &
      Capabilities*, then **Product → Archive** and upload.
@@ -185,9 +192,12 @@ needs the repo to be public, which it is.
   signing secrets before handing the app to staff; from then on updates
   install over each other.
 
-**iPhone** needs a link: in Vercel set `IOS_APP_URL` to the TestFlight
-public invite link or the App Store link, and redeploy. Until then the
-iPhone card shows "Coming soon" and points to the website.
+**iPhone works by itself too** once the Apple secrets (step 4) and the
+`IOS_TESTFLIGHT_URL` variable are set: each TestFlight upload updates the
+**ios** release, and the download page's iPhone button opens the TestFlight
+link. `IOS_APP_URL` in the site's settings (e.g. the App Store link later)
+overrides it. Until then the iPhone card shows "Coming soon" and points to
+the website.
 
 Optional overrides in Vercel: `ANDROID_APK_URL` (e.g. a Google Play link
 once the app is published there) and `APP_VERSION` (shown under the

@@ -2231,7 +2231,7 @@ Load failure: "The updates could not be loaded. Has migration 057 been run in Su
 
 - **Site version live** — first 10 characters of `NEXT_PUBLIC_BUILD_ID` ("Changes with every deploy").
 - **Newest Android app** — the published APK's version, or "build N" from `ANDROID_LATEST_BUILD`; note "Lowest allowed: build N" or "No lowest build set". (When `ANDROID_APK_URL` is not set, the page looks up the published APK itself.)
-- **iPhone app** — "build N", "Published" (when `IOS_APP_URL`), or "Not yet"; same note.
+- **iPhone app** — "build N" (`IOS_LATEST_BUILD`, else the `ios` release's build), "Published" (when `IOS_APP_URL` or the release's link), or "Not yet"; same note.
 - **On an older app** — older app + must update (warning when > 0), note "N must update".
 
 ### Publish what's new
