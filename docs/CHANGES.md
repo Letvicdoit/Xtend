@@ -52,6 +52,25 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Notifications are required to use the app, and saved movement is sent the moment signal returns (new app build, no migration)
+- **What was done:** (1) **Notifications:** until notifications are on for Xtend
+  on that phone, the whole staff app is replaced by one screen, **Turn on
+  notifications to use Xtend**, with a button that turns them on in one tap,
+  or the steps to unblock them in the phone's settings if they were blocked.
+  It clears by itself when they are on (it looks again every 30 seconds and
+  when they come back to the app). Support stays open from that screen.
+  Admins viewing as staff, and anyone you excused on Staff (a phone that truly
+  cannot receive them), are not stopped. Before, only clocking in needed them.
+  (2) **Offline tracking:** the phone already kept every position it recorded
+  with no signal (up to 2000, each with its own time; GPS needs no signal) and
+  sent them later. Now it sends them **the moment a connection comes back**,
+  not at the next position a couple of minutes later.
+- **The impact:** nobody can avoid being reached by turning notifications off,
+  and a day's movement recorded in a basement or with data off appears on the
+  Live monitor and trail within moments of signal returning.
+- **What you need to do:** deploy. For (2) publish the new Android and iPhone
+  app builds; (1) works after the deploy alone.
+
 ### Every suggested store is vetted by Google Maps before it is sent (migration 0126)
 - **What was done:** when a merchandiser or marketer sends a store (a Google
   Maps link or "I am at the store", plus name and address), Xtend now asks

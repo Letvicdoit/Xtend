@@ -134,6 +134,17 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    q: 'Xtend will not open until I turn on notifications',
+    a: (
+      <>
+        Xtend needs to reach you during your shift, so it will not work until notifications are on. Tap{' '}
+        <Ui>Turn on notifications</Ui> and choose Allow. If it says they are blocked, open your phone&apos;s Settings,
+        then Apps, then Xtend, turn Notifications on, and come back: Xtend opens by itself. Still stuck? Open{' '}
+        <Ui>Support</Ui> from the link on that screen and message the office.
+      </>
+    ),
+  },
+  {
     q: 'My phone is ringing “Clock out before you go”',
     a: (
       <>
