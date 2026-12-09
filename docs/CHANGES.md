@@ -27,14 +27,15 @@ the live database, so it cannot tell which of these are already done.)
    alter table public.clock_out_reminders drop constraint if exists clock_out_reminders_stage_check;
    alter table public.clock_out_reminders add constraint clock_out_reminders_stage_check check (stage in (1, 2, 3, 4));
    ```
-5. **iPhone app on TestFlight**: the four Apple keys work and the build signs
-   the app. Still to do: **create the app in App Store Connect** (Apps → + →
-   New App, iOS, name Xtend, bundle ID `ng.xpelbeauty.xtend`, SKU `xtend`)
-   and re-run the Mobile apps workflow; once the first
-   build shows in TestFlight, turn on its **public link** and save it in
-   GitHub → **Letvicdoit/Xtend → Settings → Secrets and variables → Actions
-   → Variables** as `IOS_TESTFLIGHT_URL`; the download page's iPhone button
-   then works by itself.
+5. **iPhone app on TestFlight**: build 1.0.140 was uploaded to TestFlight on
+   2026-12-09 (you created the app in App Store Connect). Still to do: in
+   App Store Connect → Xtend → **TestFlight**, answer the export question if
+   asked, create an **External Testing** group, add the build, fill in the
+   test information and submit it for Beta App Review. Once approved, turn on
+   the group's **Public Link** and save it in GitHub → **Letvicdoit/Xtend →
+   Settings → Secrets and variables → Actions → Variables** as
+   `IOS_TESTFLIGHT_URL`, then re-run the Mobile apps workflow (or ask
+   Claude); the download page's iPhone button then works by itself.
 6. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
 7. **Try fingerprint sign-in on one Android phone and one iPhone** before
@@ -54,6 +55,14 @@ the old app).
 ---
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone app uploaded to TestFlight
+- **What was done:** with the app created in App Store Connect, the iPhone
+  build signed and uploaded Xtend 1.0.140 (build 140) to TestFlight. Every
+  later merge uploads the next build by itself.
+- **The impact:** iPhone staff can install Xtend through TestFlight once the
+  public link is on (item 5 of "Waiting on you").
+- **What you need to do:** item 5 of "Waiting on you".
 
 ### iPhone app: signed and archived; waiting for the app record in App Store Connect
 - **What was done:** the iPhone build now signs and archives successfully
