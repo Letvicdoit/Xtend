@@ -37,13 +37,11 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-9. **Run `0128_google_limit_setting.sql`** in the Supabase SQL editor to
-   set the Google monthly limit on the Places page.
 8. **Run migrations `0119_force_app_at_once.sql` and
    `0120_live_monitor.sql`** in the Supabase SQL editor (paste each whole
    file and run it once, 0119 first). 0120 powers the new Monitor page.
 
-Done: the scheduled jobs are set up in Dokploy (you confirmed on
+Done: migration `0128_google_limit_setting.sql` (you confirmed on 2026-12-13); the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
 2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over
@@ -61,8 +59,8 @@ the old app).
   change what Google may cost. Once this month's requests reach the limit,
   Xtend uses OpenStreetMap until next month, as before. A number you set here
   wins over `GOOGLE_MONTHLY_LOOKUP_LIMIT`; until you set one, nothing changes.
-- **What you need to do:** run `0128_google_limit_setting.sql` in the Supabase
-  SQL editor, then deploy. Until you run it the box says so.
+- **What you need to do:** deploy. (You ran `0128_google_limit_setting.sql` on
+  2026-12-13.)
 
 ### Fold away the filters and the Places cards
 - **What was done:** the filter panels on Attendance, Analytics, Visits and
