@@ -183,8 +183,8 @@ const COPY: Record<
     button: 'Get it for iPhone',
     steps: [
       'Tap the button. If asked, install TestFlight from the App Store first.',
-      'Back on this page, tap the button again and choose Accept, then Install.',
-      'Open Xtend and sign in.',
+      'Do not open TestFlight yourself: it asks for a code and you have none. Come back to this page and tap the button again.',
+      'Choose Accept, then Install. Open Xtend and sign in.',
     ],
     note: 'iOS 15 or newer.',
   },

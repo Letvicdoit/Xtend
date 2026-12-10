@@ -51,6 +51,15 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### iPhone steps warn about the TestFlight code box
+- **What was done:** the iPhone steps on the download page and in the staff
+  login sheet now say not to open TestFlight yourself, and to come back to the
+  download page and tap the button again.
+- **The impact:** after installing TestFlight, people opened it and got a
+  "Redeem Code" box with no code to enter. The page now tells them what to do,
+  so fewer iPhone staff get stuck.
+- **What you need to do:** deploy the latest code. Nothing else.
+
 ### iPhone button always shows on the download page
 - **What was done:** the download page now uses the TestFlight link
   (https://testflight.apple.com/join/aX7m5RhJ) whenever it cannot read the
