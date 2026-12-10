@@ -2030,15 +2030,6 @@ now. The person is told when it goes off.
 
 Exports: `ClockOutHoldSwitch`
 
-## `src/components/admin/collapsible-panel.tsx`
-
-A dashboard section an admin can fold away to keep the page short. The
-choice is remembered on this device (per `id`). Open on first sight. The
-content stays on the page while folded (just hidden), so a filter form
-keeps what was typed.
-
-Exports: `CollapsiblePanel`
-
 ## `src/components/admin/count-requests.tsx`
 
 The role as shown: an added role's own name, or Merchandiser / Marketer.
@@ -2230,7 +2221,7 @@ The dashboard's page parts, in the Attendance page's look, shared by every
 page: a header with chips and actions, figure cards with a coloured icon
 and a thin bar, section headings and panels. Presentation only.
 
-Exports: `Tone`, `TONE`, `IconTile`, `PageHeader`, `Chip`, `StatCard`, `StatGrid`, `SectionTitle`, `Panel`, `EmptyState`, `TabLinks`
+Exports: `Tone`, `TONE`, `IconTile`, `PageHeader`, `Chip`, `StatCard`, `StatGrid`, `SectionTitle`, `Panel`, `FilterPanel`, `EmptyState`, `TabLinks`
 
 ## `src/components/admin/phone-check.tsx`
 

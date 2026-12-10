@@ -11,8 +11,8 @@ import {
   type TodayItem,
   type WorryItem,
 } from '@/components/admin/attendance-overview'
+import { FilterPanel } from '@/components/admin/page-kit'
 import { AttendanceFilters } from '@/components/admin/attendance-filters'
-import { CollapsiblePanel } from '@/components/admin/collapsible-panel'
 import { AttendanceGrid } from '@/components/admin/attendance-grid'
 import { AttendanceTable, type TablePerson } from '@/components/admin/attendance-table'
 import {
@@ -152,7 +152,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
       </header>
 
-      <CollapsiblePanel id="attendance-filters" title="Filters and export" summary={range} className="surface p-4 sm:p-5">
+      <FilterPanel title="Filters and export" note={range}>
         <AttendanceFilters
           mode="attendance"
           filter={filter}
@@ -175,7 +175,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
             leave do not. Clock records cannot be changed or deleted, only corrected by the office on the day.
           </p>
         </details>
-      </CollapsiblePanel>
+      </FilterPanel>
 
       {filter.clipped && <Alert variant="info">Showing the last {MAX_RANGE_DAYS} days of the range you picked.</Alert>}
       {report.truncated && (
@@ -187,21 +187,15 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
       <WorthALook items={worryItems} />
 
       {!single && days.length <= GRID_MAX_DAYS && (
-        <CollapsiblePanel
-          id="attendance-calendar"
-          title="Calendar"
-          summary="One square per person per day"
-          icon={<Grid3X3 className="h-5 w-5" />}
-          className="surface p-4 sm:p-5"
-        >
-          <p className="mb-3 text-xs text-muted-foreground">Point at a square for the times; tap it to open that day.</p>
+        <section className="surface space-y-4 p-4 sm:p-5">
+          <SectionTitle icon={Grid3X3} title="Calendar" note="One square per person per day. Point at a square for the times; tap it to open that day." />
           <AttendanceGrid
             people={people}
             records={records}
             days={days}
             dayHref={(userId, date) => `?${reportQuery({ ...filter, from: date, to: date, user_id: userId, status: null })}#days`}
           />
-        </CollapsiblePanel>
+        </section>
       )}
       {days.length > GRID_MAX_DAYS && (
         <p className="text-sm text-muted-foreground">Pick {GRID_MAX_DAYS} days or fewer to see the calendar.</p>

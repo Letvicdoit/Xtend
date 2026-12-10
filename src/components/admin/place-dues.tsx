@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatLagos } from '@/lib/utils'
+import { Hourglass } from 'lucide-react'
+import { SectionTitle } from '@/components/admin/page-kit'
 
 export interface PlaceDueRow {
   id: string
@@ -32,14 +34,12 @@ export function PlaceDues({ dues }: { dues: PlaceDueRow[] }) {
   if (!dues.length) return null
   const open = dues.filter((d) => !d.named_at && !d.dismissed_at).length
   return (
-    <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
-      <div>
-        <h2 className="text-base font-bold">Places staff had to add</h2>
-        <p className="text-xs text-muted-foreground">
-          Last 7 days. {open ? `${open} still waiting.` : 'None waiting.'} Dismiss one only when it was not a shop or plaza:
-          the person can then carry on.
-        </p>
-      </div>
+    <section className="surface space-y-2 p-4 sm:p-5">
+      <SectionTitle
+        icon={Hourglass}
+        title="Places staff had to add"
+        note={`Last 7 days. ${open ? `${open} still waiting.` : 'None waiting.'} Dismiss one only when it was not a shop or plaza: the person can then carry on.`}
+      />
       <ul className="divide-y divide-border text-sm">
         {dues.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">

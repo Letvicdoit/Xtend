@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FoldToggle } from '@/components/admin/fold-toggle'
 
@@ -184,6 +184,30 @@ export function Panel({
       <SectionTitle id={id} icon={icon} title={title} note={note} tone={tone}>
         {aside}
       </SectionTitle>
+      {children}
+    </section>
+  )
+}
+
+/**
+ * A page's filters in a card that can be folded away (the arrow on its
+ * heading, remembered on this device). `note` says what is applied, so the
+ * folded card still tells you.
+ */
+export function FilterPanel({
+  title = 'Filters',
+  note,
+  className,
+  children,
+}: {
+  title?: string
+  note?: React.ReactNode
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className={cn('surface space-y-4 p-4 sm:p-5', className)}>
+      <SectionTitle icon={SlidersHorizontal} title={title} note={note} />
       {children}
     </section>
   )

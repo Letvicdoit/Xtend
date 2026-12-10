@@ -1,3 +1,5 @@
+import { SearchCheck } from 'lucide-react'
+import { SectionTitle } from '@/components/admin/page-kit'
 import { lookupSummary } from '@/lib/place-resolve'
 
 /**
@@ -15,8 +17,8 @@ export function PlaceLookups({
 }) {
   const s = lookupSummary(rows, limit)
   return (
-    <section className="space-y-1.5 rounded-2xl border border-border bg-card p-4">
-      <h2 className="text-base font-bold">Place lookups this month</h2>
+    <section className="surface space-y-1.5 p-4 sm:p-5">
+      <SectionTitle icon={SearchCheck} title="Place lookups this month" />
       {s.total === 0 ? (
         <p className="text-sm text-muted-foreground">None yet this month.</p>
       ) : (

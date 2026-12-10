@@ -64,11 +64,14 @@ the old app).
 - **What you need to do:** run `0128_google_limit_setting.sql` in the Supabase
   SQL editor, then deploy. Until you run it the box says so.
 
-### Fold away parts of the Attendance page
-- **What was done:** the filters and the Calendar on Attendance now have a
-  title bar with an arrow. Tap it to fold the part away or open it again.
-- **The impact:** a shorter, calmer page. Filters folded still show the dates
-  chosen. Each person's choice is remembered on their own device.
+### Fold away the filters and the Places cards
+- **What was done:** the filter panels on Attendance, Analytics, Visits and
+  Marketer reports, and the cards on Places (lookups, Google limit, places
+  staff had to add), now have the same small arrow as the other sections. Tap
+  it to fold the part away or open it again.
+- **The impact:** a shorter, calmer dashboard. A folded filter panel still
+  says what dates are chosen. Each person's choice is remembered on their own
+  device.
 - **What you need to do:** deploy the latest code. Nothing else.
 
 ## 2026-12-10 (Supervisor Attendance tools)

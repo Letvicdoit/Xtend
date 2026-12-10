@@ -4,6 +4,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { FilterPanel } from '@/components/admin/page-kit'
 import { AttendanceFilters } from '@/components/admin/attendance-filters'
 import { ChartKey, RankList, StackChart, type RankRow } from '@/components/admin/analytics-charts'
 import { DAY_COLOUR, ORANGE } from '@/lib/chart-colours'
@@ -93,15 +94,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </p>
       </div>
 
-      <AttendanceFilters
-        mode="analytics"
-        filter={filter}
-        choices={choices}
-        today={today}
-        presets={presets(today, ['week', 'last_week', '7d', '30d', 'month', 'last_month', '90d'])}
-        presetHref={(p) => `?${reportQuery({ ...filter, from: p.from, to: p.to })}`}
-        downloads={[{ label: `Download the table by ${filter.by}`, base: '/api/admin/export/analytics', query: reportQuery(filter) }]}
-      />
+      <FilterPanel title="Filters and export" note={`${longDate(filter.from)} to ${longDate(filter.to)}`}>
+        <AttendanceFilters
+          mode="analytics"
+          filter={filter}
+          choices={choices}
+          today={today}
+          presets={presets(today, ['week', 'last_week', '7d', '30d', 'month', 'last_month', '90d'])}
+          presetHref={(p) => `?${reportQuery({ ...filter, from: p.from, to: p.to })}`}
+          downloads={[{ label: `Download the table by ${filter.by}`, base: '/api/admin/export/analytics', query: reportQuery(filter) }]}
+        />
+      </FilterPanel>
 
       {filter.clipped && <Alert variant="info">Showing the last {MAX_RANGE_DAYS} days of the range you picked.</Alert>}
       {loaded.truncated && <Alert variant="warning">There are more clock records than one page can read. Pick fewer days.</Alert>}
