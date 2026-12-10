@@ -8534,5 +8534,39 @@ begin
     if sqlerrm <> 'storemanage-0127-done' then raise; end if;
   end;
 
+  -- 0128: the Google lookup limit is set by an admin. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+    begin
+      perform assert((select google_monthly_limit from public.system_settings) is null, 'google limit 0128: unset by default (the server''s setting applies)');
+      perform act_as(staff);
+      begin
+        perform public.set_google_monthly_limit(100);
+        perform assert(false, 'google limit 0128: staff cannot set it');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'google limit 0128: staff cannot set it');
+      end;
+      perform act_as(boss_id);
+      perform public.set_google_monthly_limit(5000);
+      perform assert((select google_monthly_limit from public.system_settings) = 5000, 'google limit 0128: an admin sets it');
+      perform public.set_google_monthly_limit(0);
+      perform assert((select google_monthly_limit from public.system_settings) = 0, 'google limit 0128: 0 means no limit');
+      begin
+        perform public.set_google_monthly_limit(-1);
+        perform assert(false, 'google limit 0128: a negative number is refused');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Give the limit as a number%', 'google limit 0128: a negative number is refused');
+      end;
+      perform public.set_google_monthly_limit(null);
+      perform assert((select google_monthly_limit from public.system_settings) is null, 'google limit 0128: empty goes back to the server''s setting');
+      perform assert((select count(*) from public.audit_log where action = 'google_limit.set') = 3, 'google limit 0128: each change is audited');
+      raise exception 'googlelimit-0128-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'googlelimit-0128-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

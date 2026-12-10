@@ -2057,6 +2057,8 @@ Read-only cards; no form, no buttons, no bulk import (`requireSession(['admin'])
 
 ## 26. Places — `/admin/places` (admins only)
 
+**Google limit (2026-12-10, 0128):** under "Place lookups this month" a block "Monthly limit on Google requests" shows the limit in force ("no limit" or "N a month", "(set here)" or "(the server's setting)") with a number box, **Save limit**, **No limit** (0) and **Use the server's setting** (null) → `PATCH /api/admin/google-limit`; the dashboard value wins over `GOOGLE_MONTHLY_LOOKUP_LIMIT` (`effectiveLimit`), is read by the server at most once a minute, and shows "Run migration 0128" before it exists.
+
 Files: `src/app/admin/places/page.tsx`, `src/components/admin/place-manager.tsx`, `place-dues.tsx`. Data: view `known_place_detail` (migrations 024, 025, 034), outlets without a location, view `place_naming_due_detail` (045). Title "Places — Xtend".
 
 Heading **"Places"**; intro: "Places Xtend has learned. When someone clocks in or checks in somewhere no store, learned place or map can name, they must add it before they go on: standing outside, they type the name on the sign, take a photo of the building with the sign and a selfie holding one of our products, both live in the app, and the phone's GPS gives the position. Next time anyone stands there, Xtend recognises it. Check the names against the photos, correct any that are wrong, or turn a place into one of your stores. Stores added without a location get it here: when someone allocated to one clocks in away from their other stores, the spot is listed with the stores it could be, and you confirm which."

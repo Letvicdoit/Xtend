@@ -51,6 +51,21 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Admins set the Google lookup limit on the dashboard (migration 0128)
+- **What was done:** on **Places**, under **Place lookups this month**, there is
+  now **Monthly limit on Google requests**. Type a number and press **Save
+  limit**, press **No limit**, or **Use the server's setting** to go back to the
+  old setting in Dokploy (`GOOGLE_MONTHLY_LOOKUP_LIMIT`, 20,000 when empty). It
+  shows the limit in force and whether it came from here or the server, next to
+  how many requests were used this month. It applies within a minute and every
+  change is in the audit log.
+- **The impact:** you control the Google bill without touching Dokploy. When the
+  limit is reached Xtend uses OpenStreetMap until next month, and the Google
+  check on suggested stores is skipped (the request is marked "could not be
+  asked").
+- **What you need to do:** run `supabase/migrations/0128_google_limit_setting.sql`
+  in Supabase, then deploy.
+
 ### Store requests say why Google Maps could not check one (no migration)
 - **What was done:** the amber warning on a store request ("Google Maps could not
   be asked") now says the likely causes: no `GOOGLE_MAPS_API_KEY` set on the

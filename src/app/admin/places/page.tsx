@@ -4,7 +4,7 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { PlaceManager, type KnownPlace, type WaitingStore } from '@/components/admin/place-manager'
 import { PlaceDues, type PlaceDueRow } from '@/components/admin/place-dues'
 import { PlaceLookups } from '@/components/admin/place-lookups'
-import { parseLimit } from '@/lib/place-resolve'
+import { effectiveLimit } from '@/lib/place-resolve'
 import { lagosDateString } from '@/lib/utils'
 import { Hourglass, MapPinned, SearchCheck, Store } from 'lucide-react'
 import { PageHeader, StatCard, StatGrid } from '@/components/admin/page-kit'
@@ -16,7 +16,7 @@ export default async function PlacesPage() {
   await requireSession(['admin'])
   const supabase = await createServerSupabase()
   const month = `${lagosDateString().slice(0, 7)}-01`
-  const [{ data, error }, { data: waiting }, { data: dues }, { data: lookups }] = await Promise.all([
+  const [{ data, error }, { data: waiting }, { data: dues }, { data: lookups }, savedLimit] = await Promise.all([
     supabase
       .from('known_place_detail')
       .select('*')
@@ -37,6 +37,14 @@ export default async function PlacesPage() {
       .limit(200),
     // How lookups were answered this month (0068); empty before it is run.
     supabase.from('place_lookup_stats').select('source, lookups').eq('month', month),
+    // The limit set here (0128): null none set; undefined before the migration is run.
+    supabase
+      .from('system_settings')
+      .select('google_monthly_limit')
+      .maybeSingle()
+      .then(({ data: row, error: limitError }): number | null | undefined =>
+        limitError ? undefined : ((row as { google_monthly_limit?: number | null } | null)?.google_monthly_limit ?? null),
+      ),
   ])
 
   // The shop-front photos staff took when naming a place (migration 025).
@@ -117,7 +125,8 @@ export default async function PlacesPage() {
         <>
         <PlaceLookups
           rows={(lookups ?? []) as { source: string; lookups: number }[]}
-          limit={parseLimit(process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)}
+          limit={effectiveLimit(savedLimit ?? null, process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)}
+          savedLimit={savedLimit}
         />
         <PlaceDues dues={(dues ?? []) as PlaceDueRow[]} />
         <PlaceManager

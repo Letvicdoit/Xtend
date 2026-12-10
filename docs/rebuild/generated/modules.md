@@ -1340,7 +1340,7 @@ fewer shop names.
 
 What a map finds is learned, so the next lookup there stops at 3 or 4.
 
-Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
+Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `effectiveLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
 
 ## `src/lib/platform.ts`
 
@@ -2091,6 +2091,14 @@ Exports: `FoldToggle`
 What the server says about the session (follow_state, migration 0070).
 
 Exports: `FollowPerson`, `FollowStore`, `FollowLive`
+
+## `src/components/admin/google-limit-setting.tsx`
+
+The most paid Google Maps requests a month (migration 0128). A number is
+the limit, 0 is no limit, and "Use the server's setting" clears it, so
+GOOGLE_MONTHLY_LOOKUP_LIMIT (20,000 when unset) applies again.
+
+Exports: `GoogleLimitSetting`
 
 ## `src/components/admin/integrity-flags.tsx`
 

@@ -114,6 +114,17 @@ export function parseLimit(value: string | undefined | null): number | null {
 }
 
 /**
+ * The limit in force (2026-12-10, migration 0128): the one an admin set on
+ * Places (0: none), else the server's GOOGLE_MONTHLY_LOOKUP_LIMIT (20,000
+ * when unset). Null: no limit.
+ */
+export function effectiveLimit(setting: number | null | undefined, env: string | undefined | null): number | null {
+  if (setting == null) return parseLimit(env)
+  if (setting === 0) return null
+  return Number.isInteger(setting) && setting > 0 ? setting : parseLimit(env)
+}
+
+/**
  * Whether this month's Google requests leave room for another lookup.
  * When the count cannot be read, Google stays on: a broken counter must
  * not stop places being named.

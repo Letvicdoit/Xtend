@@ -1,4 +1,5 @@
 import { lookupSummary } from '@/lib/place-resolve'
+import { GoogleLimitSetting } from '@/components/admin/google-limit-setting'
 
 /**
  * How this month's place lookups were answered (migration 0068): from
@@ -9,9 +10,12 @@ import { lookupSummary } from '@/lib/place-resolve'
 export function PlaceLookups({
   rows,
   limit,
+  savedLimit,
 }: {
   rows: { source: string; lookups: number }[]
   limit: number | null
+  /** The limit an admin set here (0128): null none set, undefined before the migration. */
+  savedLimit: number | null | undefined
 }) {
   const s = lookupSummary(rows, limit)
   return (
@@ -37,6 +41,7 @@ export function PlaceLookups({
         )}
         . A spot named once is answered from Xtend&apos;s own list after that, without asking Google again.
       </p>
+      <GoogleLimitSetting saved={savedLimit} inForce={limit} />
     </section>
   )
 }

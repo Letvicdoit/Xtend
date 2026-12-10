@@ -2,7 +2,7 @@
 
 # API routes
 
-154 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+155 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -445,6 +445,19 @@ const schema = z.object({ user_id: z.string().guid() })
 ```
 
 - Database functions: `follow_start`
+
+## `PATCH /api/admin/google-limit`
+
+- File: `src/app/api/admin/google-limit/route.ts`
+- Who: ['admin']
+
+The most paid Google Maps requests a month, set on Places (set_google_monthly_limit, 0128; audited there).
+
+```ts
+const schema = z.object({ limit: z.number().int().min(0).max(10_000_000).nullable() })
+```
+
+- Database functions: `set_google_monthly_limit`
 
 ## `POST /api/admin/integrity/[id]/review`
 
