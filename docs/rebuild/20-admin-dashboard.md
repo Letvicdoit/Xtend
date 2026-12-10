@@ -108,6 +108,8 @@ Groups and items, exactly in this order (label, path, icon, flags):
 | | AI keys | `/admin/ai` | Bot | adminOnly |
 | | System | `/admin/system` | Wrench | adminOnly |
 
+**Folding sections** (`src/components/admin/collapsible-panel.tsx`): a title bar (min 44 px) with a chevron that folds a section away; the choice is remembered per device in `localStorage` (`xtend-panel-<id>`), open on first sight, the content stays mounted (hidden). Used on Attendance for "Filters and export" (shows the date range beside the title) and "Calendar".
+
 Filtering: an item shows when `(!adminOnly || !readOnly) && (!supervisorOnly || readOnly)`. A group with no items left is dropped. So an admin sees "Admin guide" and not "Guide"; a supervisor sees "Guide" (the supervisor guide) and none of Teams, Roles, Places, Audit log, Activity log, Updates, System.
 
 Active item: `/admin` is active only on an exact match; every other item is active when the path starts with its href (so `/admin/metrics/grades` lights "X Metrics").
@@ -2065,7 +2067,11 @@ Load error: "Places could not be loaded. Has migration 024 been run in Supabase?
 
 ### Place lookups this month (first card; `src/components/admin/place-lookups.tsx`, table `place_lookup_stats` for the Lagos month, 0068)
 
-"Place lookups this month" — "Answered by Xtend's own list **N** (X%), by Google **M** (Y%), by OpenStreetMap **K** (Z%)[, not named J]." (own list = store + known + address + cache; percentages of all answers) or "None yet this month."; then small text "Requests sent to Google (paid): R[ of a limit of L a month][. Limit reached: OpenStreetMap is used until next month]. A spot named once is answered from Xtend's own list after that, without asking Google again." (R = the `call_` rows; L from `GOOGLE_MONTHLY_LOOKUP_LIMIT`).
+"Place lookups this month" — "Answered by Xtend's own list **N** (X%), by Google **M** (Y%), by OpenStreetMap **K** (Z%)[, not named J]." (own list = store + known + address + cache; percentages of all answers) or "None yet this month."; then small text "Requests sent to Google (paid): R[ of a limit of L a month][. Limit reached: OpenStreetMap is used until next month]. A spot named once is answered from Xtend's own list after that, without asking Google again." (R = the `call_` rows; L = the limit an admin saved in the box below (0128), else `GOOGLE_MONTHLY_LOOKUP_LIMIT`, else 20,000).
+
+### Google monthly limit (second card; `src/components/admin/google-limit-form.tsx`, migration 0128)
+
+"Google monthly limit" — "Google place requests are paid. Once this month's requests reach the limit, Xtend uses OpenStreetMap until next month. Now: **N a month | no limit**[ (the default; you have not set one)]." A number input "Most requests a month" (placeholder 20000) with **Save limit** (enabled for a whole number above 0), **No limit** (saves 0) and **Use the default** (saves null; disabled when none is saved). All → PATCH `/api/admin/google-limit` `{limit: int|null}` → `set_google_monthly_limit` (admin only, audited `google_limit.set`). Before 0128: "Run migration 0128 in Supabase to set the Google limit here." The server reads `google_monthly_limit_setting()` on each lookup: set value wins (0 = none), null falls back to the environment variable, then 20,000 (`effectiveLimit()`).
 
 Photos (shop front and selfie) are signed with the service role from bucket `reports` for 1 hour (max 500); without the key the list shows without photos.
 

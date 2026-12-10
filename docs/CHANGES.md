@@ -37,6 +37,8 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
+9. **Run `0128_google_limit_setting.sql`** in the Supabase SQL editor to
+   set the Google monthly limit on the Places page.
 8. **Run migrations `0119_force_app_at_once.sql` and
    `0120_live_monitor.sql`** in the Supabase SQL editor (paste each whole
    file and run it once, 0119 first). 0120 powers the new Monitor page.
@@ -48,6 +50,26 @@ Android signing secrets (the app builds are signed, so updates install over
 the old app).
 
 ---
+
+## 2026-12-13 (Admin: Google limit and folding sections)
+
+### Set the Google limit on the dashboard
+- **What was done:** the Places page has a new **Google monthly limit**
+  box. You type the most Google place requests a month, or press **No limit**
+  or **Use the default** (20,000). Every change is saved in the audit log.
+- **The impact:** you no longer need a server setting (and a new deploy) to
+  change what Google may cost. Once this month's requests reach the limit,
+  Xtend uses OpenStreetMap until next month, as before. A number you set here
+  wins over `GOOGLE_MONTHLY_LOOKUP_LIMIT`; until you set one, nothing changes.
+- **What you need to do:** run `0128_google_limit_setting.sql` in the Supabase
+  SQL editor, then deploy. Until you run it the box says so.
+
+### Fold away parts of the Attendance page
+- **What was done:** the filters and the Calendar on Attendance now have a
+  title bar with an arrow. Tap it to fold the part away or open it again.
+- **The impact:** a shorter, calmer page. Filters folded still show the dates
+  chosen. Each person's choice is remembered on their own device.
+- **What you need to do:** deploy the latest code. Nothing else.
 
 ## 2026-12-10 (Supervisor Attendance tools)
 

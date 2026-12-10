@@ -1170,6 +1170,7 @@ Policies:
 | force_app_at_once | boolean(bool) |  | true |
 | store_requests_on | boolean(bool) |  | true |
 | leave_alarm_on | boolean(bool) |  | true |
+| google_monthly_limit | integer(int4) | yes |  |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1687,6 +1688,7 @@ Policies:
 - `gen_salt(text)` → text
 - `gen_salt(text, integer)` → text
 - `google_calls_this_month()` → bigint · definer · 0068_place_lookups.sql
+- `google_monthly_limit_setting()` → integer · definer · 0128_google_limit_setting.sql
 - `google_spot_distance(p_outlet uuid, p_lat double precision, p_lng double precision)` → double precision · definer · 0114_store_google_check.sql
 - `has_allocated_stores(target uuid)` → boolean · definer · 0060_marketer_visits_reports.sql
 - `has_live_push(p_user uuid)` → boolean · definer · 0033_native_push.sql
@@ -1881,6 +1883,7 @@ Policies:
 - `set_count_sheet_template(p_path text, p_file_name text)` → uuid · definer · 0035_store_count_sheets.sql
 - `set_force_app_at_once(p_on boolean)` → void · definer · 0119_force_app_at_once.sql
 - `set_force_app_update(p_on boolean, p_hours integer)` → void · definer · 0113_force_app_update.sql
+- `set_google_monthly_limit(p_limit integer)` → void · definer · 0128_google_limit_setting.sql
 - `set_leave_alarm_on(p_on boolean)` → void · definer · 0125_leave_alarm_switch.sql
 - `set_location_off_alert_minutes(p_minutes integer)` → void · definer · 0115_location_off.sql
 - `set_my_avatar(p_path text)` → void · definer · 0062_user_activity.sql

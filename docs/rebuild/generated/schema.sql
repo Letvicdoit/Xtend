@@ -4094,6 +4094,18 @@ $$;
 
 
 --
+-- Name: google_monthly_limit_setting(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.google_monthly_limit_setting() RETURNS integer
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select (select s.google_monthly_limit from public.system_settings s where s.id)
+$$;
+
+
+--
 -- Name: google_spot_distance(uuid, double precision, double precision); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9264,6 +9276,28 @@ $$;
 
 
 --
+-- Name: set_google_monthly_limit(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_google_monthly_limit(p_limit integer) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_limit is not null and (p_limit < 0 or p_limit > 100000000) then
+    raise exception 'Use a whole number from 0 (no limit) upwards';
+  end if;
+  update public.system_settings set google_monthly_limit = p_limit, updated_at = now() where id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'google_limit.set', 'system_settings', null, jsonb_build_object('limit', p_limit));
+end;
+$$;
+
+
+--
 -- Name: set_leave_alarm_on(boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12270,8 +12304,10 @@ CREATE TABLE public.system_settings (
     force_app_at_once boolean DEFAULT true NOT NULL,
     store_requests_on boolean DEFAULT true NOT NULL,
     leave_alarm_on boolean DEFAULT true NOT NULL,
+    google_monthly_limit integer,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
+    CONSTRAINT system_settings_google_monthly_limit_check CHECK (((google_monthly_limit IS NULL) OR (google_monthly_limit >= 0))),
     CONSTRAINT system_settings_id_check CHECK (id),
     CONSTRAINT system_settings_location_off_alert_minutes_check CHECK (((location_off_alert_minutes >= 0) AND (location_off_alert_minutes <= 600)))
 );
@@ -12331,6 +12367,13 @@ COMMENT ON COLUMN public.system_settings.store_requests_on IS 'On: merchandisers
 --
 
 COMMENT ON COLUMN public.system_settings.leave_alarm_on IS 'On: the phone rings and vibrates when someone leaves a store without checking out, or steps away from their store after clock-out time without clocking out (0125).';
+
+
+--
+-- Name: COLUMN system_settings.google_monthly_limit; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.google_monthly_limit IS 'Most Google place requests a month, set by an admin (0128). Null: the server setting or 20,000. 0: no limit.';
 
 
 --
@@ -19826,6 +19869,15 @@ GRANT ALL ON FUNCTION public.google_calls_this_month() TO service_role;
 
 
 --
+-- Name: FUNCTION google_monthly_limit_setting(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.google_monthly_limit_setting() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.google_monthly_limit_setting() TO authenticated;
+GRANT ALL ON FUNCTION public.google_monthly_limit_setting() TO service_role;
+
+
+--
 -- Name: FUNCTION google_spot_distance(p_outlet uuid, p_lat double precision, p_lng double precision); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21102,6 +21154,14 @@ GRANT ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) TO service_role
 
 REVOKE ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) TO authenticated;
+
+
+--
+-- Name: FUNCTION set_google_monthly_limit(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_google_monthly_limit(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_google_monthly_limit(p_limit integer) TO authenticated;
 
 
 --

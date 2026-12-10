@@ -1340,7 +1340,7 @@ fewer shop names.
 
 What a map finds is learned, so the next lookup there stops at 3 or 4.
 
-Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
+Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `effectiveLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
 
 ## `src/lib/platform.ts`
 
@@ -2030,6 +2030,15 @@ now. The person is told when it goes off.
 
 Exports: `ClockOutHoldSwitch`
 
+## `src/components/admin/collapsible-panel.tsx`
+
+A dashboard section an admin can fold away to keep the page short. The
+choice is remembered on this device (per `id`). Open on first sight. The
+content stays on the page while folded (just hidden), so a filter form
+keeps what was typed.
+
+Exports: `CollapsiblePanel`
+
 ## `src/components/admin/count-requests.tsx`
 
 The role as shown: an added role's own name, or Merchandiser / Marketer.
@@ -2091,6 +2100,14 @@ Exports: `FoldToggle`
 What the server says about the session (follow_state, migration 0070).
 
 Exports: `FollowPerson`, `FollowStore`, `FollowLive`
+
+## `src/components/admin/google-limit-form.tsx`
+
+The office's monthly limit on paid Google place requests (migration 0128).
+`setting` is what an admin saved: null = the server's setting, 0 = no limit.
+`inForce` is the limit that applies now (null = none).
+
+Exports: `GoogleLimitForm`
 
 ## `src/components/admin/integrity-flags.tsx`
 
