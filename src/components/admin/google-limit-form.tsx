@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Gauge } from 'lucide-react'
 import { Alert } from '@/components/ui/alert'
+import { SectionTitle } from '@/components/admin/page-kit'
 
 /**
  * The office's monthly limit on paid Google place requests (migration 0128).
@@ -40,8 +42,8 @@ export function GoogleLimitForm({ setting, inForce, ready }: { setting: number |
   const valid = value.trim() !== '' && Number.isInteger(n) && n > 0
 
   return (
-    <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
-      <h2 className="text-base font-bold">Google monthly limit</h2>
+    <section className="surface space-y-2 p-4 sm:p-5">
+      <SectionTitle icon={Gauge} title="Google monthly limit" />
       <p className="text-sm text-muted-foreground">
         Google place requests are paid. Once this month&apos;s requests reach the limit, Xtend uses OpenStreetMap until
         next month. Now:{' '}

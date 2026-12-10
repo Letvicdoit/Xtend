@@ -30,7 +30,7 @@ Each feature's limits, with today's answers and how many people asked.
 
 - File: `src/app/admin/analytics/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
-- Components: `ui/alert`, `ui/card`, `ui/table`, `admin/attendance-filters`, `admin/analytics-charts`
+- Components: `ui/alert`, `ui/card`, `ui/table`, `admin/page-kit`, `admin/attendance-filters`, `admin/analytics-charts`
 
 Clock-ins somebody needs before their punctuality is ranked.
 
@@ -62,7 +62,7 @@ One person, one day: everything Xtend recorded about it, on a single page.
 
 - File: `src/app/admin/attendance/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
-- Components: `ui/alert`, `admin/attendance-overview`, `admin/attendance-filters`, `admin/collapsible-panel`, `admin/attendance-grid`, `admin/attendance-table`, `admin/visit-photo-list`
+- Components: `ui/alert`, `admin/attendance-overview`, `admin/page-kit`, `admin/attendance-filters`, `admin/attendance-grid`, `admin/attendance-table`, `admin/visit-photo-list`
 
 Days handed to the table at once; the download has the rest.
 
