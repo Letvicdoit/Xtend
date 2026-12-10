@@ -65,8 +65,15 @@ the old app).
   the exact newest file, so "at once" still applies there. Anyone who still
   sees the screen on Android now knows to delete the old downloaded file and
   download it again.
-- **What you need to do:** deploy the latest code. Nothing else. If a person
-  complains again, ask for the two versions the screen shows.
+- **Also fixed:** if the lowest build set on Updates (or by a server setting)
+  is higher than the newest app that exists, nobody can ever meet it, so the
+  app no longer blocks people on it: it only offers the newest app.
+- **What you need to do:** deploy the latest code. If an Android person still
+  complains, open **Updates**, find them and read their build against the
+  newest and the lowest build. If the lowest is above the newest, lower it. Also
+  leave `ANDROID_LATEST_BUILD` and `ANDROID_APK_URL` blank in Dokploy unless you
+  host the app yourself, and make sure `APP_RELEASE_REPO` names the repository
+  the mobile workflow publishes to.
 
 ### Set the Google limit on the dashboard
 - **What was done:** the Places page has a new **Google monthly limit**
