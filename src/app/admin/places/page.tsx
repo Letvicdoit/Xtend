@@ -4,7 +4,8 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { PlaceManager, type KnownPlace, type WaitingStore } from '@/components/admin/place-manager'
 import { PlaceDues, type PlaceDueRow } from '@/components/admin/place-dues'
 import { PlaceLookups } from '@/components/admin/place-lookups'
-import { parseLimit } from '@/lib/place-resolve'
+import { effectiveLimit } from '@/lib/place-resolve'
+import { GoogleLimitForm } from '@/components/admin/google-limit-form'
 import { lagosDateString } from '@/lib/utils'
 import { Hourglass, MapPinned, SearchCheck, Store } from 'lucide-react'
 import { PageHeader, StatCard, StatGrid } from '@/components/admin/page-kit'
@@ -16,6 +17,13 @@ export default async function PlacesPage() {
   await requireSession(['admin'])
   const supabase = await createServerSupabase()
   const month = `${lagosDateString().slice(0, 7)}-01`
+  // The limit an admin set here (0128): null = the server setting; undefined before that migration.
+  const limitSetting = await supabase
+    .from('system_settings')
+    .select('google_monthly_limit')
+    .maybeSingle()
+    .then(({ data, error }) => (error ? undefined : ((data as { google_monthly_limit?: number | null } | null)?.google_monthly_limit ?? null)))
+  const limit = effectiveLimit(limitSetting ?? null, process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)
   const [{ data, error }, { data: waiting }, { data: dues }, { data: lookups }] = await Promise.all([
     supabase
       .from('known_place_detail')
@@ -117,8 +125,9 @@ export default async function PlacesPage() {
         <>
         <PlaceLookups
           rows={(lookups ?? []) as { source: string; lookups: number }[]}
-          limit={parseLimit(process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)}
+          limit={limit}
         />
+        <GoogleLimitForm setting={limitSetting ?? null} inForce={limit} ready={limitSetting !== undefined} />
         <PlaceDues dues={(dues ?? []) as PlaceDueRow[]} />
         <PlaceManager
           places={places}

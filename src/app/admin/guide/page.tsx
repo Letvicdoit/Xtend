@@ -809,8 +809,8 @@ export default async function AdminGuidePage() {
             saves the place and where it is (also when the phone was offline: the server names it when the
             clock-in arrives). Whatever is found is saved, so the next clock-in, visit or alert there is
             named from Xtend&apos;s own list, including alerts from the phone app while it is closed. Once the
-            monthly limit is reached (<Ui>GOOGLE_MONTHLY_LOOKUP_LIMIT</Ui>, 20,000 when not set; 0 or none
-            for no limit), OpenStreetMap is used until the next month.
+            monthly limit is reached (set it on <Ui>Places</Ui> under <Ui>Google monthly limit</Ui>; 20,000 when not
+            set; <Ui>No limit</Ui> turns it off), OpenStreetMap is used until the next month.
           </p>
           <p>
             <Ui>Audit log</Ui>: every change an admin or supervisor makes, with when, where they were and on
