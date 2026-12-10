@@ -137,6 +137,15 @@ check(atOnceApplies('android') && !atOnceApplies('ios'), '"at once" forces Andro
   check(versionLine(decideUpdate(info(), { build: 'B2', platform: null, appBuild: null })) === null, 'a browser has no app version line')
 }
 
+{
+  const st = decideUpdate(info({ android: { latest_build: 143, latest_version: '1.0.143', minimum: 150, url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 143 })
+  check(st.app === 'current', 'a lowest build above the newest published one never blocks (nobody could install it)', st.app)
+  const st2 = decideUpdate(info({ android: { latest_build: 143, latest_version: '1.0.143', minimum: 150, url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 140 })
+  check(st2.app === 'available', '...it only offers the newest app', st2.app)
+  const st3 = decideUpdate(info({ android: { latest_build: null, latest_version: null, minimum: 150, url: 'https://play.google.com/x' } }), { build: 'B2', platform: 'android', appBuild: 140 })
+  check(st3.app === 'required', 'an unknown newest build (a store link) still enforces the lowest build', st3.app)
+}
+
 if (failed) {
   console.log(`\n${failed} check(s) FAILED`)
   process.exit(1)

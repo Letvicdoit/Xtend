@@ -68,7 +68,11 @@ export function decideUpdate(
     const p = local.platform === 'android' ? info.android : info.ios
     appUrl = p.url
     appVersion = local.platform === 'android' ? info.android.latest_version : (info.ios.latest_version ?? null)
-    if (p.minimum != null && local.appBuild < p.minimum) app = 'required'
+    // A lowest build above the newest one published cannot be met by anyone
+    // (a typo on the Updates page, say): do not block people on it, only offer
+    // the newest app.
+    const reachable = p.minimum != null && (p.latest_build == null || p.latest_build >= p.minimum)
+    if (reachable && local.appBuild < p.minimum!) app = 'required'
     else if (p.latest_build != null && local.appBuild < p.latest_build) app = 'available'
   }
   // Nowhere to get it from: do not ask for the impossible.

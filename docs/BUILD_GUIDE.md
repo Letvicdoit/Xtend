@@ -36,6 +36,7 @@ marketers across Nigeria.
 
 | Who | Uses | Does |
 |---|---|---|
+| 2026-12-13 | `decideUpdate()` only treats the lowest build as required when the newest published build can meet it (`latest_build` null or ≥ minimum); otherwise it only offers the newest app | none |
 | 2026-12-13 | **Update screen**: `VersionInfo.ios.latest_version`, `UpdateState` carries `platform`/`installedBuild`/`installedVersion`/`latestBuild`, `versionLine()`; the required-app dialog shows "On your phone: X. Newest: Y." and a "Just installed and still seeing this?" box (iPhone: TestFlight Update; Android: delete the file, download again, uninstall first); `atOnceApplies()` (0119 "install at once" forces Android only: TestFlight may not have cleared the newest iPhone upload); staff guide Q&A | none |
 | 2026-12-13 | **Google monthly limit on the Places page** (0128): `system_settings.google_monthly_limit` (null = server setting or 20,000; 0 = none), `google_monthly_limit_setting()`, `set_google_monthly_limit()` (admin, audited `google_limit.set`), `/api/admin/google-limit`, `GoogleLimitForm`; `effectiveLimit()` in `place-resolve.ts` is used by `googleAllowed()`; filter panels (Attendance, Analytics, Visits, Marketer reports) use `FilterPanel` and the Places cards use `SectionTitle`, so each folds away with the existing arrow (`FoldToggle`, remembered per device) | 0128 |
 | 2026-12-10 | iPhone install steps (`/download`, staff login sheet) tell people not to open TestFlight themselves (it shows a "Redeem Code" box) and to tap the download button again | none |
