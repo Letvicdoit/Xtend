@@ -43,6 +43,8 @@ check(route.includes('askGoogleAboutStore(') && route.includes('vetStoreRequest(
 check(route.includes("rpc('submit_store_request_vetted'") && route.includes('createAdminSupabase()'), 'the request is saved by the server, not the phone')
 check(route.includes("rpc('submit_store_request', {"), 'before migration 0126 the earlier way in still works')
 check(read('src/components/admin/store-requests-panel.tsx').includes('Confirmed on Google Maps') && read('src/components/admin/store-requests-panel.tsx').includes('could not be asked'), 'the admin sees whether Google confirmed it')
+check(read('src/components/admin/store-requests-panel.tsx').includes('GOOGLE_MAPS_API_KEY') && read('src/components/admin/store-requests-panel.tsx').includes('migration 0126'), 'the warning says which cause: no key, APIs not enabled, the limit, or 0126 not run')
+check(read('src/app/api/store-requests/route.ts').includes('Google Maps was not asked'), 'and the reason is logged for System → Problems')
 check(read('src/components/field/store-request-form.tsx').includes('checks the store on Google Maps'), 'the form says it is checked on Google Maps')
 check(read('src/app/admin/guide/page.tsx').includes('vetted by Google Maps'), 'the admin guide explains it')
 

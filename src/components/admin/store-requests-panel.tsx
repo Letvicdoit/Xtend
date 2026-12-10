@@ -186,9 +186,15 @@ export function RequestCard({ r }: { r: AdminStoreRequest }) {
           {r.google_address ? `, ${r.google_address}` : ''}
           {r.google_distance_m != null ? ` (their pin is ${r.google_distance_m} m from Google's)` : ''}
         </p>
+      ) : r.google_status === undefined ? (
+        <p className="rounded-xl bg-warning/10 px-3 py-2 text-sm font-semibold text-warning">
+          Google Maps&apos; answer is kept from migration 0126, which has not been run in Supabase yet. Check the pin yourself before approving.
+        </p>
       ) : (
         <p className="rounded-xl bg-warning/10 px-3 py-2 text-sm font-semibold text-warning">
-          Google Maps could not be asked (no key, or the month&apos;s limit). Check the pin yourself before approving.
+          Google Maps could not be asked when this was sent. Either no Google Maps key is set on the server (GOOGLE_MAPS_API_KEY), the Places and
+          Geocoding APIs are not enabled for it, or this month&apos;s lookup limit was reached. System → Problems says which. Check the pin yourself
+          before approving.
         </p>
       )}
       <a

@@ -51,6 +51,17 @@ the old app).
 
 ## 2026-12-10 (Supervisor Attendance tools)
 
+### Store requests say why Google Maps could not check one (no migration)
+- **What was done:** the amber warning on a store request ("Google Maps could not
+  be asked") now says the likely causes: no `GOOGLE_MAPS_API_KEY` set on the
+  server, the Places and Geocoding APIs not enabled for that key, or this
+  month's lookup limit reached; and, if migration 0126 has not been run, that
+  Google's answer is kept from that migration. The reason is also logged on
+  **System → Problems**.
+- **The impact:** you can tell at a glance whether to run 0126, add the key, or
+  raise the limit.
+- **What you need to do:** deploy.
+
 ### iPhone steps warn about the TestFlight code box
 - **What was done:** the iPhone steps on the download page and in the staff
   login sheet now say not to open TestFlight yourself, and to come back to the

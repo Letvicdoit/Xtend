@@ -36,6 +36,7 @@ marketers across Nigeria.
 
 | Who | Uses | Does |
 |---|---|---|
+| 2026-12-10 | **Store requests explain an unchecked Google result**: the amber warning names the causes (no `GOOGLE_MAPS_API_KEY`, APIs not enabled, monthly limit, 0126 not run: `google_status` absent) and the route logs `Google Maps was not asked` for System → Problems | none |
 | 2026-12-10 | iPhone install steps (`/download`, staff login sheet) tell people not to open TestFlight themselves (it shows a "Redeem Code" box) and to tap the download button again | none |
 | 2026-12-10 | `/download` and `/api/version` fall back to `DEFAULT_IOS_APP_URL` (the TestFlight public link, `src/lib/app-release.ts`) when the `ios` release cannot be read (GitHub's shared anonymous limit) or has no link, so the iPhone button never shows "Coming soon" | none |
 | 2026-12-10 | **Privacy policy** at `/privacy` (public, open to automated checkers in the bot guard; `PRIVACY_EMAIL`), linked from the sign-in footer and `/download`; the App Store / Play Privacy Policy URL | none |

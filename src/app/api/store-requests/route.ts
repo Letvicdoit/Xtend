@@ -72,6 +72,10 @@ export async function POST(request: Request) {
     let google: Record<string, unknown> | null = null
     try {
       const answer = await askGoogleAboutStore(name, parsed.data.address ?? '')
+      if (!answer) {
+        // Why it could not be asked is for the office: shown once a day on System → Problems.
+        logProblem('store request: Google Maps was not asked (no GOOGLE_MAPS_API_KEY, the monthly limit, or no address)', new Error('google unavailable'))
+      }
       if (answer) {
         const vet = vetStoreRequest(answer, parsed.data.address ?? '', found.point)
         if (!vet.ok) return Response.json({ error: vetRefusal(vet, name), google: vet.reason }, { status: 422 })
