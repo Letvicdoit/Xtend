@@ -24,7 +24,7 @@ export interface VersionInfo {
   /** The build the server is running now. */
   build: string
   android: { latest_build: number | null; latest_version: string | null; minimum: number | null; url: string }
-  ios: { latest_build: number | null; minimum: number | null; url: string | null }
+  ios: { latest_build: number | null; latest_version?: string | null; minimum: number | null; url: string | null }
   /** The newest "What's new" for this person, if signed in. */
   release: ReleaseNote | null
 }
@@ -36,7 +36,13 @@ export interface UpdateState {
   app: UpdateLevel
   /** Where to get the new phone app. */
   appUrl: string | null
+  /** The newest published app's version (e.g. "1.0.143"), when known. */
   appVersion: string | null
+  /** Which phone app this is, and the builds to tell the person about. */
+  platform: 'android' | 'ios' | null
+  installedBuild: number | null
+  installedVersion: string | null
+  latestBuild: number | null
 }
 
 /** "1.0.53" or "53" → 53; anything else → null. */
@@ -50,7 +56,7 @@ export function buildNumber(value: unknown): number | null {
 
 export function decideUpdate(
   info: VersionInfo,
-  local: { build: string; platform: 'android' | 'ios' | null; appBuild: number | null },
+  local: { build: string; platform: 'android' | 'ios' | null; appBuild: number | null; appVersion?: string | null },
 ): UpdateState {
   const siteNewer = Boolean(info.build) && Boolean(local.build) && info.build !== local.build
   const site: UpdateLevel = !siteNewer ? 'current' : info.release?.required ? 'required' : 'available'
@@ -61,13 +67,22 @@ export function decideUpdate(
   if (local.platform && local.appBuild != null) {
     const p = local.platform === 'android' ? info.android : info.ios
     appUrl = p.url
-    appVersion = local.platform === 'android' ? info.android.latest_version : null
+    appVersion = local.platform === 'android' ? info.android.latest_version : (info.ios.latest_version ?? null)
     if (p.minimum != null && local.appBuild < p.minimum) app = 'required'
     else if (p.latest_build != null && local.appBuild < p.latest_build) app = 'available'
   }
   // Nowhere to get it from: do not ask for the impossible.
   if (app !== 'current' && !appUrl) app = 'current'
-  return { site, app, appUrl, appVersion }
+  return {
+    site,
+    app,
+    appUrl,
+    appVersion,
+    platform: local.platform,
+    installedBuild: local.appBuild,
+    installedVersion: local.appVersion ?? null,
+    latestBuild: local.platform === 'android' ? info.android.latest_build : local.platform === 'ios' ? info.ios.latest_build : null,
+  }
 }
 
 /** Only recent notes are worth showing to someone who has not seen them. */
@@ -117,4 +132,25 @@ export function installStatus(
  */
 export function requiredBuild(rule: { minimum: number | null; forced: number | null; latest: number | null; atOnce: boolean }): number | null {
   return lowestAllowed(lowestAllowed(rule.minimum, rule.forced), rule.atOnce ? rule.latest : null)
+}
+
+/**
+ * "At once" (0119) makes the newest published build the lowest allowed. On
+ * iPhone that build is the newest one uploaded to TestFlight, which Apple may
+ * not have approved yet: the TestFlight link then installs an older build and
+ * the person would be told to update to something they cannot get. So on
+ * iPhone "at once" only nags (the "ready to install" bar); the office's own
+ * lowest build and the three-reminder rule still block, as before. Android
+ * installs the exact file published, so "at once" applies in full.
+ */
+export function atOnceApplies(platform: 'android' | 'ios'): boolean {
+  return platform === 'android'
+}
+
+/** One line saying which build is installed and which is newest, for the update screens. */
+export function versionLine(state: Pick<UpdateState, 'installedBuild' | 'installedVersion' | 'latestBuild' | 'appVersion'>): string | null {
+  if (state.installedBuild == null && !state.installedVersion) return null
+  const mine = state.installedVersion ? `${state.installedVersion}` : `build ${state.installedBuild}`
+  const newest = state.appVersion ?? (state.latestBuild != null ? `build ${state.latestBuild}` : null)
+  return newest ? `On your phone: ${mine}. Newest: ${newest}.` : `On your phone: ${mine}.`
 }

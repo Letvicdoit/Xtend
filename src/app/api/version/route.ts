@@ -1,6 +1,6 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import { DEFAULT_IOS_APP_URL, publishedAndroidApk, publishedIosApp } from '@/lib/app-release'
-import { requiredBuild, type ReleaseNote, type VersionInfo } from '@/lib/app-update'
+import { atOnceApplies, requiredBuild, type ReleaseNote, type VersionInfo } from '@/lib/app-update'
 import { namedCache } from '@/lib/ttl-cache'
 
 export const dynamic = 'force-dynamic'
@@ -46,7 +46,7 @@ export async function GET() {
   const info: VersionInfo = {
     build: process.env.NEXT_PUBLIC_BUILD_ID ?? '',
     android: { latest_build: null, latest_version: null, minimum: null, url: '/download' },
-    ios: { latest_build: null, minimum: null, url: process.env.IOS_APP_URL || null },
+    ios: { latest_build: null, latest_version: null, minimum: null, url: process.env.IOS_APP_URL || null },
     release: null,
   }
 
@@ -66,6 +66,7 @@ export async function GET() {
   const envIos = Number(process.env.IOS_LATEST_BUILD)
   const ios = await publishedIosApp()
   info.ios.latest_build = Number.isInteger(envIos) ? envIos : (ios?.build ?? null)
+  info.ios.latest_version = Number.isInteger(envIos) ? null : (ios?.version ?? null)
   if (!info.ios.url) info.ios.url = ios?.url ?? DEFAULT_IOS_APP_URL
 
   try {
@@ -129,7 +130,8 @@ export async function GET() {
         minimum: rows.minimum?.ios ?? null,
         forced: forced.ios,
         latest: info.ios.latest_build,
-        atOnce: rows.atOnce,
+        // TestFlight may not offer the newest upload yet: never force it.
+        atOnce: rows.atOnce && atOnceApplies('ios'),
       })
       const mine = rows.releases.find(
         (r) => r.audience === 'everyone' || (r.audience === 'field') === field,

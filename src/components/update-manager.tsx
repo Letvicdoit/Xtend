@@ -10,6 +10,7 @@ import {
   buildNumber,
   decideUpdate,
   shouldShowNotes,
+  versionLine,
   type ReleaseNote,
   type UpdateState,
   type VersionInfo,
@@ -107,7 +108,7 @@ export function UpdateManager() {
       }
     }
 
-    const decided = decideUpdate(info, { build: MY_BUILD, platform, appBuild })
+    const decided = decideUpdate(info, { build: MY_BUILD, platform, appBuild, appVersion })
     setState(decided)
     if (decided.site === 'current' && shouldShowNotes(info.release, read('xt_seen_release'))) setNote(info.release)
 
@@ -178,6 +179,7 @@ export function UpdateManager() {
               ? 'This version of the app is too old to keep using. Install the new one; your account and anything waiting to upload are kept.'
               : 'A required update is ready. It takes a few seconds; anything waiting to upload is kept.'}
           </p>
+          {app && versionLine(state) && <p className="text-xs font-semibold text-foreground">{versionLine(state)}</p>}
           {app ? (
             <a href={state.appUrl!} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-primary-foreground">
               <Download className="h-4 w-4" /> Get the new app
@@ -186,6 +188,26 @@ export function UpdateManager() {
             <Button className="h-11 w-full" onClick={() => void applySiteUpdate()}>
               <RefreshCw className="h-4 w-4" /> Update now
             </Button>
+          )}
+          {app && (
+            <details className="rounded-xl border border-border bg-card p-3 text-left text-xs text-muted-foreground">
+              <summary className="cursor-pointer text-sm font-semibold text-foreground">Just installed and still seeing this?</summary>
+              {state.platform === 'ios' ? (
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                  <li>Open the <b>TestFlight</b> app (not Xtend).</li>
+                  <li>Tap <b>Xtend</b>. If you see <b>Update</b>, tap it, then open Xtend again.</li>
+                  <li>If TestFlight shows only <b>Open</b>, the newest version is still being cleared by Apple. Try again in a few hours.</li>
+                  <li>Still stuck? Tell your supervisor which version it shows above.</li>
+                </ol>
+              ) : (
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                  <li>You may have installed an old copy of the file. Delete the Xtend file you downloaded.</li>
+                  <li>Tap <b>Get the new app</b> above and download it again.</li>
+                  <li>If the phone says &ldquo;App not installed&rdquo;, uninstall Xtend first (hold its icon, then Uninstall), then open the new file.</li>
+                  <li>Still stuck? Tell your supervisor which version it shows above.</li>
+                </ol>
+              )}
+            </details>
           )}
         </div>
       </div>
@@ -212,7 +234,7 @@ export function UpdateManager() {
       {state.site === 'current' && state.app === 'available' && !appSnoozed && (
         <Bar
           icon={<Download className="h-4 w-4" />}
-          text={`A new Xtend app${state.appVersion ? ` (${state.appVersion})` : ''} is ready to install.`}
+          text={`A new Xtend app${state.appVersion ? ` (${state.appVersion})` : ''} is ready to install.${versionLine(state) ? ` ${versionLine(state)}` : ''}`}
           action={
             <a href={state.appUrl!} className="inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-semibold text-brand-ink">
               Get it

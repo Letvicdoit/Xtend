@@ -899,6 +899,19 @@ export function StaffGuide() {
               ),
             },
             {
+              q: 'I just installed Xtend and it still asks me to update',
+              a: (
+                <>
+                  The screen shows which version you have and which is the newest. On an <b>iPhone</b>, open the{' '}
+                  <b>TestFlight</b> app, tap <b>Xtend</b> and tap <b>Update</b> if you see it. If it only shows{' '}
+                  <b>Open</b>, the newest version is not ready yet: try again in a few hours. On <b>Android</b>, delete
+                  the file you downloaded, download it again from the download page, and uninstall the old Xtend first
+                  if the phone says &ldquo;App not installed&rdquo;. Still stuck? Tell your supervisor the two versions
+                  you see.
+                </>
+              ),
+            },
+            {
               q: 'It says “Your account is paused”',
               a: <>Contact your supervisor or admin. They will tell you what to do next.</>,
             },

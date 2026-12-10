@@ -51,6 +51,23 @@ the old app).
 
 ## 2026-12-13 (Admin: Google limit and folding sections)
 
+### The "Install the new Xtend app" screen says which version you have
+- **What was done:** the screen (and the "ready to install" bar) now shows
+  "On your phone: 1.0.138. Newest: 1.0.143." and has a "Just installed and
+  still seeing this?" help box with steps for iPhone and for Android. The
+  staff guide has the same answer. On iPhone, "install the new app at once"
+  no longer blocks people; it shows the dismissible "ready to install" bar.
+- **The impact:** this was a real bug for iPhone, not only a confusing
+  screen. "At once" makes the newest uploaded build the lowest allowed, but
+  Apple has to clear each TestFlight build before the link offers it. Someone
+  who installed straight away got an older approved build and was told to
+  update to a build they could not get. Android is unchanged: the download is
+  the exact newest file, so "at once" still applies there. Anyone who still
+  sees the screen on Android now knows to delete the old downloaded file and
+  download it again.
+- **What you need to do:** deploy the latest code. Nothing else. If a person
+  complains again, ask for the two versions the screen shows.
+
 ### Set the Google limit on the dashboard
 - **What was done:** the Places page has a new **Google monthly limit**
   box. You type the most Google place requests a month, or press **No limit**
