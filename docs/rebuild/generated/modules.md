@@ -197,7 +197,7 @@ Two kinds of update:
     installing. Only needed when something native changed, such as the
     shift tracker. An admin can set the lowest build still allowed.
 
-Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`
+Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`, `atOnceApplies`, `versionLine`
 
 ## `src/lib/assistant-action-types.ts`
 
