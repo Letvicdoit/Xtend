@@ -158,3 +158,28 @@ export function versionLine(state: Pick<UpdateState, 'installedBuild' | 'install
   const newest = state.appVersion ?? (state.latestBuild != null ? `build ${state.latestBuild}` : null)
   return newest ? `On your phone: ${mine}. Newest: ${newest}.` : `On your phone: ${mine}.`
 }
+
+/** A page left alone this long, with nothing being typed, updates itself to the new site. */
+export const AUTO_APPLY_IDLE_MS = 90_000
+/** After an automatic update, wait this long before another (no reload loops on a stale cache). */
+export const AUTO_APPLY_COOLDOWN_MS = 180_000
+
+/**
+ * Whether a waiting (not required) site update should be applied now,
+ * without the person pressing "Update now": when they have just come back
+ * to the app, or have left it alone a while, and are not in the middle of
+ * typing, a dialog or the camera. Pure, so scripts/check-updates.ts can test it.
+ */
+export function shouldAutoApplySite(x: {
+  site: UpdateLevel
+  /** Typing in a field, a dialog open, or the camera running. */
+  busy: boolean
+  idleMs: number
+  justReturned: boolean
+  /** Time since the last automatic update on this device, if any. */
+  sinceLastAutoMs: number | null
+}): boolean {
+  if (x.site !== 'available' || x.busy) return false
+  if (x.sinceLastAutoMs != null && x.sinceLastAutoMs < AUTO_APPLY_COOLDOWN_MS) return false
+  return x.justReturned || x.idleMs >= AUTO_APPLY_IDLE_MS
+}

@@ -4,6 +4,7 @@ import { assistantConfigured } from '@/lib/assistant'
 import { AdminFrame } from '@/components/admin/admin-frame'
 import { AdminLocation } from '@/components/admin/admin-location'
 import { ActivityPing } from '@/components/activity-ping'
+import { LiveRefresh } from '@/components/admin/live-refresh'
 import { ReconfirmDialog } from '@/components/reconfirm'
 import { SupervisorTour } from '@/components/admin/supervisor-tour'
 import { readXmFeatures } from '@/lib/metrics/features-server'
@@ -62,6 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     >
       <AdminLocation />
       <ActivityPing />
+      <LiveRefresh />
       <ReconfirmDialog />
       {/* A supervisor's first sign-in: a short tour of the dashboard (037). */}
       {session.profile.role === 'supervisor' && session.profile.onboarded_at === null && (

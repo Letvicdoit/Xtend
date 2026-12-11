@@ -9,6 +9,7 @@ import { BACKGROUND_HEADER } from '@/lib/zero-trust'
 import {
   buildNumber,
   decideUpdate,
+  shouldAutoApplySite,
   shouldShowNotes,
   versionLine,
   type ReleaseNote,
@@ -82,6 +83,7 @@ export function UpdateManager() {
   // The download page is where the new app comes from: never cover it.
   const onDownloadPage = (usePathname() ?? '').startsWith('/download')
   const reported = useRef<string | null>(null)
+  const lastInput = useRef(Date.now())
 
   const check = useCallback(async () => {
     if (Date.now() - lastCheck.current < 60_000) return
@@ -159,6 +161,52 @@ export function UpdateManager() {
     }
   }, [check])
 
+  // A new site version waiting (not required) is applied by itself when the
+  // person comes back to the app, or leaves it alone a while, and is not in
+  // the middle of typing, a dialog or the camera. They never have to reload.
+  const site = state?.site
+  useEffect(() => {
+    if (site !== 'available') return
+    const touch = () => {
+      lastInput.current = Date.now()
+    }
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }))
+
+    const busy = () => {
+      const el = document.activeElement as HTMLElement | null
+      const typing = Boolean(el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))
+      const dialog = Boolean(document.querySelector('[aria-modal="true"]'))
+      const camera = Array.from(document.querySelectorAll('video')).some((v) => !v.paused && !v.ended)
+      return typing || dialog || camera
+    }
+    const sinceLast = () => {
+      const last = Number(read('xt_auto_site') ?? 0)
+      return last ? Date.now() - last : null
+    }
+    const apply = () => {
+      write('xt_auto_site', String(Date.now()))
+      void applySiteUpdate()
+    }
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return
+      // Give the version check a moment to confirm, then update before they start.
+      window.setTimeout(() => {
+        if (shouldAutoApplySite({ site: 'available', busy: busy(), idleMs: 0, justReturned: true, sinceLastAutoMs: sinceLast() })) apply()
+      }, 1500)
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || navigator.onLine === false) return
+      if (shouldAutoApplySite({ site: 'available', busy: busy(), idleMs: Date.now() - lastInput.current, justReturned: false, sinceLastAutoMs: sinceLast() })) apply()
+    }, 15_000)
+    document.addEventListener('visibilitychange', onReturn)
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch))
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onReturn)
+    }
+  }, [site])
+
   if (!state || onDownloadPage) return null
   const now = Date.now()
 
@@ -222,7 +270,7 @@ export function UpdateManager() {
       {state.site === 'available' && !siteSnoozed && (
         <Bar
           icon={<RefreshCw className="h-4 w-4" />}
-          text="A new version of Xtend is ready."
+          text="A new version of Xtend is ready. It updates by itself when you pause."
           action={
             <Button size="sm" variant="secondary" className="h-8" onClick={() => void applySiteUpdate()}>
               Update now

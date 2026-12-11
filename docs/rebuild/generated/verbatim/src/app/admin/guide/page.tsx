@@ -280,6 +280,13 @@ export default async function AdminGuidePage() {
             open alerts, location coverage and everyone on shift. The tip card suggests the next thing
             worth doing. The search box at the top finds anyone on the Staff page.
           </p>
+          <p>
+            The main pages (Overview, Attendance, Visits, Alerts and others) <b>update by themselves</b> every
+            minute, and the moment you come back to the tab, so you do not need to reload. A small pill at the
+            bottom-left says <Ui>Live · updated 10:32</Ui>; tap it to pause or resume. Nothing you have typed or opened is
+            lost, and it waits while you are typing or a pop-up is open. A new version of Xtend installs itself too,
+            when you pause or come back to the app.
+          </p>
           <GuideShot src="/guide/admin-overview.png" alt="The overview page" width={2880} height={1800} caption="The overview, before anyone has clocked in" />
           <p>
             <Ui>Ask Xtend</Ui> answers plain questions about attendance, visits, stock counts, alerts,
