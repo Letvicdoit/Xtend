@@ -197,7 +197,7 @@ Two kinds of update:
     installing. Only needed when something native changed, such as the
     shift tracker. An admin can set the lowest build still allowed.
 
-Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`, `atOnceApplies`, `versionLine`
+Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`, `atOnceApplies`, `versionLine`, `AUTO_APPLY_IDLE_MS`, `AUTO_APPLY_COOLDOWN_MS`, `shouldAutoApplySite`
 
 ## `src/lib/assistant-action-types.ts`
 
@@ -923,6 +923,15 @@ server route (the service role, with the tracking token) or the person's
 own session (the app's in-app alarm).
 
 Exports: `loadLeaveWatch`
+
+## `src/lib/live-refresh.ts`
+
+Which dashboard pages refresh their data by themselves (LiveRefresh), and
+how often. Pure, so scripts/check-live-refresh.ts can test it. Left out:
+pages that already update themselves (monitor, messages, support,
+tracking), and pages with long forms or maps.
+
+Exports: `LIVE_REFRESH_MS`, `liveRefreshApplies`
 
 ## `src/lib/location-diagnosis.ts`
 
@@ -2149,6 +2158,18 @@ Exports: `LiveAlertFeed`
 Signed link to their profile photo (037), when they have one.
 
 Exports: `LiveLocation`, `LiveLocations`
+
+## `src/components/admin/live-refresh.tsx`
+
+Keeps the dashboard's figures and lists fresh without reloading the page:
+every minute, and the moment you come back to the tab, the page's data is
+fetched again in the background (what you have typed, opened or scrolled
+stays). It waits while you type or a pop-up is open, and while the tab is
+hidden. A small pill shows when it last updated; tap it to pause or resume
+(remembered on this device). Pages that already update themselves (the
+monitor, messages) are left alone.
+
+Exports: `LiveRefresh`
 
 ## `src/components/admin/location-off-setting.tsx`
 

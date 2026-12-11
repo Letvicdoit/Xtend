@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { atOnceApplies, buildNumber, decideUpdate, installStatus, lowestAllowed, requiredBuild, shouldShowNotes, versionLine, type VersionInfo } from '@/lib/app-update'
+import { AUTO_APPLY_COOLDOWN_MS, AUTO_APPLY_IDLE_MS, atOnceApplies, shouldAutoApplySite, buildNumber, decideUpdate, installStatus, lowestAllowed, requiredBuild, shouldShowNotes, versionLine, type VersionInfo } from '@/lib/app-update'
 import { lagosHour, noticeHour, updateNoticeMessage } from '@/lib/app-update-notice'
 
 let failed = 0
@@ -144,6 +144,15 @@ check(atOnceApplies('android') && !atOnceApplies('ios'), '"at once" forces Andro
   check(st2.app === 'available', '...it only offers the newest app', st2.app)
   const st3 = decideUpdate(info({ android: { latest_build: null, latest_version: null, minimum: 150, url: 'https://play.google.com/x' } }), { build: 'B2', platform: 'android', appBuild: 140 })
   check(st3.app === 'required', 'an unknown newest build (a store link) still enforces the lowest build', st3.app)
+}
+
+{
+  const base = { site: 'available' as const, busy: false, idleMs: 0, justReturned: false, sinceLastAutoMs: null }
+  check(shouldAutoApplySite({ ...base, justReturned: true }), 'a waiting site update applies when the person comes back to the app')
+  check(shouldAutoApplySite({ ...base, idleMs: AUTO_APPLY_IDLE_MS }) && !shouldAutoApplySite({ ...base, idleMs: AUTO_APPLY_IDLE_MS - 1 }), '...or once the page has been left alone long enough')
+  check(!shouldAutoApplySite({ ...base, busy: true, justReturned: true, idleMs: 999999 }), '...never while typing, in a dialog or with the camera on')
+  check(!shouldAutoApplySite({ ...base, site: 'current', justReturned: true }), '...and only when there is a new version')
+  check(!shouldAutoApplySite({ ...base, justReturned: true, sinceLastAutoMs: AUTO_APPLY_COOLDOWN_MS - 1 }) && shouldAutoApplySite({ ...base, justReturned: true, sinceLastAutoMs: AUTO_APPLY_COOLDOWN_MS }), 'one automatic update at a time: no reload loops')
 }
 
 if (failed) {

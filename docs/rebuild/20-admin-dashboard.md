@@ -108,6 +108,8 @@ Groups and items, exactly in this order (label, path, icon, flags):
 | | AI keys | `/admin/ai` | Bot | adminOnly |
 | | System | `/admin/system` | Wrench | adminOnly |
 
+**Live refresh** (`src/components/admin/live-refresh.tsx`, mounted in the admin layout; pages listed in `src/lib/live-refresh.ts`: Overview, Attendance, Visits, Alerts, Integrity, Store requests, Leave, Excuses, Marketer reports, Store counts, Photos, Notifications, Analytics): `router.refresh()` inside a transition every 60 s and when the tab returns after 20 s or more, never while the tab is hidden, offline, a field has focus or an `aria-modal` is open. A pill fixed bottom-left (`lg:left-[17rem]` beside the sidebar) reads "Live · updated HH:MM" (Lagos) with a spinner while fetching, or "Live updates paused"; tapping toggles it, remembered in `localStorage` `xtend-live-refresh`.
+
 **Folding sections** (`FoldToggle` in every `SectionTitle`, `src/components/admin/fold-toggle.tsx`; the choice is remembered per device in `localStorage`): `FilterPanel` (page-kit) is a card whose title bar "Filters" (or "Filters and export") folds the filters away, with a note saying what is applied. Used by Attendance, Analytics, Visits and Marketer reports; the Places cards (lookups, Google limit, places staff had to add) fold the same way.
 
 Filtering: an item shows when `(!adminOnly || !readOnly) && (!supervisorOnly || readOnly)`. A group with no items left is dropped. So an admin sees "Admin guide" and not "Guide"; a supervisor sees "Guide" (the supervisor guide) and none of Teams, Roles, Places, Audit log, Activity log, Updates, System.

@@ -49,6 +49,25 @@ the old app).
 
 ---
 
+## 2026-12-14 (The app refreshes itself)
+
+### The dashboard and the app keep themselves up to date
+- **What was done:** two things. (1) The main dashboard pages (Overview,
+  Attendance, Visits, Alerts, Integrity, Store requests, Leave, Excuses,
+  Marketer reports, Store counts, Photos, Notifications, Analytics) now fetch
+  fresh figures in the background every minute, and straight away when you
+  come back to the tab. A small pill at the bottom-left shows "Live · updated
+  10:32"; tap it to pause. (2) When a new version of Xtend is released, the
+  app now installs it by itself: when someone comes back to the app, or leaves
+  it alone for a minute and a half, and is not typing, in a pop-up or using the
+  camera. Before, they had to press "Update now".
+- **The impact:** nobody has to reload to see new changes. Nothing typed or
+  opened is lost, and the app does not reload in the middle of a clock-in
+  selfie. Phones and the dashboard get new features within a minute or two of
+  a deploy. Updates that need a new phone app (Android or iPhone file) still
+  need the person to install it.
+- **What you need to do:** deploy the latest code. Nothing else.
+
 ## 2026-12-14 (Field report PDF and Gemini)
 
 ### The field reports PDF is easy to read

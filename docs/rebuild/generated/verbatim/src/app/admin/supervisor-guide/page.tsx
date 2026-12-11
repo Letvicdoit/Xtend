@@ -131,6 +131,13 @@ export default async function SupervisorGuidePage() {
             open alerts, with the week at a glance.
           </p>
           <p>
+            The main pages (Overview, Attendance, Visits, Alerts and others) <b>update by themselves</b> every
+            minute, and the moment you come back to the tab, so you do not need to reload. A small pill at the
+            bottom-left says <Ui>Live · updated 10:32</Ui>; tap it to pause or resume. Nothing you have typed or opened is
+            lost, and it waits while you are typing or a pop-up is open. A new version of Xtend installs itself too,
+            when you pause or come back to the app.
+          </p>
+          <p>
             <Ui>Ask Xtend</Ui> answers plain questions about your team (“who forgot to clock out
             yesterday?”, “show today&apos;s stock counts”) and makes reports to download. Ask it to do
             something, such as “remind everyone who has not clocked in to clock in now” or “ask my team
