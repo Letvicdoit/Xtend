@@ -344,7 +344,11 @@ export async function listModels(conn: AiConnection): Promise<string[]> {
     })
     if (!res.ok) return []
     const data = (await res.json()) as { data?: { id?: unknown }[] }
-    return (data.data ?? []).map((m) => m.id).filter((id): id is string => typeof id === 'string')
+    // Gemini lists "models/gemini-…"; the name to send is without the prefix.
+    return (data.data ?? [])
+      .map((m) => m.id)
+      .filter((id): id is string => typeof id === 'string')
+      .map((id) => id.replace(/^models\//, ''))
   } catch {
     return []
   }

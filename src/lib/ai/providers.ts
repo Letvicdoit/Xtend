@@ -10,7 +10,11 @@ export type AiProvider = 'anthropic' | 'openai' | 'gemini' | 'nvidia' | 'openrou
 export type AiFeature = 'staff_helper' | 'admin_assistant'
 
 /** Model families that answer well with tools, best first (a hint, not a rule). */
-const STRONG = ['kimi-k2', 'qwen3', 'gpt-oss', 'deepseek-v3', 'llama-4', 'nemotron', 'llama-3.1-405b', 'mistral-large', 'mistral-medium']
+const STRONG = [
+  'kimi-k2', 'qwen3', 'gpt-oss', 'deepseek-v3', 'llama-4', 'nemotron', 'llama-3.1-405b', 'mistral-large', 'mistral-medium',
+  // Google Gemini: the newest first. Older ones (2.5 and before) are closed to new users one by one.
+  'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.5', 'gemini-3', 'gemini-2.5-flash-lite',
+]
 /** Not for chatting: pictures, embeddings, safety filters, speech, code-only. */
 const NOT_CHAT = /embed|rerank|guard|safety|reward|vision-only|clip|whisper|tts|asr|parakeet|retriev|-vl\b|coder|deplot|kosmos|fuyu|paligemma|neva|vila|cosmos|sdxl|flux|stable-diffusion/i
 
@@ -96,7 +100,8 @@ export const PROVIDERS: ProviderInfo[] = [
     id: 'gemini',
     label: 'Google Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    defaultModel: 'gemini-2.5-flash',
+    // gemini-2.5-flash is closed to new users (2026-12); Google names this one instead.
+    defaultModel: 'gemini-3.5-flash-lite',
     keysUrl: 'https://aistudio.google.com/app/apikey',
     // Older keys start AIza; newer ones start AQ. and contain a dot.
     keyPattern: /^[A-Za-z0-9._-]{30,}$/,

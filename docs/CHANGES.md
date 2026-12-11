@@ -49,6 +49,35 @@ the old app).
 
 ---
 
+## 2026-12-14 (Field report PDF and Gemini)
+
+### The field reports PDF is easy to read
+- **What was done:** when Ask Xtend makes the field reports file as a PDF, it
+  is now laid out as cards. Each person has their own coloured bar with how
+  many reports they filed, and each day is a card: the date and store on top,
+  the stores visited and time spent, then Sales, Stock, Competitors, Issues,
+  Notes and Documents, each with its label. Answers left empty are left out.
+  The reports are in order by person, then by date. The written summary sits
+  at the top, with page numbers at the bottom.
+- **The impact:** before, eleven columns were squeezed onto one page, so dates
+  broke in half and the text was tiny. Excel, Word and CSV downloads are
+  unchanged (still a table, now in the same order).
+- **What you need to do:** deploy the latest code, then ask Ask Xtend for the
+  field reports again and download the PDF.
+
+### Gemini works again in Ask Xtend
+- **What was done:** Google closed `gemini-2.5-flash` to new users, which is
+  why Ask Xtend said "The AI service does not know that model". Xtend now
+  starts Gemini on `gemini-3.5-flash-lite` (the one Google names), and when a
+  model is closed it tries the newest Gemini models first (before, it tried
+  older closed ones and failed).
+- **The impact:** Ask Xtend and the staff helper answer again on Gemini.
+- **What you need to do:** deploy, then on **Settings → AI keys** press
+  **Test** next to the Gemini key, choose **gemini-3.5-flash-lite** for Ask
+  Xtend under Which AI answers and press **Save**. Your saved choice is not
+  changed by the code; until you change it, Xtend swaps in a working model by
+  itself.
+
 ## 2026-12-13 (Admin: Google limit and folding sections)
 
 ### The "Install the new Xtend app" screen says which version you have
