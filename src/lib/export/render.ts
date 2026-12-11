@@ -2,6 +2,7 @@ import 'server-only'
 import { ApiError } from '@/lib/auth'
 import { csvCell } from '@/lib/export/formats'
 import { XPEL_LOGO_PNG, XPEL_LOGO_RATIO } from '@/lib/export/brand-logo'
+import type { CardLayout } from '@/lib/export/cards-pdf'
 
 export interface ExportRow {
   values: string[]
@@ -28,6 +29,8 @@ export interface Sheet {
   logo?: boolean
   /** Wrap long cells over several lines in the PDF instead of cutting them. */
   wrap?: boolean
+  /** The PDF as cards (a person's section, a card per row) instead of a wide table. */
+  cards?: CardLayout
   sheetName: string
   columns: readonly string[]
   rows: ExportRow[]
@@ -66,8 +69,13 @@ export async function renderExport(format: string, sheet: Sheet) {
       return await xlsx(sheet)
     case 'docx':
       return await docx(sheet)
-    case 'pdf':
+    case 'pdf': {
+      if (sheet.cards) {
+        const { cardsPdf } = await import('@/lib/export/cards-pdf')
+        return await cardsPdf({ ...sheet, cards: sheet.cards })
+      }
       return await pdf(sheet)
+    }
     case 'csv':
       return csv(sheet)
     default:

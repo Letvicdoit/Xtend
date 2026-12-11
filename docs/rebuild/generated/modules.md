@@ -642,6 +642,16 @@ Word file does not depend on the public folder being deployed with it.
 
 Exports: `XPEL_LOGO_PNG`, `XPEL_LOGO_RATIO`
 
+## `src/lib/export/cards-pdf.ts`
+
+A sheet as a readable PDF of cards, for reports whose table would need too
+many columns for a page (the field reports): the people one after another,
+a card for each row with its labelled answers underneath, empty answers
+left out. A4 portrait, the Xpel logo on top, page numbers at the foot.
+Excel, Word and CSV still get the plain table.
+
+Exports: `CardLayout`, `prettyDate`, `cardsPdf`
+
 ## `src/lib/export/data.ts`
 
 RLS decides the rows. The filter only narrows what the caller may see.
