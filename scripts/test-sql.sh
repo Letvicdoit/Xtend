@@ -148,5 +148,6 @@ run supabase/migrations/0126_store_requests_google.sql
 run supabase/migrations/0127_store_request_manage.sql
 run supabase/migrations/0128_google_limit_setting.sql
 run supabase/migrations/0129_store_answer_banner.sql
+run supabase/migrations/0130_reset_alerts_integrity.sql
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql 2>&1 | grep -E 'NOTICE|ERROR' | sed 's/^psql:[^ ]*: //'
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_counts.sql 2>&1 | grep -E 'NOTICE|ERROR|PASSED' | sed 's/^psql:[^ ]*: //'

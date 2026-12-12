@@ -10,6 +10,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-14: Alerts and Integrity can be reset on their own
+
+**What was done.** On System → Reset there are now two new boxes, **Alerts** and **Integrity**, so you can clear just those without wiping clock-ins. Alerts = location alerts and the "location was off" spells. Integrity = integrity flags, phone reports, photo checks and phone signals. Ticking **Clock-ins and locations** (or Staff accounts) still clears both, because they hang off the clock-ins. New migration 0130.
+
+**The impact.** After a test run you can clear the alert and integrity lists and keep the attendance records.
+
+**What you need to do.** Run `supabase/migrations/0130_reset_alerts_integrity.sql` in Supabase → SQL Editor, then redeploy in Dokploy. Until then the new boxes will be refused.
+
+---
+
 ## 2026-12-14: staff are told when their suggested store is approved
 
 **What was done.** When the office approves (or declines) a store a staff member suggested, the staff member already got a phone notification. Now the answer also shows on their home screen as an orange card ("Your store was approved: <store> is now on Xtend and in your stores") until they close it, and the home screen updates the moment the office answers. New migration 0129.

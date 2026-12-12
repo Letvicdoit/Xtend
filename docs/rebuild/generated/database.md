@@ -1852,12 +1852,12 @@ Policies:
 - `report_visits_snapshot(p_user uuid, p_date date)` → jsonb · definer · 0060_marketer_visits_reports.sql
 - `request_phone_check(p_user uuid)` → uuid · definer · 0026_phone_evidence.sql
 - `request_store_count(p_user_ids uuid[], p_due_date date, p_note text)` → uuid · definer · 0046_role_store_counts.sql
-- `reset_category_keys()` → text[] · 0066_test_mode_reset.sql
-- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0123_team_rules.sql
+- `reset_category_keys()` → text[] · 0130_reset_alerts_integrity.sql
+- `reset_category_tables()` → TABLE(category text, table_name text, step integer) · 0130_reset_alerts_integrity.sql
 - `reset_files_done(p_bucket text, p_names text[])` → integer · definer · 0066_test_mode_reset.sql
 - `reset_files_next(p_limit integer)` → TABLE(bucket text, name text) · definer · 0066_test_mode_reset.sql
 - `reset_files_pending()` → integer · definer · 0066_test_mode_reset.sql
-- `reset_resolve_categories(p_categories text[])` → text[] · 0066_test_mode_reset.sql
+- `reset_resolve_categories(p_categories text[])` → text[] · 0130_reset_alerts_integrity.sql
 - `reset_staff_tables()` → text[] · 0066_test_mode_reset.sql
 - `reset_test_data(p_actor uuid, p_categories text[])` → jsonb · definer · 0091_visit_checkout_photo.sql
 - `resolve_alert(p_alert_id uuid, p_note text)` → void · definer · 0124_supervisor_resolves_alerts.sql
