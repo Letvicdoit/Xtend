@@ -8568,5 +8568,24 @@ begin
     if sqlerrm <> 'googlelimit-0128-done' then raise; end if;
   end;
 
+  -- 0129: staff see the answer to a store they suggested. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      rid uuid;
+    begin
+      insert into public.store_requests (user_id, name, address, lat, lng, status, decided_at, decided_by)
+        values (staff, 'Banner Test Store', 'Lagos', 6.5, 3.4, 'approved', now(), boss_id) returning id into rid;
+      perform act_as(staff);
+      perform assert((select count(*) from public.my_store_answers() where name = 'Banner Test Store') = 1, 'store answer 0129: shown after approval');
+      perform public.mark_store_answers_seen();
+      perform assert((select count(*) from public.my_store_answers() where name = 'Banner Test Store') = 0, 'store answer 0129: gone once dismissed');
+      raise exception 'storeanswer-0129-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'storeanswer-0129-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

@@ -2809,6 +2809,12 @@ allocated, it tells them to ask the admin for one: no clock-in until then.
 
 Exports: `StartStore`, `StartStoreSheet`
 
+## `src/components/field/store-answer-banner.tsx`
+
+Tells staff their suggested store was approved (or not added) until they close it (0129).
+
+Exports: `StoreAnswer`, `StoreAnswerBanner`
+
 ## `src/components/field/store-count-form.tsx`
 
 The rule the server applies to a typed product name.

@@ -71,7 +71,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       <>
         Only the office can add stores to your list. Message them the store&apos;s name and its Google Maps link (open
         the store in Google Maps, tap <Ui>Share</Ui>, copy the link). Until it is added, start your day at one of your
-        own stores.
+        own stores. If you suggested the store yourself in Xtend, you will be told on your home screen when the office
+        has approved it.
       </>
     ),
   },
