@@ -4637,6 +4637,21 @@ $$;
 
 
 --
+-- Name: mark_store_answers_seen(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_store_answers_seen() RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  update public.store_requests
+     set answer_seen_at = now()
+   where user_id = auth.uid() and answer_seen_at is null
+     and status in ('approved', 'rejected')
+$$;
+
+
+--
 -- Name: may_correct_field(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5424,6 +5439,25 @@ CREATE FUNCTION public.my_staff() RETURNS SETOF public.profiles
   select p.* from public.profiles p
   where public.is_admin() or public.supervises_user(p.id) or public.hr_sees(p.id) or p.id = auth.uid()
   order by p.full_name;
+$$;
+
+
+--
+-- Name: my_store_answers(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.my_store_answers() RETURNS TABLE(id uuid, name text, status text, decision_note text, decided_at timestamp with time zone)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select r.id, r.name, r.status, r.decision_note, r.decided_at
+    from public.store_requests r
+   where r.user_id = auth.uid()
+     and r.status in ('approved', 'rejected')
+     and r.answer_seen_at is null
+     and r.decided_at > now() - interval '14 days'
+   order by r.decided_at desc
+   limit 10
 $$;
 
 
@@ -13740,6 +13774,7 @@ CREATE TABLE public.store_requests (
     google_lat double precision,
     google_lng double precision,
     google_distance_m integer,
+    answer_seen_at timestamp with time zone,
     CONSTRAINT store_requests_address_check CHECK (((length(address) >= 3) AND (length(address) <= 400))),
     CONSTRAINT store_requests_check CHECK ((public.text_is_clean(name) AND public.text_is_clean(address))),
     CONSTRAINT store_requests_decision_note_check CHECK (((decision_note IS NULL) OR (length(decision_note) <= 400))),
@@ -16059,6 +16094,13 @@ CREATE TRIGGER realtime_broadcast AFTER INSERT ON public.messages FOR EACH ROW E
 --
 
 CREATE TRIGGER realtime_broadcast AFTER INSERT OR DELETE OR UPDATE ON public.notification_deliveries FOR EACH ROW EXECUTE FUNCTION public.realtime_notify_field_owner();
+
+
+--
+-- Name: store_requests realtime_broadcast; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER realtime_broadcast AFTER INSERT OR DELETE OR UPDATE ON public.store_requests FOR EACH ROW EXECUTE FUNCTION public.realtime_notify_field_owner();
 
 
 --
@@ -20052,6 +20094,14 @@ GRANT ALL ON FUNCTION public.mark_notifications_read() TO service_role;
 
 
 --
+-- Name: FUNCTION mark_store_answers_seen(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_store_answers_seen() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_store_answers_seen() TO authenticated;
+
+
+--
 -- Name: FUNCTION may_correct_field(p_user uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20224,6 +20274,14 @@ GRANT ALL ON FUNCTION public.my_sign_in_keys() TO service_role;
 REVOKE ALL ON FUNCTION public.my_staff() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.my_staff() TO authenticated;
 GRANT ALL ON FUNCTION public.my_staff() TO service_role;
+
+
+--
+-- Name: FUNCTION my_store_answers(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.my_store_answers() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.my_store_answers() TO authenticated;
 
 
 --

@@ -1028,6 +1028,7 @@ Policies:
 | google_lat | double precision(float8) | yes |  |
 | google_lng | double precision(float8) | yes |  |
 | google_distance_m | integer(int4) | yes |  |
+| answer_seen_at | timestamp with time zone(timestamptz) | yes |  |
 
 Policies:
 - `store_requests_read` SELECT to authenticated: using `((user_id = auth.uid()) OR is_admin() OR supervises_user(user_id))`
@@ -1712,6 +1713,7 @@ Policies:
 - `locked_accounts()` → TABLE(user_id uuid, locked_until timestamp with time zone, whole_account boolean) · definer · 0077_sign_in_lockout.sql
 - `log_location_block(p_reason text, p_accuracy_m double precision)` → uuid · definer · 0118_no_location_alert.sql
 - `mark_notifications_read()` → integer · definer · 0006_push_notifications.sql
+- `mark_store_answers_seen()` → void · definer · 0129_store_answer_banner.sql
 - `may_correct_field(p_user uuid)` → boolean · definer · 0090_field_corrections.sql
 - `message_file_readable(p_name text)` → boolean · definer · 0079_security_fixes.sql
 - `message_inbox()` → TABLE(staff_id uuid, full_name text, role user_role, outlet_name text, supervisor_name text, last_message_at timestamp with time zone, last_body text, last_from_staff boolean, unread integer) · definer · 0075_message_attachments.sql
@@ -1734,6 +1736,7 @@ Policies:
 - `my_required_app_builds()` → TABLE(android integer, ios integer) · definer · 0113_force_app_update.sql
 - `my_sign_in_keys()` → TABLE(id uuid, kind text, label text, created_at timestamp with time zone, last_used_at timestamp with time zone) · definer · 0089_quick_sign_in.sql
 - `my_staff()` → SETOF profiles · definer · 0072_hr_role.sql
+- `my_store_answers()` → TABLE(id uuid, name text, status text, decision_note text, decided_at timestamp with time zone) · definer · 0129_store_answer_banner.sql
 - `my_store_visits()` → SETOF store_visit_detail · definer · 0016_visits_without_allocation.sql
 - `my_supervisor()` → TABLE(id uuid, full_name text, avatar_path text) · definer · 0076_my_supervisor.sql
 - `my_supervisor_name()` → text · definer · 0073_messages.sql
@@ -2021,6 +2024,7 @@ Policies:
 - `reports`: `trg_reports_place_due_guard` — BEFORE INSERT ON public.reports FOR EACH ROW EXECUTE FUNCTION place_due_guard()
 - `reports`: `trg_reports_touch` — BEFORE UPDATE ON public.reports FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
 - `store_counts`: `trg_store_counts_place_due_guard` — BEFORE INSERT ON public.store_counts FOR EACH ROW EXECUTE FUNCTION place_due_guard()
+- `store_requests`: `realtime_broadcast` — AFTER INSERT OR DELETE OR UPDATE ON public.store_requests FOR EACH ROW EXECUTE FUNCTION realtime_notify_field_owner()
 - `store_visits`: `realtime_broadcast` — AFTER INSERT OR DELETE OR UPDATE ON public.store_visits FOR EACH ROW EXECUTE FUNCTION realtime_notify_field_owner()
 - `store_visits`: `trg_store_visit_alert` — AFTER INSERT ON public.store_visits FOR EACH ROW EXECUTE FUNCTION store_visit_alert()
 - `store_visits`: `trg_store_visit_enforce` — BEFORE INSERT ON public.store_visits FOR EACH ROW EXECUTE FUNCTION store_visit_enforce()

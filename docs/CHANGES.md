@@ -10,6 +10,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-14: staff are told when their suggested store is approved
+
+**What was done.** When the office approves (or declines) a store a staff member suggested, the staff member already got a phone notification. Now the answer also shows on their home screen as an orange card ("Your store was approved: <store> is now on Xtend and in your stores") until they close it, and the home screen updates the moment the office answers. New migration 0129.
+
+**The impact.** A phone notification can miss (notifications off, app open, no signal). The card means nobody is left wondering whether their store was added.
+
+**What you need to do.** Paste `supabase/migrations/0129_store_answer_banner.sql` in Supabase → SQL Editor and run it, then redeploy in Dokploy. Until then the card simply does not show.
+
+---
+
 ## Waiting on you
 
 These are things only you can do. Tick them off as you go. (Claude cannot see
