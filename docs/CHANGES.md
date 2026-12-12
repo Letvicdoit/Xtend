@@ -69,6 +69,19 @@ the old app).
 
 ---
 
+## 2026-12-12 (Rough location clears by itself)
+
+### "Location required" no longer sticks when the phone is only rough
+- **What was done:** when the phone's location is too rough (for example
+  "accurate to 200 m", common indoors or just after unlocking), Xtend now keeps
+  reading quietly every 20 seconds and clears the block by itself once it is
+  100 m or better. The card says "Waiting for a sharper location" and the
+  button says **Try again**, not **Allow location** (permission was already
+  given; some phones wrongly report it as not asked yet).
+- **The impact:** staff who have allowed location are no longer told to allow
+  it again, and do not have to keep tapping.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-14 (The app refreshes itself)
 
 ### The dashboard and the app keep themselves up to date
