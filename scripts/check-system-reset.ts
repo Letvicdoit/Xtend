@@ -97,16 +97,17 @@ const sql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0066_t
 // added app_update_notices to notifications; 0090 field_corrections to
 // clock-ins; 0099 visit_checkout_reminders to store visits; 0115
 // location_off_spells to clock-ins; 0121 store_requests to stores; 0123 supervisor_team_rules to teams).
-const tablesSql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0123_team_rules.sql'), 'utf8')
+const tablesSql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0130_reset_alerts_integrity.sql'), 'utf8')
   .replace(/\r\n/g, '\n')
   .split('create or replace function public.reset_category_tables()')[1]
+  .split('create or replace function public.reset_resolve_categories')[0]
 const fromSql = new Map<string, string>()
 for (const m of tablesSql.matchAll(/'([a-z_]+):([a-z_]+)'/g)) fromSql.set(m[2], m[1])
 check(fromSql.size === wipeTables.length, 'the database lists the same number of tables', fromSql.size)
 check(RESET_CATEGORIES.filter((c) => c.key !== 'staff').every((c) => c.tables.every((t) => fromSql.get(t) === c.key)),
   'and puts each in the same category as this page',
   [...fromSql].filter(([t, c]) => RESET_CATEGORIES.find((x) => x.tables.includes(t))?.key !== c))
-const keysSql = sql.match(/select array\[([^\]]+)\];\n\$\$;\n\ncreate or replace function public\.reset_category_tables/)
+const keysSql = readFileSync(join(__dirname, '..', 'supabase', 'migrations', '0130_reset_alerts_integrity.sql'), 'utf8').replace(/\r\n/g, '\n').match(/select array\[([^\]]+)\];\n\$\$;\n\ncreate or replace function public\.reset_category_tables/)
 check(Boolean(keysSql) && same(keysSql![1].match(/'([a-z_]+)'/g)!.map((s) => s.slice(1, -1)), RESET_KEYS),
   'the categories are in the database’s order')
 check(same(sql.match(/reset_staff_tables\(\)[\s\S]*?array\[([^\]]+)\]/)![1].match(/'([a-z_]+)'/g)!.map((s) => s.slice(1, -1)), staffTables),
@@ -114,7 +115,10 @@ check(same(sql.match(/reset_staff_tables\(\)[\s\S]*?array\[([^\]]+)\]/)![1].matc
 
 // --- What a choice clears.
 check(same(resolveCategories(['support']), ['support']), 'one category on its own')
-check(same(resolveCategories(['staff']), ['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff']),
+check(same(resolveCategories(['alerts']), ['alerts']) && same(resolveCategories(['integrity']), ['integrity']),
+  'alerts and integrity can be reset on their own')
+check(same(resolveCategories(['clock_ins']), ['clock_ins', 'alerts', 'integrity']), 'clock-ins bring their alerts and integrity flags')
+check(same(resolveCategories(['staff']), ['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff']),
   'staff accounts bring what they recorded')
 check(same(resolveCategories(['stores']), ['visits_places', 'stock_counts', 'xm', 'teams', 'stores']),
   'stores bring their visits, counts, X Metrics records and allocations')

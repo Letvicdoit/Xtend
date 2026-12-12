@@ -6347,11 +6347,16 @@ begin
     perform assert(public.reset_resolve_categories(array['support']) = array['support'],
       'reset: a category on its own clears just that');
     perform assert(public.reset_resolve_categories(array['staff'])
-                     = array['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff'],
+                     = array['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff'],
       'reset: staff accounts bring everything they recorded');
     perform assert(public.reset_resolve_categories(array['stores'])
                      = array['visits_places', 'stock_counts', 'xm', 'teams', 'stores'],
       'reset: stores bring their visits, counts, X Metrics records and allocations');
+    perform assert(public.reset_resolve_categories(array['alerts']) = array['alerts']
+                   and public.reset_resolve_categories(array['integrity']) = array['integrity'],
+      'reset 0130: alerts and integrity can be reset on their own');
+    perform assert(public.reset_resolve_categories(array['clock_ins']) = array['clock_ins', 'alerts', 'integrity'],
+      'reset 0130: clock-ins bring their alerts and integrity flags');
     perform assert(public.reset_resolve_categories(array['everything']) = all_keys,
       'reset: everything is every category');
     begin

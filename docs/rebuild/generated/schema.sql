@@ -8199,7 +8199,7 @@ $$;
 CREATE FUNCTION public.reset_category_keys() RETURNS text[]
     LANGUAGE sql IMMUTABLE
     AS $$
-  select array['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm', 'leave_schedules',
+  select array['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm', 'leave_schedules',
                'support', 'notifications', 'activity', 'ask', 'teams', 'stores', 'staff', 'audit'];
 $$;
 
@@ -8220,10 +8220,10 @@ CREATE FUNCTION public.reset_category_tables() RETURNS TABLE(category text, tabl
     'stock_counts:count_request_targets', 'stock_counts:count_requests', 'reports:report_files',
     'reports:report_photos', 'reports:reports', 'visits_places:place_naming_due',
     'visits_places:visit_checkout_reminders', 'visits_places:store_visits', 'clock_ins:follow_sessions',
-    'clock_ins:location_off_spells', 'clock_ins:location_alerts',
-    'clock_ins:location_pings', 'clock_ins:excuse_checks', 'clock_ins:phone_checks',
-    'clock_ins:photo_checks', 'clock_ins:device_beacons', 'clock_ins:clock_out_reminders',
-    'clock_ins:tracking_tokens', 'clock_ins:integrity_flags', 'clock_ins:field_corrections',
+    'alerts:location_off_spells', 'alerts:location_alerts',
+    'clock_ins:location_pings', 'clock_ins:excuse_checks', 'integrity:phone_checks',
+    'integrity:photo_checks', 'integrity:device_beacons', 'clock_ins:clock_out_reminders',
+    'clock_ins:tracking_tokens', 'integrity:integrity_flags', 'clock_ins:field_corrections',
     'clock_ins:attendance',
     'leave_schedules:leave_requests', 'leave_schedules:schedule_overrides',
     'leave_schedules:work_patterns', 'support:message_reads', 'support:messages',
@@ -8307,6 +8307,9 @@ begin
   end if;
   if 'stores' = any(picked) then
     picked := picked || array['visits_places', 'stock_counts', 'xm', 'teams'];
+  end if;
+  if 'clock_ins' = any(picked) then
+    picked := picked || array['alerts', 'integrity'];
   end if;
   return array(select x from unnest(keys) with ordinality u(x, n) where x = any(picked) order by n);
 end;

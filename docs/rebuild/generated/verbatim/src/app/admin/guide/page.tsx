@@ -905,12 +905,13 @@ export default async function AdminGuidePage() {
               </>,
               <>
                 <strong>Reset.</strong> On <Ui>System</Ui>, tick what to clear: <Ui>Clock-ins and locations</Ui>,{' '}
-                <Ui>Store visits</Ui>, <Ui>Daily reports</Ui>, <Ui>Stock counts and count sheets</Ui>,{' '}
+                <Ui>Alerts</Ui>, <Ui>Integrity</Ui>, <Ui>Store visits</Ui>, <Ui>Daily reports</Ui>, <Ui>Stock counts and count sheets</Ui>,{' '}
                 <Ui>X Metrics records</Ui>, <Ui>Leave and schedules</Ui>, <Ui>Support chats</Ui> (with Messages),{' '}
                 <Ui>Notifications</Ui>, <Ui>Activity log</Ui>, <Ui>Ask Xtend chats</Ui>,{' '}
                 <Ui>Teams and store allocations</Ui>, <Ui>Stores (outlets)</Ui>, <Ui>Staff accounts</Ui> or{' '}
                 <Ui>Audit log</Ui> — or <Ui>Select everything (start completely fresh)</Ui>. Some bring others
-                with them, and the page shows which: <Ui>Staff accounts</Ui> also clears everything those people
+                with them, and the page shows which: <Ui>Clock-ins and locations</Ui> also clears the alerts and integrity flags raised on them (pick <Ui>Alerts</Ui> or{' '}
+                <Ui>Integrity</Ui> alone to clear just those); <Ui>Staff accounts</Ui> also clears everything those people
                 recorded; <Ui>Stores</Ui> also clears the visits, counts, X Metrics records and allocations for
                 those stores (clock-ins and reports are kept without a store name).
               </>,
