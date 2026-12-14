@@ -36,6 +36,7 @@ marketers across Nigeria.
 
 | Who | Uses | Does |
 |---|---|---|
+| 2026-12-14 | **Export reads the form**: `ExportLink` (`src/components/admin/export-link.tsx`) copies the filter form's current values into the export URL on click; raw clock export takes only from/to/user_id/outlet_id | none |
 | 2026-12-12 | **Soft location blocks**: `useLocationGate` re-reads quietly every 20 s on `low_accuracy`/`position_unavailable`; `LocationGate` shows Try again (permission treated as granted) and "Waiting for a sharper location" on `low_accuracy` | none |
 | 2026-12-14 | **Reset: Alerts and Integrity** are their own categories (`alerts`: location_alerts, location_off_spells; `integrity`: integrity_flags, phone_checks, photo_checks, device_beacons); `clock_ins` and `staff` bring both; `RESET_CATEGORIES` and `check-system-reset.ts` read 0130 | 0130 |
 | 2026-12-14 | **Store answer card**: `store_requests.answer_seen_at`, `my_store_answers()` (approved/declined in the last 14 days, not dismissed) and `mark_store_answers_seen()`, a realtime broadcast trigger on `store_requests`; `StoreAnswerBanner` on the field home next to the messages banner. The push from `notifyUsers` is unchanged | 0129 |

@@ -66,6 +66,17 @@ the old app).
 
 ---
 
+## 2026-12-14 (Export uses the dates you picked)
+
+### Export downloads the dates in the From and To boxes
+- **What was done:** on Attendance and Analytics, Export used the dates last
+  shown on the page, so picking new dates and going straight to Export still
+  downloaded the old range (for example "Last 7 days"). Export now reads the
+  From, To and other filters as they are in the form when you click it.
+- **The impact:** pick any dates, click Export, get those dates. Pressing
+  Show first is no longer needed.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-12 (Rough location clears by itself)
 
 ### "Location required" no longer sticks when the phone is only rough

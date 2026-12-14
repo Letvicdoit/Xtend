@@ -4,6 +4,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
+import { ExportLink } from '@/components/admin/export-link'
 import { STATUS_FILTERS, WHO_FILTERS, type Preset, type StatusFilter } from '@/lib/attendance-report'
 import type { Choices, ReportFilter } from '@/lib/attendance-server'
 
@@ -15,7 +16,11 @@ export interface Download {
   /** The export route, without the format. */
   base: string
   query: string
+  /** Form fields this export reads (default: every filter on the form). */
+  fields?: string[]
 }
+
+const ALL_FIELDS = ['from', 'to', 'user_id', 'outlet_id', 'team', 'role', 'status', 'by']
 
 /**
  * The filters as a plain GET form, so the address bar holds the whole view
@@ -232,9 +237,14 @@ export function AttendanceFilters({
                 <p className="mb-1.5 font-semibold text-muted-foreground">{d.label}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {(Object.keys(FORMATS) as (keyof typeof FORMATS)[]).map((f) => (
-                    <a key={f} href={`${d.base}/${f}${d.query ? `?${d.query}` : ''}`} className={CHIP}>
+                    <ExportLink
+                      key={f}
+                      href={`${d.base}/${f}${d.query ? `?${d.query}` : ''}`}
+                      fields={d.fields ?? ALL_FIELDS}
+                      className={CHIP}
+                    >
                       {FORMATS[f]}
-                    </a>
+                    </ExportLink>
                   ))}
                 </div>
               </div>
