@@ -201,7 +201,8 @@ export default async function AdminGuidePage() {
             </li>
             <li>
               <Ui>iPhone app</Ui>: builds and uploads to TestFlight by itself once the Apple account is
-              connected (see Staff phones and the app).
+              connected (see Staff phones and the app). It is made for iPhone only; an iPad runs it in
+              iPhone size, so the App Store listing needs iPhone screenshots only.
             </li>
           </ul>
         </GuideSection>

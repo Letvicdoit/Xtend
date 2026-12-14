@@ -31,13 +31,17 @@ the live database, so it cannot tell which of these are already done.)
    for iPhone → install TestFlight → Accept → Install → sign in) before
    telling iPhone staff. The TestFlight public link is
    https://testflight.apple.com/join/aX7m5RhJ (you set it up on 2026-12-09).
-6. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
+6. **App Store resubmission**: deploy the site, choose build 1.0.143,
+   give Apple a working demo staff account (not an admin: admins need a
+   two-step code), request unlisted distribution, and reply to App Review
+   with the face-data answers.
+7. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
-7. **Try fingerprint sign-in on one Android phone and one iPhone** before
+8. **Try fingerprint sign-in on one Android phone and one iPhone** before
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-8. **Run migrations `0119_force_app_at_once.sql` and
+9. **Run migrations `0119_force_app_at_once.sql` and
    `0120_live_monitor.sql`** in the Supabase SQL editor (paste each whole
    file and run it once, 0119 first). 0120 powers the new Monitor page.
 
@@ -48,6 +52,27 @@ Android signing secrets (the app builds are signed, so updates install over
 the old app).
 
 ---
+
+## 2026-12-14 (App Store review answers)
+
+### Privacy policy explains face photos; iPhone app is iPhone-only
+- **What was done:** the privacy policy (https://www.withxtend.com/privacy)
+  has a new **Face photos** section. It says that the clock-in and store
+  selfie is the only face data, that it is sent to an AI service (Anthropic)
+  only to check that it is clear, that Xtend does no face recognition and
+  keeps no faceprint, that Face ID data never reaches Xtend, and that photos
+  are deleted after 14 days. The "Who can see it" list now says the AI service
+  receives these photos too (before, it only mentioned help-assistant
+  questions). The iPhone app is now **iPhone only** (no iPad version).
+- **The impact:** answers Apple's questions about face data (Guideline 2.1)
+  with a policy that matches what the app really does. Apple no longer asks
+  for iPad screenshots (Guideline 2.3.3), which is what they rejected. Staff
+  use phones, and an iPad can still run the iPhone version.
+- **What you need to do:** deploy the site so the new privacy text is live.
+  The next phone build (1.0.143) goes to TestFlight by itself; choose it in
+  App Store Connect before you resubmit. Then reply to Apple using the
+  answers Claude gave you, fix the demo account, and choose unlisted
+  distribution (see "Waiting on you").
 
 ## 2026-12-10 (Supervisor Attendance tools)
 

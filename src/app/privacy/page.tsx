@@ -8,7 +8,7 @@ export const metadata = {
 }
 
 /** Shown on the page; change it here when the policy changes. */
-const UPDATED = '10 December 2026'
+const UPDATED = '14 December 2026'
 
 /**
  * The privacy policy for the Xtend website and phone apps: public (no
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
                 ],
                 [
                   'Photos',
-                  'The photos you take when you clock in or out and check in or out of a store, and photos you add to reports.',
+                  'The photos you take when you clock in or out and check in or out of a store (a selfie showing your face), and photos you add to reports. See “Face photos” below.',
                 ],
                 [
                   'Work records',
@@ -94,6 +94,38 @@ export default function PrivacyPage() {
               Xtend does not use advertising, does not track you across other apps or websites, and
               does not sell your information.
             </p>
+          </Section>
+
+          <Section title="Face photos">
+            <p>
+              When you clock in or out, or check in or out of a store, Xtend asks you to take a
+              selfie. Apart from a profile photo you choose to add, this is the only face data Xtend collects: the photo itself.
+            </p>
+            <List
+              items={[
+                [
+                  'What it is used for',
+                  'To show that you were at work when you clocked in or visited a store. Your supervisor and the company’s administrators can look at it with your attendance record.',
+                ],
+                [
+                  'Automatic photo check',
+                  'When the photo is taken, it is sent to an AI service provider (Anthropic) to check that it is clear and shows a real person, so a blurred or unusable photo can be retaken. It only answers whether the photo is usable; it does not identify who you are.',
+                ],
+                [
+                  'No face recognition',
+                  'Xtend does not use face recognition, does not create a face template, faceprint or any other biometric measurement from your photo, and does not compare your face with other photos.',
+                ],
+                [
+                  'Face ID',
+                  'If you choose to sign in with Face ID on an iPhone, your face is checked by the iPhone itself. Xtend never receives or stores any Face ID data; it is only told whether the check passed.',
+                ],
+                [
+                  'Where it is stored',
+                  'In Xtend’s own storage with your attendance record. It is not shared with anyone else, not used for advertising and not used to train AI models.',
+                ],
+                ['How long it is kept', 'Deleted automatically after 14 days.'],
+              ]}
+            />
           </Section>
 
           <Section title="Why we use it">
@@ -127,7 +159,7 @@ export default function PrivacyPage() {
                 ['Hosting and database', 'The servers and database that store Xtend’s data.'],
                 ['Maps', 'Google Maps and OpenStreetMap, to turn a location into a store name or address.'],
                 ['Notifications', 'Google (Firebase) for Android and Apple for iPhone, to deliver notifications.'],
-                ['Help assistant', 'An AI service provider, which receives the questions typed into the assistant to produce an answer.'],
+                ['AI service provider', 'Anthropic, which receives the questions typed into the help assistant to produce an answer, and the clock-in and store visit photos to check that they are clear (see “Face photos”). It processes them only to give that answer and does not use them to train its models.'],
               ]}
             />
             <p>
