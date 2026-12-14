@@ -75,7 +75,9 @@ export function LocationGate({
               <MapPinOff className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-bold">Location required</p>
+              <p className="text-sm font-bold">
+                {reason === 'low_accuracy' ? 'Waiting for a sharper location' : 'Location required'}
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">{message}</p>
             </div>
           </div>
@@ -91,7 +93,9 @@ export function LocationGate({
           )}
 
           <LocationHelp
-            permission={reason === 'permission_denied' ? 'denied' : permission}
+            // A rough reading means permission is already given (some phones
+            // still report "prompt"), so offer Try again, not Allow location.
+            permission={reason === 'permission_denied' ? 'denied' : reason === 'low_accuracy' ? 'granted' : permission}
             onRetry={onRetry}
           />
 

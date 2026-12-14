@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { join as joinPath } from 'node:path'
 import {
+  effectiveLimit,
   lookupSummary,
   metresBetween,
   parseLimit,
@@ -271,6 +272,10 @@ async function main() {
     && parseLimit('-5') === 20000 && parseLimit('2.5') === 20000 && parseLimit(' 5000 ') === 5000
     && parseLimit('0') === null && parseLimit('none') === null && parseLimit(' None ') === null,
     'GOOGLE_MONTHLY_LOOKUP_LIMIT: a whole number above zero; 0 or none is no limit; unset or anything else is 20,000')
+  check(effectiveLimit(null, undefined) === 20000 && effectiveLimit(undefined, '5000') === 5000
+    && effectiveLimit(null, 'none') === null && effectiveLimit(3000, '5000') === 3000
+    && effectiveLimit(0, '5000') === null && effectiveLimit(0, undefined) === null,
+    'the limit an admin sets on the Places page wins; not set, the server setting; 0 is no limit (0128)')
   check(withinLimit(0, null) && withinLimit(10, null) && withinLimit(4, 5) && !withinLimit(5, 5) && !withinLimit(9, 5),
     'within the limit below it; at or over it, no more Google')
   check(withinLimit(null, 5), 'a counter that cannot be read leaves Google on')

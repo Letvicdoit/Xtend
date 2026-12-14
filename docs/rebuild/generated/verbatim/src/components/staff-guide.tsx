@@ -71,7 +71,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       <>
         Only the office can add stores to your list. Message them the store&apos;s name and its Google Maps link (open
         the store in Google Maps, tap <Ui>Share</Ui>, copy the link). Until it is added, start your day at one of your
-        own stores.
+        own stores. If you suggested the store yourself in Xtend, you will be told on your home screen when the office
+        has approved it.
       </>
     ),
   },
@@ -895,6 +896,19 @@ export function StaffGuide() {
                   A new Xtend app came out and you were reminded three times. Tap <b>Get the new app</b> and install
                   it; Xtend opens again straight away. Your account and anything waiting to send are kept. Update when
                   the first reminder comes, so this never stops your work.
+                </>
+              ),
+            },
+            {
+              q: 'I just installed Xtend and it still asks me to update',
+              a: (
+                <>
+                  The screen shows which version you have and which is the newest. On an <b>iPhone</b>, open the{' '}
+                  <b>TestFlight</b> app, tap <b>Xtend</b> and tap <b>Update</b> if you see it. If it only shows{' '}
+                  <b>Open</b>, the newest version is not ready yet: try again in a few hours. On <b>Android</b>, delete
+                  the file you downloaded, download it again from the download page, and uninstall the old Xtend first
+                  if the phone says &ldquo;App not installed&rdquo;. Still stuck? Tell your supervisor the two versions
+                  you see.
                 </>
               ),
             },

@@ -6347,11 +6347,16 @@ begin
     perform assert(public.reset_resolve_categories(array['support']) = array['support'],
       'reset: a category on its own clears just that');
     perform assert(public.reset_resolve_categories(array['staff'])
-                     = array['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff'],
+                     = array['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm', 'staff'],
       'reset: staff accounts bring everything they recorded');
     perform assert(public.reset_resolve_categories(array['stores'])
                      = array['visits_places', 'stock_counts', 'xm', 'teams', 'stores'],
       'reset: stores bring their visits, counts, X Metrics records and allocations');
+    perform assert(public.reset_resolve_categories(array['alerts']) = array['alerts']
+                   and public.reset_resolve_categories(array['integrity']) = array['integrity'],
+      'reset 0130: alerts and integrity can be reset on their own');
+    perform assert(public.reset_resolve_categories(array['clock_ins']) = array['clock_ins', 'alerts', 'integrity'],
+      'reset 0130: clock-ins bring their alerts and integrity flags');
     perform assert(public.reset_resolve_categories(array['everything']) = all_keys,
       'reset: everything is every category');
     begin
@@ -8532,6 +8537,59 @@ begin
     end;
   exception when others then
     if sqlerrm <> 'storemanage-0127-done' then raise; end if;
+  end;
+
+  -- 0128: the office sets the Google monthly limit. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+    begin
+      perform assert(public.google_monthly_limit_setting() is null, 'google limit 0128: not set by default');
+      perform act_as(staff);
+      begin
+        perform public.set_google_monthly_limit(5000);
+        perform assert(false, 'google limit 0128: staff cannot set it');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'google limit 0128: staff cannot set it');
+      end;
+      perform act_as(boss_id);
+      perform public.set_google_monthly_limit(5000);
+      perform assert(public.google_monthly_limit_setting() = 5000, 'google limit 0128: an admin sets it');
+      perform assert(exists (select 1 from public.audit_log where action = 'google_limit.set' and (meta->>'limit') = '5000'), 'google limit 0128: and it is audited');
+      begin
+        perform public.set_google_monthly_limit(-1);
+        perform assert(false, 'google limit 0128: a negative number is refused');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Use a whole number%', 'google limit 0128: a negative number is refused');
+      end;
+      perform public.set_google_monthly_limit(0);
+      perform assert(public.google_monthly_limit_setting() = 0, 'google limit 0128: 0 means no limit');
+      perform public.set_google_monthly_limit(null);
+      perform assert(public.google_monthly_limit_setting() is null, 'google limit 0128: null goes back to the server setting');
+      raise exception 'googlelimit-0128-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'googlelimit-0128-done' then raise; end if;
+  end;
+
+  -- 0129: staff see the answer to a store they suggested. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      rid uuid;
+    begin
+      insert into public.store_requests (user_id, name, address, lat, lng, status, decided_at, decided_by)
+        values (staff, 'Banner Test Store', 'Lagos', 6.5, 3.4, 'approved', now(), boss_id) returning id into rid;
+      perform act_as(staff);
+      perform assert((select count(*) from public.my_store_answers() where name = 'Banner Test Store') = 1, 'store answer 0129: shown after approval');
+      perform public.mark_store_answers_seen();
+      perform assert((select count(*) from public.my_store_answers() where name = 'Banner Test Store') = 0, 'store answer 0129: gone once dismissed');
+      raise exception 'storeanswer-0129-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'storeanswer-0129-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

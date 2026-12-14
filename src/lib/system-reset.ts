@@ -9,6 +9,8 @@
 
 export type ResetCategoryKey =
   | 'clock_ins'
+  | 'alerts'
+  | 'integrity'
   | 'visits_places'
   | 'reports'
   | 'stock_counts'
@@ -41,13 +43,25 @@ export const RESET_CATEGORIES: ResetCategory[] = [
   {
     key: 'clock_ins',
     label: 'Clock-ins and locations',
-    line: 'Clock-ins and clock-outs, location trail, alerts, integrity flags, excuse checks, phone reports, clock-out reminders, live follow sessions and the office\u2019s corrections.',
+    line: 'Clock-ins and clock-outs, location trail, excuse checks, clock-out reminders, live follow sessions and the office\u2019s corrections. The alerts and integrity flags raised on them go too.',
     tables: [
-      'attendance', 'location_pings', 'location_alerts', 'location_off_spells', 'integrity_flags', 'excuse_checks', 'phone_checks',
-      'photo_checks', 'device_beacons', 'clock_out_reminders', 'tracking_tokens', 'follow_sessions',
+      'attendance', 'location_pings', 'excuse_checks', 'clock_out_reminders', 'tracking_tokens', 'follow_sessions',
       'field_corrections',
     ],
+    requires: { keys: ['alerts', 'integrity'], note: 'Clock-ins also clears the alerts and integrity flags raised on them.' },
     files: 'clock-in selfies',
+  },
+  {
+    key: 'alerts',
+    label: 'Alerts',
+    line: 'Location alerts (off site, no location, permission off) and the spells when location was switched off.',
+    tables: ['location_alerts', 'location_off_spells'],
+  },
+  {
+    key: 'integrity',
+    label: 'Integrity',
+    line: 'Integrity flags, phone reports, photo checks and phone signals.',
+    tables: ['integrity_flags', 'phone_checks', 'photo_checks', 'device_beacons'],
   },
   {
     key: 'visits_places',
@@ -132,8 +146,8 @@ export const RESET_CATEGORIES: ResetCategory[] = [
     line: 'Every account that is not an admin: supervisors, merchandisers, marketers and added roles, with their sign-ins and profile photos.',
     tables: ['profiles', 'push_subscriptions', 'app_installs', 'staff_temp_passwords'],
     requires: {
-      keys: ['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm'],
-      note: 'Staff accounts also clears everything they recorded: clock-ins, visits, reports, counts and X Metrics records. Their leave, support chats, notifications, activity and Ask Xtend chats go with them.',
+      keys: ['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm'],
+      note: 'Staff accounts also clears everything they recorded: clock-ins, alerts, integrity flags, visits, reports, counts and X Metrics records. Their leave, support chats, notifications, activity and Ask Xtend chats go with them.',
     },
     files: 'everything in their folders, including profile photos',
   },

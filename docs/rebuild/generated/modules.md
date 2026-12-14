@@ -197,7 +197,7 @@ Two kinds of update:
     installing. Only needed when something native changed, such as the
     shift tracker. An admin can set the lowest build still allowed.
 
-Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`
+Exports: `ReleaseNote`, `VersionInfo`, `UpdateLevel`, `UpdateState`, `buildNumber`, `decideUpdate`, `NOTES_FRESH_DAYS`, `shouldShowNotes`, `lowestAllowed`, `InstallStatus`, `installStatus`, `requiredBuild`, `atOnceApplies`, `versionLine`, `AUTO_APPLY_IDLE_MS`, `AUTO_APPLY_COOLDOWN_MS`, `shouldAutoApplySite`
 
 ## `src/lib/assistant-action-types.ts`
 
@@ -642,6 +642,16 @@ Word file does not depend on the public folder being deployed with it.
 
 Exports: `XPEL_LOGO_PNG`, `XPEL_LOGO_RATIO`
 
+## `src/lib/export/cards-pdf.ts`
+
+A sheet as a readable PDF of cards, for reports whose table would need too
+many columns for a page (the field reports): the people one after another,
+a card for each row with its labelled answers underneath, empty answers
+left out. A4 portrait, the Xpel logo on top, page numbers at the foot.
+Excel, Word and CSV still get the plain table.
+
+Exports: `CardLayout`, `prettyDate`, `cardsPdf`
+
 ## `src/lib/export/data.ts`
 
 RLS decides the rows. The filter only narrows what the caller may see.
@@ -913,6 +923,15 @@ server route (the service role, with the tracking token) or the person's
 own session (the app's in-app alarm).
 
 Exports: `loadLeaveWatch`
+
+## `src/lib/live-refresh.ts`
+
+Which dashboard pages refresh their data by themselves (LiveRefresh), and
+how often. Pure, so scripts/check-live-refresh.ts can test it. Left out:
+pages that already update themselves (monitor, messages, support,
+tracking), and pages with long forms or maps.
+
+Exports: `LIVE_REFRESH_MS`, `liveRefreshApplies`
 
 ## `src/lib/location-diagnosis.ts`
 
@@ -1340,7 +1359,7 @@ fewer shop names.
 
 What a map finds is learned, so the next lookup there stops at 3 or 4.
 
-Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
+Exports: `PlaceSource`, `ResolvedPlace`, `MapOrder`, `parseMapOrder`, `OutletAnchor`, `LookupAnswer`, `GoogleCall`, `LookupCount`, `OWN_LIST`, `GoogleAnswer`, `PlaceProviders`, `join`, `metresBetween`, `parseLimit`, `effectiveLimit`, `withinLimit`, `resolveWith`, `lookupSummary`
 
 ## `src/lib/platform.ts`
 
@@ -2073,6 +2092,15 @@ Exports: `DeleteForGoodDialog`
 
 Exports: `ExcuseTimeline`
 
+## `src/components/admin/export-link.tsx`
+
+A download link that uses what is in the filter form right now, not only
+what was last shown: someone who picks new dates and goes straight to
+Export gets those dates without pressing Show first. Only the fields the
+export understands are taken from the form (`fields`).
+
+Exports: `ExportLink`
+
 ## `src/components/admin/fold-toggle.tsx`
 
 The collapse button on a section heading (SectionTitle). Collapsing hides
@@ -2091,6 +2119,14 @@ Exports: `FoldToggle`
 What the server says about the session (follow_state, migration 0070).
 
 Exports: `FollowPerson`, `FollowStore`, `FollowLive`
+
+## `src/components/admin/google-limit-form.tsx`
+
+The office's monthly limit on paid Google place requests (migration 0128).
+`setting` is what an admin saved: null = the server's setting, 0 = no limit.
+`inForce` is the limit that applies now (null = none).
+
+Exports: `GoogleLimitForm`
 
 ## `src/components/admin/integrity-flags.tsx`
 
@@ -2131,6 +2167,18 @@ Exports: `LiveAlertFeed`
 Signed link to their profile photo (037), when they have one.
 
 Exports: `LiveLocation`, `LiveLocations`
+
+## `src/components/admin/live-refresh.tsx`
+
+Keeps the dashboard's figures and lists fresh without reloading the page:
+every minute, and the moment you come back to the tab, the page's data is
+fetched again in the background (what you have typed, opened or scrolled
+stays). It waits while you type or a pop-up is open, and while the tab is
+hidden. A small pill shows when it last updated; tap it to pause or resume
+(remembered on this device). Pages that already update themselves (the
+monitor, messages) are left alone.
+
+Exports: `LiveRefresh`
 
 ## `src/components/admin/location-off-setting.tsx`
 
@@ -2213,7 +2261,7 @@ The dashboard's page parts, in the Attendance page's look, shared by every
 page: a header with chips and actions, figure cards with a coloured icon
 and a thin bar, section headings and panels. Presentation only.
 
-Exports: `Tone`, `TONE`, `IconTile`, `PageHeader`, `Chip`, `StatCard`, `StatGrid`, `SectionTitle`, `Panel`, `EmptyState`, `TabLinks`
+Exports: `Tone`, `TONE`, `IconTile`, `PageHeader`, `Chip`, `StatCard`, `StatGrid`, `SectionTitle`, `Panel`, `FilterPanel`, `EmptyState`, `TabLinks`
 
 ## `src/components/admin/phone-check.tsx`
 
@@ -2769,6 +2817,12 @@ they are at. Clocking in there checks them in there too. With no stores
 allocated, it tells them to ask the admin for one: no clock-in until then.
 
 Exports: `StartStore`, `StartStoreSheet`
+
+## `src/components/field/store-answer-banner.tsx`
+
+Tells staff their suggested store was approved (or not added) until they close it (0129).
+
+Exports: `StoreAnswer`, `StoreAnswerBanner`
 
 ## `src/components/field/store-count-form.tsx`
 

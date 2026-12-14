@@ -4094,6 +4094,18 @@ $$;
 
 
 --
+-- Name: google_monthly_limit_setting(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.google_monthly_limit_setting() RETURNS integer
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select (select s.google_monthly_limit from public.system_settings s where s.id)
+$$;
+
+
+--
 -- Name: google_spot_distance(uuid, double precision, double precision); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4621,6 +4633,21 @@ begin
   get diagnostics n = row_count;
   return n;
 end;
+$$;
+
+
+--
+-- Name: mark_store_answers_seen(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_store_answers_seen() RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  update public.store_requests
+     set answer_seen_at = now()
+   where user_id = auth.uid() and answer_seen_at is null
+     and status in ('approved', 'rejected')
 $$;
 
 
@@ -5412,6 +5439,25 @@ CREATE FUNCTION public.my_staff() RETURNS SETOF public.profiles
   select p.* from public.profiles p
   where public.is_admin() or public.supervises_user(p.id) or public.hr_sees(p.id) or p.id = auth.uid()
   order by p.full_name;
+$$;
+
+
+--
+-- Name: my_store_answers(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.my_store_answers() RETURNS TABLE(id uuid, name text, status text, decision_note text, decided_at timestamp with time zone)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select r.id, r.name, r.status, r.decision_note, r.decided_at
+    from public.store_requests r
+   where r.user_id = auth.uid()
+     and r.status in ('approved', 'rejected')
+     and r.answer_seen_at is null
+     and r.decided_at > now() - interval '14 days'
+   order by r.decided_at desc
+   limit 10
 $$;
 
 
@@ -8153,7 +8199,7 @@ $$;
 CREATE FUNCTION public.reset_category_keys() RETURNS text[]
     LANGUAGE sql IMMUTABLE
     AS $$
-  select array['clock_ins', 'visits_places', 'reports', 'stock_counts', 'xm', 'leave_schedules',
+  select array['clock_ins', 'alerts', 'integrity', 'visits_places', 'reports', 'stock_counts', 'xm', 'leave_schedules',
                'support', 'notifications', 'activity', 'ask', 'teams', 'stores', 'staff', 'audit'];
 $$;
 
@@ -8174,10 +8220,10 @@ CREATE FUNCTION public.reset_category_tables() RETURNS TABLE(category text, tabl
     'stock_counts:count_request_targets', 'stock_counts:count_requests', 'reports:report_files',
     'reports:report_photos', 'reports:reports', 'visits_places:place_naming_due',
     'visits_places:visit_checkout_reminders', 'visits_places:store_visits', 'clock_ins:follow_sessions',
-    'clock_ins:location_off_spells', 'clock_ins:location_alerts',
-    'clock_ins:location_pings', 'clock_ins:excuse_checks', 'clock_ins:phone_checks',
-    'clock_ins:photo_checks', 'clock_ins:device_beacons', 'clock_ins:clock_out_reminders',
-    'clock_ins:tracking_tokens', 'clock_ins:integrity_flags', 'clock_ins:field_corrections',
+    'alerts:location_off_spells', 'alerts:location_alerts',
+    'clock_ins:location_pings', 'clock_ins:excuse_checks', 'integrity:phone_checks',
+    'integrity:photo_checks', 'integrity:device_beacons', 'clock_ins:clock_out_reminders',
+    'clock_ins:tracking_tokens', 'integrity:integrity_flags', 'clock_ins:field_corrections',
     'clock_ins:attendance',
     'leave_schedules:leave_requests', 'leave_schedules:schedule_overrides',
     'leave_schedules:work_patterns', 'support:message_reads', 'support:messages',
@@ -8261,6 +8307,9 @@ begin
   end if;
   if 'stores' = any(picked) then
     picked := picked || array['visits_places', 'stock_counts', 'xm', 'teams'];
+  end if;
+  if 'clock_ins' = any(picked) then
+    picked := picked || array['alerts', 'integrity'];
   end if;
   return array(select x from unnest(keys) with ordinality u(x, n) where x = any(picked) order by n);
 end;
@@ -9259,6 +9308,28 @@ begin
   update public.system_settings
      set force_old_app = p_on, force_app_after_hours = p_hours, updated_at = now()
    where id;
+end;
+$$;
+
+
+--
+-- Name: set_google_monthly_limit(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_google_monthly_limit(p_limit integer) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_limit is not null and (p_limit < 0 or p_limit > 100000000) then
+    raise exception 'Use a whole number from 0 (no limit) upwards';
+  end if;
+  update public.system_settings set google_monthly_limit = p_limit, updated_at = now() where id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'google_limit.set', 'system_settings', null, jsonb_build_object('limit', p_limit));
 end;
 $$;
 
@@ -12270,8 +12341,10 @@ CREATE TABLE public.system_settings (
     force_app_at_once boolean DEFAULT true NOT NULL,
     store_requests_on boolean DEFAULT true NOT NULL,
     leave_alarm_on boolean DEFAULT true NOT NULL,
+    google_monthly_limit integer,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
+    CONSTRAINT system_settings_google_monthly_limit_check CHECK (((google_monthly_limit IS NULL) OR (google_monthly_limit >= 0))),
     CONSTRAINT system_settings_id_check CHECK (id),
     CONSTRAINT system_settings_location_off_alert_minutes_check CHECK (((location_off_alert_minutes >= 0) AND (location_off_alert_minutes <= 600)))
 );
@@ -12331,6 +12404,13 @@ COMMENT ON COLUMN public.system_settings.store_requests_on IS 'On: merchandisers
 --
 
 COMMENT ON COLUMN public.system_settings.leave_alarm_on IS 'On: the phone rings and vibrates when someone leaves a store without checking out, or steps away from their store after clock-out time without clocking out (0125).';
+
+
+--
+-- Name: COLUMN system_settings.google_monthly_limit; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.google_monthly_limit IS 'Most Google place requests a month, set by an admin (0128). Null: the server setting or 20,000. 0: no limit.';
 
 
 --
@@ -13697,6 +13777,7 @@ CREATE TABLE public.store_requests (
     google_lat double precision,
     google_lng double precision,
     google_distance_m integer,
+    answer_seen_at timestamp with time zone,
     CONSTRAINT store_requests_address_check CHECK (((length(address) >= 3) AND (length(address) <= 400))),
     CONSTRAINT store_requests_check CHECK ((public.text_is_clean(name) AND public.text_is_clean(address))),
     CONSTRAINT store_requests_decision_note_check CHECK (((decision_note IS NULL) OR (length(decision_note) <= 400))),
@@ -16016,6 +16097,13 @@ CREATE TRIGGER realtime_broadcast AFTER INSERT ON public.messages FOR EACH ROW E
 --
 
 CREATE TRIGGER realtime_broadcast AFTER INSERT OR DELETE OR UPDATE ON public.notification_deliveries FOR EACH ROW EXECUTE FUNCTION public.realtime_notify_field_owner();
+
+
+--
+-- Name: store_requests realtime_broadcast; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER realtime_broadcast AFTER INSERT OR DELETE OR UPDATE ON public.store_requests FOR EACH ROW EXECUTE FUNCTION public.realtime_notify_field_owner();
 
 
 --
@@ -19826,6 +19914,15 @@ GRANT ALL ON FUNCTION public.google_calls_this_month() TO service_role;
 
 
 --
+-- Name: FUNCTION google_monthly_limit_setting(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.google_monthly_limit_setting() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.google_monthly_limit_setting() TO authenticated;
+GRANT ALL ON FUNCTION public.google_monthly_limit_setting() TO service_role;
+
+
+--
 -- Name: FUNCTION google_spot_distance(p_outlet uuid, p_lat double precision, p_lng double precision); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19997,6 +20094,14 @@ GRANT ALL ON FUNCTION public.log_location_block(p_reason text, p_accuracy_m doub
 REVOKE ALL ON FUNCTION public.mark_notifications_read() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.mark_notifications_read() TO authenticated;
 GRANT ALL ON FUNCTION public.mark_notifications_read() TO service_role;
+
+
+--
+-- Name: FUNCTION mark_store_answers_seen(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_store_answers_seen() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_store_answers_seen() TO authenticated;
 
 
 --
@@ -20172,6 +20277,14 @@ GRANT ALL ON FUNCTION public.my_sign_in_keys() TO service_role;
 REVOKE ALL ON FUNCTION public.my_staff() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.my_staff() TO authenticated;
 GRANT ALL ON FUNCTION public.my_staff() TO service_role;
+
+
+--
+-- Name: FUNCTION my_store_answers(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.my_store_answers() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.my_store_answers() TO authenticated;
 
 
 --
@@ -21102,6 +21215,14 @@ GRANT ALL ON FUNCTION public.set_force_app_at_once(p_on boolean) TO service_role
 
 REVOKE ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_force_app_update(p_on boolean, p_hours integer) TO authenticated;
+
+
+--
+-- Name: FUNCTION set_google_monthly_limit(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_google_monthly_limit(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_google_monthly_limit(p_limit integer) TO authenticated;
 
 
 --

@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildNumber, decideUpdate, installStatus, lowestAllowed, requiredBuild, shouldShowNotes, type VersionInfo } from '@/lib/app-update'
+import { AUTO_APPLY_COOLDOWN_MS, AUTO_APPLY_IDLE_MS, atOnceApplies, shouldAutoApplySite, buildNumber, decideUpdate, installStatus, lowestAllowed, requiredBuild, shouldShowNotes, versionLine, type VersionInfo } from '@/lib/app-update'
 import { lagosHour, noticeHour, updateNoticeMessage } from '@/lib/app-update-notice'
 
 let failed = 0
@@ -118,13 +118,41 @@ check(!noticeHour(new Date('2026-11-10T05:30:00Z')) && noticeHour(new Date('2026
     'the version check raises the lowest build for someone reminded three times')
   // At once (0119): the newest app is the lowest allowed while the switch is on.
   check(/rpc\('app_force_at_once'\)/.test(version) && /latest: info\.android\.latest_build,\s*atOnce: rows\.atOnce/.test(version)
-    && /latest: info\.ios\.latest_build,\s*atOnce: rows\.atOnce/.test(version),
-    'the version check requires the newest app at once when the office says so')
+    && /latest: info\.ios\.latest_build,[\s\S]*?atOnce: rows\.atOnce && atOnceApplies\('ios'\)/.test(version),
+    'the version check requires the newest app at once when the office says so (Android; iPhone only nags)')
   check(/rpc\('set_force_app_at_once'/.test(read('src/app/api/admin/updates/route.ts'))
     && /app\.force_update_at_once/.test(read('src/app/api/admin/updates/route.ts')),
     'switching "at once" goes through the database and is audited')
   check(/row\.times >= LAST_REMINDER \? 'last'/.test(read('src/lib/app-update-notices.ts')),
     'the last reminder is sent with its own words, not grouped with the others')
+}
+
+
+check(atOnceApplies('android') && !atOnceApplies('ios'), '"at once" forces Android only: TestFlight may not offer the newest iPhone build yet')
+{
+  const st = decideUpdate(info({ android: { latest_build: 61, latest_version: '1.0.61', minimum: 61, url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 58, appVersion: '1.0.58' })
+  check(versionLine(st) === 'On your phone: 1.0.58. Newest: 1.0.61.', 'the update screen says which version is installed and which is newest', versionLine(st))
+  const st2 = decideUpdate(info({ ios: { latest_build: 143, latest_version: '1.0.143', minimum: null, url: 'https://testflight.apple.com/join/x' } }), { build: 'B2', platform: 'ios', appBuild: 141 })
+  check(versionLine(st2) === 'On your phone: build 141. Newest: 1.0.143.' && st2.app === 'available', 'iPhone with no minimum is only told "ready to install"', { line: versionLine(st2), app: st2.app })
+  check(versionLine(decideUpdate(info(), { build: 'B2', platform: null, appBuild: null })) === null, 'a browser has no app version line')
+}
+
+{
+  const st = decideUpdate(info({ android: { latest_build: 143, latest_version: '1.0.143', minimum: 150, url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 143 })
+  check(st.app === 'current', 'a lowest build above the newest published one never blocks (nobody could install it)', st.app)
+  const st2 = decideUpdate(info({ android: { latest_build: 143, latest_version: '1.0.143', minimum: 150, url: '/download' } }), { build: 'B2', platform: 'android', appBuild: 140 })
+  check(st2.app === 'available', '...it only offers the newest app', st2.app)
+  const st3 = decideUpdate(info({ android: { latest_build: null, latest_version: null, minimum: 150, url: 'https://play.google.com/x' } }), { build: 'B2', platform: 'android', appBuild: 140 })
+  check(st3.app === 'required', 'an unknown newest build (a store link) still enforces the lowest build', st3.app)
+}
+
+{
+  const base = { site: 'available' as const, busy: false, idleMs: 0, justReturned: false, sinceLastAutoMs: null }
+  check(shouldAutoApplySite({ ...base, justReturned: true }), 'a waiting site update applies when the person comes back to the app')
+  check(shouldAutoApplySite({ ...base, idleMs: AUTO_APPLY_IDLE_MS }) && !shouldAutoApplySite({ ...base, idleMs: AUTO_APPLY_IDLE_MS - 1 }), '...or once the page has been left alone long enough')
+  check(!shouldAutoApplySite({ ...base, busy: true, justReturned: true, idleMs: 999999 }), '...never while typing, in a dialog or with the camera on')
+  check(!shouldAutoApplySite({ ...base, site: 'current', justReturned: true }), '...and only when there is a new version')
+  check(!shouldAutoApplySite({ ...base, justReturned: true, sinceLastAutoMs: AUTO_APPLY_COOLDOWN_MS - 1 }) && shouldAutoApplySite({ ...base, justReturned: true, sinceLastAutoMs: AUTO_APPLY_COOLDOWN_MS }), 'one automatic update at a time: no reload loops')
 }
 
 if (failed) {

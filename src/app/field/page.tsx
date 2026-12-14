@@ -4,6 +4,7 @@ import type { StartStore } from '@/components/field/start-store-sheet'
 import { FieldHome } from '@/components/field/field-home'
 import { DashboardRetry } from '@/components/field/dashboard-retry'
 import { CountDueBanner } from '@/components/field/count-due-banner'
+import { StoreAnswerBanner, type StoreAnswer } from '@/components/field/store-answer-banner'
 import { MessagesBanner } from '@/components/field/messages-banner'
 import { getCountStatus } from '@/lib/store-count-status'
 import { profileAvatarUrl } from '@/lib/avatars'
@@ -38,6 +39,7 @@ export default async function FieldPage() {
     { data: openVisits },
     { data: myStores },
     { data: earlyBlocked },
+    { data: storeAnswers },
   ] = await Promise.all([
     supabase.rpc('my_day'),
     supabase.rpc('my_store_visits'),
@@ -56,6 +58,8 @@ export default async function FieldPage() {
     myOutlets(supabase),
     // No clocking out before their time (0109); missing (not run): not held back.
     supabase.rpc('early_clock_out_blocked'),
+    // Answers to stores they suggested (0129); missing (not run): none.
+    supabase.rpc('my_store_answers'),
   ])
 
   if (error || !data) {
@@ -91,6 +95,7 @@ export default async function FieldPage() {
 
   return (
     <>
+      <StoreAnswerBanner answers={(storeAnswers ?? []) as StoreAnswer[]} />
       {((unread as number | null) ?? 0) > 0 && <MessagesBanner unread={unread as number} />}
       {countStatus.open && <CountDueBanner status={countStatus} />}
       <FieldHome

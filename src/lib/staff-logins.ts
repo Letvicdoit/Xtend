@@ -294,7 +294,7 @@ export async function buildStaffLoginDoc(staff: StaffLogin[], site: string) {
           step('android', [t('Tap '), b('Install'), t(', then open Xtend.')]),
           new Paragraph({ spacing: { before: 120, after: 60 }, children: [b('iPhone (iOS 15 or newer)')] }),
           step('iphone', [t('Tap '), b('Get it for iPhone'), t('. If asked, install '), b('TestFlight'), t(' from the App Store first.')]),
-          step('iphone', [t('Go back to the download page, tap the button again, choose '), b('Accept'), t(', then '), b('Install'), t('.')]),
+          step('iphone', [t('Do not open TestFlight yourself: it asks for a code and you have none. Go back to the download page, tap the button again, choose '), b('Accept'), t(', then '), b('Install'), t('.')]),
           step('iphone', [
             t('If the page says '),
             b('Coming soon'),

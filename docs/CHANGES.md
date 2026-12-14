@@ -10,6 +10,49 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-14 (App Store review answers)
+
+### Privacy policy explains face photos; iPhone app is iPhone-only
+- **What was done:** the privacy policy (https://www.withxtend.com/privacy)
+  has a new **Face photos** section. It says that the clock-in and store
+  selfie is the only face data, that it is sent to an AI service (Anthropic)
+  only to check that it is clear, that Xtend does no face recognition and
+  keeps no faceprint, that Face ID data never reaches Xtend, and that photos
+  are deleted after 14 days. The "Who can see it" list now says the AI service
+  receives these photos too (before, it only mentioned help-assistant
+  questions). The iPhone app is now **iPhone only** (no iPad version).
+- **The impact:** answers Apple's questions about face data (Guideline 2.1)
+  with a policy that matches what the app really does. Apple no longer asks
+  for iPad screenshots (Guideline 2.3.3), which is what they rejected. Staff
+  use phones, and an iPad can still run the iPhone version.
+- **What you need to do:** deploy the site so the new privacy text is live.
+  The next phone build (1.0.144) goes to TestFlight by itself; choose it in
+  App Store Connect before you resubmit. Then reply to Apple using the
+  answers Claude gave you, fix the demo account, and choose unlisted
+  distribution (see "Waiting on you").
+
+---
+
+## 2026-12-14: Alerts and Integrity can be reset on their own
+
+**What was done.** On System → Reset there are now two new boxes, **Alerts** and **Integrity**, so you can clear just those without wiping clock-ins. Alerts = location alerts and the "location was off" spells. Integrity = integrity flags, phone reports, photo checks and phone signals. Ticking **Clock-ins and locations** (or Staff accounts) still clears both, because they hang off the clock-ins. New migration 0130.
+
+**The impact.** After a test run you can clear the alert and integrity lists and keep the attendance records.
+
+**What you need to do.** Run `supabase/migrations/0130_reset_alerts_integrity.sql` in Supabase → SQL Editor, then redeploy in Dokploy. Until then the new boxes will be refused.
+
+---
+
+## 2026-12-14: staff are told when their suggested store is approved
+
+**What was done.** When the office approves (or declines) a store a staff member suggested, the staff member already got a phone notification. Now the answer also shows on their home screen as an orange card ("Your store was approved: <store> is now on Xtend and in your stores") until they close it, and the home screen updates the moment the office answers. New migration 0129.
+
+**The impact.** A phone notification can miss (notifications off, app open, no signal). The card means nobody is left wondering whether their store was added.
+
+**What you need to do.** Paste `supabase/migrations/0129_store_answer_banner.sql` in Supabase → SQL Editor and run it, then redeploy in Dokploy. Until then the card simply does not show.
+
+---
+
 ## Waiting on you
 
 These are things only you can do. Tick them off as you go. (Claude cannot see
@@ -31,7 +74,7 @@ the live database, so it cannot tell which of these are already done.)
    for iPhone → install TestFlight → Accept → Install → sign in) before
    telling iPhone staff. The TestFlight public link is
    https://testflight.apple.com/join/aX7m5RhJ (you set it up on 2026-12-09).
-6. **App Store resubmission**: deploy the site, choose build 1.0.143,
+6. **App Store resubmission**: deploy the site, choose build 1.0.144,
    give Apple a working demo staff account (not an admin: admins need a
    two-step code), request unlisted distribution, and reply to App Review
    with the face-data answers.
@@ -41,11 +84,8 @@ the live database, so it cannot tell which of these are already done.)
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
-9. **Run migrations `0119_force_app_at_once.sql` and
-   `0120_live_monitor.sql`** in the Supabase SQL editor (paste each whole
-   file and run it once, 0119 first). 0120 powers the new Monitor page.
 
-Done: the scheduled jobs are set up in Dokploy (you confirmed on
+Done: every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
 2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over
@@ -53,28 +93,135 @@ the old app).
 
 ---
 
-## 2026-12-14 (App Store review answers)
+## 2026-12-14 (Export uses the dates you picked)
 
-### Privacy policy explains face photos; iPhone app is iPhone-only
-- **What was done:** the privacy policy (https://www.withxtend.com/privacy)
-  has a new **Face photos** section. It says that the clock-in and store
-  selfie is the only face data, that it is sent to an AI service (Anthropic)
-  only to check that it is clear, that Xtend does no face recognition and
-  keeps no faceprint, that Face ID data never reaches Xtend, and that photos
-  are deleted after 14 days. The "Who can see it" list now says the AI service
-  receives these photos too (before, it only mentioned help-assistant
-  questions). The iPhone app is now **iPhone only** (no iPad version).
-- **The impact:** answers Apple's questions about face data (Guideline 2.1)
-  with a policy that matches what the app really does. Apple no longer asks
-  for iPad screenshots (Guideline 2.3.3), which is what they rejected. Staff
-  use phones, and an iPad can still run the iPhone version.
-- **What you need to do:** deploy the site so the new privacy text is live.
-  The next phone build (1.0.143) goes to TestFlight by itself; choose it in
-  App Store Connect before you resubmit. Then reply to Apple using the
-  answers Claude gave you, fix the demo account, and choose unlisted
-  distribution (see "Waiting on you").
+### Export downloads the dates in the From and To boxes
+- **What was done:** on Attendance and Analytics, Export used the dates last
+  shown on the page, so picking new dates and going straight to Export still
+  downloaded the old range (for example "Last 7 days"). Export now reads the
+  From, To and other filters as they are in the form when you click it.
+- **The impact:** pick any dates, click Export, get those dates. Pressing
+  Show first is no longer needed.
+- **What you need to do:** redeploy Xtend. No migration.
+
+## 2026-12-12 (Rough location clears by itself)
+
+### "Location required" no longer sticks when the phone is only rough
+- **What was done:** when the phone's location is too rough (for example
+  "accurate to 200 m", common indoors or just after unlocking), Xtend now keeps
+  reading quietly every 20 seconds and clears the block by itself once it is
+  100 m or better. The card says "Waiting for a sharper location" and the
+  button says **Try again**, not **Allow location** (permission was already
+  given; some phones wrongly report it as not asked yet).
+- **The impact:** staff who have allowed location are no longer told to allow
+  it again, and do not have to keep tapping.
+- **What you need to do:** redeploy Xtend. No migration.
+
+## 2026-12-14 (The app refreshes itself)
+
+### The dashboard and the app keep themselves up to date
+- **What was done:** two things. (1) The main dashboard pages (Overview,
+  Attendance, Visits, Alerts, Integrity, Store requests, Leave, Excuses,
+  Marketer reports, Store counts, Photos, Notifications, Analytics) now fetch
+  fresh figures in the background every minute, and straight away when you
+  come back to the tab. A small pill at the bottom-left shows "Live · updated
+  10:32"; tap it to pause. (2) When a new version of Xtend is released, the
+  app now installs it by itself: when someone comes back to the app, or leaves
+  it alone for a minute and a half, and is not typing, in a pop-up or using the
+  camera. Before, they had to press "Update now".
+- **The impact:** nobody has to reload to see new changes. Nothing typed or
+  opened is lost, and the app does not reload in the middle of a clock-in
+  selfie. Phones and the dashboard get new features within a minute or two of
+  a deploy. Updates that need a new phone app (Android or iPhone file) still
+  need the person to install it.
+- **What you need to do:** deploy the latest code. Nothing else.
+
+## 2026-12-14 (Field report PDF and Gemini)
+
+### The field reports PDF is easy to read
+- **What was done:** when Ask Xtend makes the field reports file as a PDF, it
+  is now laid out as cards. Each person has their own coloured bar with how
+  many reports they filed, and each day is a card: the date and store on top,
+  the stores visited and time spent, then Sales, Stock, Competitors, Issues,
+  Notes and Documents, each with its label. Answers left empty are left out.
+  The reports are in order by person, then by date. The written summary sits
+  at the top, with page numbers at the bottom.
+- **The impact:** before, eleven columns were squeezed onto one page, so dates
+  broke in half and the text was tiny. Excel, Word and CSV downloads are
+  unchanged (still a table, now in the same order).
+- **What you need to do:** deploy the latest code, then ask Ask Xtend for the
+  field reports again and download the PDF.
+
+### Gemini works again in Ask Xtend
+- **What was done:** Google closed `gemini-2.5-flash` to new users, which is
+  why Ask Xtend said "The AI service does not know that model". Xtend now
+  starts Gemini on `gemini-3.5-flash-lite` (the one Google names), and when a
+  model is closed it tries the newest Gemini models first (before, it tried
+  older closed ones and failed).
+- **The impact:** Ask Xtend and the staff helper answer again on Gemini.
+- **What you need to do:** deploy, then on **Settings → AI keys** press
+  **Test** next to the Gemini key, choose **gemini-3.5-flash-lite** for Ask
+  Xtend under Which AI answers and press **Save**. Your saved choice is not
+  changed by the code; until you change it, Xtend swaps in a working model by
+  itself.
+
+## 2026-12-13 (Admin: Google limit and folding sections)
+
+### The "Install the new Xtend app" screen says which version you have
+- **What was done:** the screen (and the "ready to install" bar) now shows
+  "On your phone: 1.0.138. Newest: 1.0.143." and has a "Just installed and
+  still seeing this?" help box with steps for iPhone and for Android. The
+  staff guide has the same answer. On iPhone, "install the new app at once"
+  no longer blocks people; it shows the dismissible "ready to install" bar.
+- **The impact:** this was a real bug for iPhone, not only a confusing
+  screen. "At once" makes the newest uploaded build the lowest allowed, but
+  Apple has to clear each TestFlight build before the link offers it. Someone
+  who installed straight away got an older approved build and was told to
+  update to a build they could not get. Android is unchanged: the download is
+  the exact newest file, so "at once" still applies there. Anyone who still
+  sees the screen on Android now knows to delete the old downloaded file and
+  download it again.
+- **Also fixed:** if the lowest build set on Updates (or by a server setting)
+  is higher than the newest app that exists, nobody can ever meet it, so the
+  app no longer blocks people on it: it only offers the newest app.
+- **What you need to do:** deploy the latest code. If an Android person still
+  complains, open **Updates**, find them and read their build against the
+  newest and the lowest build. If the lowest is above the newest, lower it. Also
+  leave `ANDROID_LATEST_BUILD` and `ANDROID_APK_URL` blank in Dokploy unless you
+  host the app yourself, and make sure `APP_RELEASE_REPO` names the repository
+  the mobile workflow publishes to.
+
+### Set the Google limit on the dashboard
+- **What was done:** the Places page has a new **Google monthly limit**
+  box. You type the most Google place requests a month, or press **No limit**
+  or **Use the default** (20,000). Every change is saved in the audit log.
+- **The impact:** you no longer need a server setting (and a new deploy) to
+  change what Google may cost. Once this month's requests reach the limit,
+  Xtend uses OpenStreetMap until next month, as before. A number you set here
+  wins over `GOOGLE_MONTHLY_LOOKUP_LIMIT`; until you set one, nothing changes.
+- **What you need to do:** deploy. (You ran `0128_google_limit_setting.sql` on
+  2026-12-13.)
+
+### Fold away the filters and the Places cards
+- **What was done:** the filter panels on Attendance, Analytics, Visits and
+  Marketer reports, and the cards on Places (lookups, Google limit, places
+  staff had to add), now have the same small arrow as the other sections. Tap
+  it to fold the part away or open it again.
+- **The impact:** a shorter, calmer dashboard. A folded filter panel still
+  says what dates are chosen. Each person's choice is remembered on their own
+  device.
+- **What you need to do:** deploy the latest code. Nothing else.
 
 ## 2026-12-10 (Supervisor Attendance tools)
+
+### iPhone steps warn about the TestFlight code box
+- **What was done:** the iPhone steps on the download page and in the staff
+  login sheet now say not to open TestFlight yourself, and to come back to the
+  download page and tap the button again.
+- **The impact:** after installing TestFlight, people opened it and got a
+  "Redeem Code" box with no code to enter. The page now tells them what to do,
+  so fewer iPhone staff get stuck.
+- **What you need to do:** deploy the latest code. Nothing else.
 
 ### iPhone button always shows on the download page
 - **What was done:** the download page now uses the TestFlight link

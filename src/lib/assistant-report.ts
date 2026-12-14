@@ -110,7 +110,9 @@ async function build(supabase: SupabaseClient, spec: ReportSpec): Promise<Built>
         period: period(r.from, r.to),
         columns: ['Date', 'Staff', 'Store', 'Store visits', 'Minutes in stores', 'Sales', 'Stock', 'Competitors', 'Issues', 'Notes', 'Documents'],
         weights: [1.8, 3, 3, 5, 1.6, 4, 4, 4, 4, 4, 3],
-        rows: r.reports.map((x) => [
+        rows: [...r.reports]
+          .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '') || a.date.localeCompare(b.date))
+          .map((x) => [
           x.date,
           x.name ?? '—',
           x.store ?? '—',
@@ -187,6 +189,11 @@ export async function buildReportSheet(supabase: SupabaseClient, spec: ReportSpe
       pdf: built.weights.map((w) => Math.floor((w / total) * PDF_WIDTH)),
     },
     wrap: true,
+    // Field reports have too many columns for a page: the PDF reads as cards.
+    cards:
+      spec.kind === 'field_reports'
+        ? { groupBy: 1, title: [0, 2], meta: [3, 4], fields: [5, 6, 7, 8, 9, 10] }
+        : undefined,
     fileBase: `xtend-${spec.kind.replace(/_/g, '-')}`,
   }
 }

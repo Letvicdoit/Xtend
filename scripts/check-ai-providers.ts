@@ -84,6 +84,11 @@ async function main() {
   const picks = suggestModels(['nvidia/nv-embedqa-e5-v5', 'meta/llama-guard-4-12b', 'moonshotai/kimi-k2-instruct', 'meta/llama-3.1-8b-instruct', 'openai/gpt-oss-120b', 'qwen/qwen2.5-coder-32b-instruct'])
   check(picks[0] === 'moonshotai/kimi-k2-instruct' && picks[1] === 'openai/gpt-oss-120b' && !picks.some((p) => /embed|guard|coder/.test(p)),
     'Test suggests chat models, strong tool users first, never embeddings or filters')
+  const gem = suggestModels(['gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'text-embedding-004', 'gemini-2.5-flash-lite'])
+  check(gem[0] === 'gemini-3.5-flash-lite' && gem[1] === 'gemini-3.5-flash' && !gem.includes('text-embedding-004'),
+    'Gemini: the newest models are tried first when one is retired, never embeddings')
+  check(PROVIDERS.find((p) => p.id === 'gemini')?.defaultModel === 'gemini-3.5-flash-lite', 'Gemini starts on gemini-3.5-flash-lite (2.5 flash is closed to new users)')
+  check(read('src/lib/ai/compat.ts').includes("replace(/^models\\//, '')"), 'model names listed as "models/…" are used without the prefix')
   check(read('src/app/api/admin/ai/route.ts').includes('listModels(') && read('src/app/api/admin/ai/route.ts').includes('offers now include'),
     'Test lists the models the service offers when the model is unknown or retired')
   check(!read('src/lib/ai/providers.ts').includes("defaultModel: 'meta/llama-3.3-70b-instruct'"), 'the retired NVIDIA model is no longer the default')

@@ -8,7 +8,7 @@ import { monthName, parseReportRequest, type ReportKind } from '@/lib/marketer-r
 import { chip } from '@/components/admin/visit-views'
 import { duration } from '@/lib/movement'
 import { CalendarDays, Clock3, Download, FileText, MapPin, Paperclip, Store, Users } from 'lucide-react'
-import { Chip, Panel, PageHeader, SectionTitle, StatCard, StatGrid, TabLinks } from '@/components/admin/page-kit'
+import { Chip, FilterPanel, Panel, PageHeader, SectionTitle, StatCard, StatGrid, TabLinks } from '@/components/admin/page-kit'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -97,7 +97,7 @@ export default async function MarketerReportsPage({ searchParams }: { searchPara
         />
       </StatGrid>
 
-      <section className="surface p-4 sm:p-5">
+      <FilterPanel title="Filters" note="Choose who and which days">
       <form method="get" className="space-y-3">
         {only.length > 0 && req.userId && <input type="hidden" name="user_id" value={req.userId} />}
         <TabLinks
@@ -153,7 +153,7 @@ export default async function MarketerReportsPage({ searchParams }: { searchPara
             stores, and the daily report they filed, with the names of any documents they attached.
           </p>
         </details>
-      </section>
+      </FilterPanel>
 
       {error && <Alert variant="destructive">Could not load the people: {error}</Alert>}
 

@@ -2502,7 +2502,9 @@ calculation.
 
 | Key | Label | Tables emptied | Stored files queued |
 |---|---|---|---|
-| `clock_ins` | Clock-ins and locations | attendance, location_pings, location_alerts, integrity_flags, excuse_checks, phone_checks, photo_checks, device_beacons, clock_out_reminders, tracking_tokens, follow_sessions (0070) | attendance selfie/thumb |
+| `clock_ins` | Clock-ins and locations (0130: its alerts and integrity flags go with it) | attendance, location_pings, excuse_checks, clock_out_reminders, tracking_tokens, follow_sessions (0070) | attendance selfie/thumb |
+| `alerts` | Alerts (0130) | location_alerts, location_off_spells; also cleared by `clock_ins` and `staff` | — |
+| `integrity` | Integrity (0130) | integrity_flags, phone_checks, photo_checks, device_beacons; also cleared by `clock_ins` and `staff` | — |
 | `visits_places` | Store visits | store_visits, place_naming_due (0081: never known_places) | visit selfie/thumb |
 | `reports` | Daily reports | reports, report_photos, report_files | report photos, report documents |
 | `stock_counts` | Stock counts and count sheets | store_counts, count_requests, count_request_targets, store_count_sheets | count photos, count sheets |

@@ -11,6 +11,7 @@ import {
   type TodayItem,
   type WorryItem,
 } from '@/components/admin/attendance-overview'
+import { FilterPanel } from '@/components/admin/page-kit'
 import { AttendanceFilters } from '@/components/admin/attendance-filters'
 import { AttendanceGrid } from '@/components/admin/attendance-grid'
 import { AttendanceTable, type TablePerson } from '@/components/admin/attendance-table'
@@ -151,7 +152,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
       </header>
 
-      <section className="surface p-4 sm:p-5">
+      <FilterPanel title="Filters and export" note={range}>
         <AttendanceFilters
           mode="attendance"
           filter={filter}
@@ -163,7 +164,12 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           roleHref={(role) => `?${reportQuery({ ...filter, role })}#days`}
           downloads={[
             { label: 'Download day by day', base: '/api/admin/export/attendance', query },
-            { label: 'Clock-ins and outs with photos (one row a day)', base: '/api/admin/export', query: rawQuery },
+            {
+              label: 'Clock-ins and outs with photos (one row a day)',
+              base: '/api/admin/export',
+              query: rawQuery,
+              fields: ['from', 'to', 'user_id', 'outlet_id'],
+            },
           ]}
         />
         <details className="mt-3 text-xs text-muted-foreground">
@@ -174,7 +180,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
             leave do not. Clock records cannot be changed or deleted, only corrected by the office on the day.
           </p>
         </details>
-      </section>
+      </FilterPanel>
 
       {filter.clipped && <Alert variant="info">Showing the last {MAX_RANGE_DAYS} days of the range you picked.</Alert>}
       {report.truncated && (

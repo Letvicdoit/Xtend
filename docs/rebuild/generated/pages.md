@@ -30,7 +30,7 @@ Each feature's limits, with today's answers and how many people asked.
 
 - File: `src/app/admin/analytics/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
-- Components: `ui/alert`, `ui/card`, `ui/table`, `admin/attendance-filters`, `admin/analytics-charts`
+- Components: `ui/alert`, `ui/card`, `ui/table`, `admin/page-kit`, `admin/attendance-filters`, `admin/analytics-charts`
 
 Clock-ins somebody needs before their punctuality is ranked.
 
@@ -62,7 +62,7 @@ One person, one day: everything Xtend recorded about it, on a single page.
 
 - File: `src/app/admin/attendance/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
-- Components: `ui/alert`, `admin/attendance-overview`, `admin/attendance-filters`, `admin/attendance-grid`, `admin/attendance-table`, `admin/visit-photo-list`
+- Components: `ui/alert`, `admin/attendance-overview`, `admin/page-kit`, `admin/attendance-filters`, `admin/attendance-grid`, `admin/attendance-table`, `admin/visit-photo-list`
 
 Days handed to the table at once; the download has the rest.
 
@@ -279,7 +279,7 @@ default), a column a day. A name opens that person's whole record.
 
 - File: `src/app/admin/places/page.tsx`
 - Who: ['admin']
-- Components: `admin/place-manager`, `admin/place-dues`, `admin/place-lookups`, `admin/page-kit`
+- Components: `admin/place-manager`, `admin/place-dues`, `admin/place-lookups`, `admin/google-limit-form`, `admin/page-kit`
 
 On screen: When someone clocks in or checks in somewhere no store, learned place or map can name, they must add it before they go on: standing outside, they type the name on the sign, take a photo of the building with the sign and a selfie holding one of our products, both live in the app, and the phone&apos;s GPS gives the position. Next time anyone stands there, Xtend recognis
 
@@ -504,7 +504,7 @@ Metrics. Both work offline and are sent when there is signal.
 
 - File: `src/app/field/page.tsx`
 - Who: FIELD_ROLES
-- Components: `field/start-store-sheet`, `field/field-home`, `field/dashboard-retry`, `field/count-due-banner`, `field/messages-banner`, `field/store-visits`
+- Components: `field/start-store-sheet`, `field/field-home`, `field/dashboard-retry`, `field/count-due-banner`, `field/store-answer-banner`, `field/messages-banner`, `field/store-visits`
 
 ## `/field/report` — Daily report — Xtend
 

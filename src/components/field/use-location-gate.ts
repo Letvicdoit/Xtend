@@ -101,6 +101,18 @@ export function useLocationGate() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [blocked, check])
 
+  // Too rough or no fix yet, with permission given: GPS often sharpens after
+  // a few seconds (indoors, just unlocked). Keep reading quietly every 20 s
+  // while the screen is open, so the block clears by itself.
+  const softBlock = blocked && (state.reason === 'low_accuracy' || state.reason === 'position_unavailable')
+  useEffect(() => {
+    if (!softBlock) return
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') void check(true)
+    }, 20_000)
+    return () => clearInterval(t)
+  }, [softBlock, check])
+
   // Back on the screen with an old location: read it again quietly, so a
   // clock-in straight after does not wait for the GPS.
   const ready = state.status === 'ready'

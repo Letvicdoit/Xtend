@@ -35,7 +35,7 @@ import {
 } from '@/lib/visit-review'
 import { formatLagos, lagosDateString, longDate } from '@/lib/utils'
 import { CalendarDays, CircleAlert, Clock3, MapPin, Store, Users } from 'lucide-react'
-import { Chip, EmptyState, PageHeader, SectionTitle, StatCard, StatGrid, TabLinks } from '@/components/admin/page-kit'
+import { Chip, EmptyState, FilterPanel, PageHeader, SectionTitle, StatCard, StatGrid, TabLinks } from '@/components/admin/page-kit'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Store visits — Xtend' }
@@ -132,7 +132,7 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
         }
       />
 
-      <section className="surface p-4 sm:p-5">
+      <FilterPanel title="Filters" note="Choose who, which store and which days">
         <VisitFilters filter={filter} staff={staff ?? []} outlets={outletList ?? []} teams={teams ?? null} today={today} />
         <details className="mt-3 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-semibold hover:text-foreground">How visits are read</summary>
@@ -142,7 +142,7 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
             or CSV.
           </p>
         </details>
-      </section>
+      </FilterPanel>
 
       {visitsGot.error && <Alert variant="destructive">Could not load the visits: {visitsGot.error}</Alert>}
 

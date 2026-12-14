@@ -9,7 +9,9 @@ import { BACKGROUND_HEADER } from '@/lib/zero-trust'
 import {
   buildNumber,
   decideUpdate,
+  shouldAutoApplySite,
   shouldShowNotes,
+  versionLine,
   type ReleaseNote,
   type UpdateState,
   type VersionInfo,
@@ -81,6 +83,7 @@ export function UpdateManager() {
   // The download page is where the new app comes from: never cover it.
   const onDownloadPage = (usePathname() ?? '').startsWith('/download')
   const reported = useRef<string | null>(null)
+  const lastInput = useRef(Date.now())
 
   const check = useCallback(async () => {
     if (Date.now() - lastCheck.current < 60_000) return
@@ -107,7 +110,7 @@ export function UpdateManager() {
       }
     }
 
-    const decided = decideUpdate(info, { build: MY_BUILD, platform, appBuild })
+    const decided = decideUpdate(info, { build: MY_BUILD, platform, appBuild, appVersion })
     setState(decided)
     if (decided.site === 'current' && shouldShowNotes(info.release, read('xt_seen_release'))) setNote(info.release)
 
@@ -158,6 +161,52 @@ export function UpdateManager() {
     }
   }, [check])
 
+  // A new site version waiting (not required) is applied by itself when the
+  // person comes back to the app, or leaves it alone a while, and is not in
+  // the middle of typing, a dialog or the camera. They never have to reload.
+  const site = state?.site
+  useEffect(() => {
+    if (site !== 'available') return
+    const touch = () => {
+      lastInput.current = Date.now()
+    }
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }))
+
+    const busy = () => {
+      const el = document.activeElement as HTMLElement | null
+      const typing = Boolean(el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))
+      const dialog = Boolean(document.querySelector('[aria-modal="true"]'))
+      const camera = Array.from(document.querySelectorAll('video')).some((v) => !v.paused && !v.ended)
+      return typing || dialog || camera
+    }
+    const sinceLast = () => {
+      const last = Number(read('xt_auto_site') ?? 0)
+      return last ? Date.now() - last : null
+    }
+    const apply = () => {
+      write('xt_auto_site', String(Date.now()))
+      void applySiteUpdate()
+    }
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return
+      // Give the version check a moment to confirm, then update before they start.
+      window.setTimeout(() => {
+        if (shouldAutoApplySite({ site: 'available', busy: busy(), idleMs: 0, justReturned: true, sinceLastAutoMs: sinceLast() })) apply()
+      }, 1500)
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || navigator.onLine === false) return
+      if (shouldAutoApplySite({ site: 'available', busy: busy(), idleMs: Date.now() - lastInput.current, justReturned: false, sinceLastAutoMs: sinceLast() })) apply()
+    }, 15_000)
+    document.addEventListener('visibilitychange', onReturn)
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch))
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onReturn)
+    }
+  }, [site])
+
   if (!state || onDownloadPage) return null
   const now = Date.now()
 
@@ -178,6 +227,7 @@ export function UpdateManager() {
               ? 'This version of the app is too old to keep using. Install the new one; your account and anything waiting to upload are kept.'
               : 'A required update is ready. It takes a few seconds; anything waiting to upload is kept.'}
           </p>
+          {app && versionLine(state) && <p className="text-xs font-semibold text-foreground">{versionLine(state)}</p>}
           {app ? (
             <a href={state.appUrl!} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-primary-foreground">
               <Download className="h-4 w-4" /> Get the new app
@@ -186,6 +236,26 @@ export function UpdateManager() {
             <Button className="h-11 w-full" onClick={() => void applySiteUpdate()}>
               <RefreshCw className="h-4 w-4" /> Update now
             </Button>
+          )}
+          {app && (
+            <details className="rounded-xl border border-border bg-card p-3 text-left text-xs text-muted-foreground">
+              <summary className="cursor-pointer text-sm font-semibold text-foreground">Just installed and still seeing this?</summary>
+              {state.platform === 'ios' ? (
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                  <li>Open the <b>TestFlight</b> app (not Xtend).</li>
+                  <li>Tap <b>Xtend</b>. If you see <b>Update</b>, tap it, then open Xtend again.</li>
+                  <li>If TestFlight shows only <b>Open</b>, the newest version is still being cleared by Apple. Try again in a few hours.</li>
+                  <li>Still stuck? Tell your supervisor which version it shows above.</li>
+                </ol>
+              ) : (
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                  <li>You may have installed an old copy of the file. Delete the Xtend file you downloaded.</li>
+                  <li>Tap <b>Get the new app</b> above and download it again.</li>
+                  <li>If the phone says &ldquo;App not installed&rdquo;, uninstall Xtend first (hold its icon, then Uninstall), then open the new file.</li>
+                  <li>Still stuck? Tell your supervisor which version it shows above.</li>
+                </ol>
+              )}
+            </details>
           )}
         </div>
       </div>
@@ -200,7 +270,7 @@ export function UpdateManager() {
       {state.site === 'available' && !siteSnoozed && (
         <Bar
           icon={<RefreshCw className="h-4 w-4" />}
-          text="A new version of Xtend is ready."
+          text="A new version of Xtend is ready. It updates by itself when you pause."
           action={
             <Button size="sm" variant="secondary" className="h-8" onClick={() => void applySiteUpdate()}>
               Update now
@@ -212,7 +282,7 @@ export function UpdateManager() {
       {state.site === 'current' && state.app === 'available' && !appSnoozed && (
         <Bar
           icon={<Download className="h-4 w-4" />}
-          text={`A new Xtend app${state.appVersion ? ` (${state.appVersion})` : ''} is ready to install.`}
+          text={`A new Xtend app${state.appVersion ? ` (${state.appVersion})` : ''} is ready to install.${versionLine(state) ? ` ${versionLine(state)}` : ''}`}
           action={
             <a href={state.appUrl!} className="inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-semibold text-brand-ink">
               Get it

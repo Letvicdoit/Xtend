@@ -281,6 +281,13 @@ export default async function AdminGuidePage() {
             open alerts, location coverage and everyone on shift. The tip card suggests the next thing
             worth doing. The search box at the top finds anyone on the Staff page.
           </p>
+          <p>
+            The main pages (Overview, Attendance, Visits, Alerts and others) <b>update by themselves</b> every
+            minute, and the moment you come back to the tab, so you do not need to reload. A small pill at the
+            bottom-left says <Ui>Live · updated 10:32</Ui>; tap it to pause or resume. Nothing you have typed or opened is
+            lost, and it waits while you are typing or a pop-up is open. A new version of Xtend installs itself too,
+            when you pause or come back to the app.
+          </p>
           <GuideShot src="/guide/admin-overview.png" alt="The overview page" width={2880} height={1800} caption="The overview, before anyone has clocked in" />
           <p>
             <Ui>Ask Xtend</Ui> answers plain questions about attendance, visits, stock counts, alerts,
@@ -810,8 +817,8 @@ export default async function AdminGuidePage() {
             saves the place and where it is (also when the phone was offline: the server names it when the
             clock-in arrives). Whatever is found is saved, so the next clock-in, visit or alert there is
             named from Xtend&apos;s own list, including alerts from the phone app while it is closed. Once the
-            monthly limit is reached (<Ui>GOOGLE_MONTHLY_LOOKUP_LIMIT</Ui>, 20,000 when not set; 0 or none
-            for no limit), OpenStreetMap is used until the next month.
+            monthly limit is reached (set it on <Ui>Places</Ui> under <Ui>Google monthly limit</Ui>; 20,000 when not
+            set; <Ui>No limit</Ui> turns it off), OpenStreetMap is used until the next month.
           </p>
           <p>
             <Ui>Audit log</Ui>: every change an admin or supervisor makes, with when, where they were and on
@@ -899,12 +906,13 @@ export default async function AdminGuidePage() {
               </>,
               <>
                 <strong>Reset.</strong> On <Ui>System</Ui>, tick what to clear: <Ui>Clock-ins and locations</Ui>,{' '}
-                <Ui>Store visits</Ui>, <Ui>Daily reports</Ui>, <Ui>Stock counts and count sheets</Ui>,{' '}
+                <Ui>Alerts</Ui>, <Ui>Integrity</Ui>, <Ui>Store visits</Ui>, <Ui>Daily reports</Ui>, <Ui>Stock counts and count sheets</Ui>,{' '}
                 <Ui>X Metrics records</Ui>, <Ui>Leave and schedules</Ui>, <Ui>Support chats</Ui> (with Messages),{' '}
                 <Ui>Notifications</Ui>, <Ui>Activity log</Ui>, <Ui>Ask Xtend chats</Ui>,{' '}
                 <Ui>Teams and store allocations</Ui>, <Ui>Stores (outlets)</Ui>, <Ui>Staff accounts</Ui> or{' '}
                 <Ui>Audit log</Ui> — or <Ui>Select everything (start completely fresh)</Ui>. Some bring others
-                with them, and the page shows which: <Ui>Staff accounts</Ui> also clears everything those people
+                with them, and the page shows which: <Ui>Clock-ins and locations</Ui> also clears the alerts and integrity flags raised on them (pick <Ui>Alerts</Ui> or{' '}
+                <Ui>Integrity</Ui> alone to clear just those); <Ui>Staff accounts</Ui> also clears everything those people
                 recorded; <Ui>Stores</Ui> also clears the visits, counts, X Metrics records and allocations for
                 those stores (clock-ins and reports are kept without a store name).
               </>,

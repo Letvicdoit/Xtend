@@ -114,6 +114,15 @@ export function parseLimit(value: string | undefined | null): number | null {
 }
 
 /**
+ * The limit in force: the one an admin set on the Places page (0128) wins;
+ * not set there (null), the server setting applies. 0 there means no limit.
+ */
+export function effectiveLimit(setting: number | null | undefined, envValue: string | undefined | null): number | null {
+  if (setting == null) return parseLimit(envValue)
+  return setting > 0 ? setting : null
+}
+
+/**
  * Whether this month's Google requests leave room for another lookup.
  * When the count cannot be read, Google stays on: a broken counter must
  * not stop places being named.

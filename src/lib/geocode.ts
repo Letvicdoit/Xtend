@@ -8,7 +8,7 @@ import type { GoogleStoreAnswer } from '@/lib/store-check'
 import { haversineMetres } from '@/lib/distance'
 import {
   join,
-  parseLimit,
+  effectiveLimit,
   resolveWith,
   parseMapOrder,
   withinLimit,
@@ -99,9 +99,15 @@ let warnedMonth: string | null = null
 /** Google is asked only with its key set and this month's limit not reached. */
 async function googleAllowed(): Promise<boolean> {
   if (!process.env.GOOGLE_MAPS_API_KEY) return false
-  const limit = parseLimit(process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)
-  if (limit == null) return true
   const db = serviceDb()
+  // The limit an admin set on the Places page (0128) wins over the server's setting.
+  let setting: number | null = null
+  if (db) {
+    const { data, error } = await db.rpc('google_monthly_limit_setting')
+    if (!error && data != null) setting = Number(data)
+  }
+  const limit = effectiveLimit(setting, process.env.GOOGLE_MONTHLY_LOOKUP_LIMIT)
+  if (limit == null) return true
   let used: number | null = null
   if (db) {
     const { data, error } = await db.rpc('google_calls_this_month')
