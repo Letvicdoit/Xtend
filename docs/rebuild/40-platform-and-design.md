@@ -1526,7 +1526,7 @@ after a TestFlight upload the workflow creates or updates the `ios` release (tit
 `https://apps.apple.com/…` in the notes); `IOS_LATEST_BUILD` / `IOS_APP_URL` override it. When the release cannot be read or has no link, `/download` and `/api/version` use `DEFAULT_IOS_APP_URL` (`https://testflight.apple.com/join/aX7m5RhJ`, exported by `src/lib/app-release.ts`), so the iPhone button never falls back to "Coming soon". Admins can set minimum builds
 (`app_minimum_builds`) to force an install.
 
-**`/privacy`** (`src/app/privacy/page.tsx`): public privacy policy, also the Privacy Policy URL for App Store / Play.
+**`/privacy`** (`src/app/privacy/page.tsx`): public privacy policy, also the Privacy Policy URL for App Store / Play. Sections: Who we are, What we collect, **Face photos** (the selfie is the only face data besides an optional profile photo; sent to Anthropic only for the photo check; no face recognition, template or comparison; Face ID never reaches Xtend; stored in Xtend's storage, never shared, sold or used for training; deleted after 14 days), Why we use it, Who can see it (AI service provider = Anthropic: assistant questions and clock-in/visit photos), How long we keep it, Your choices and rights, Security, Changes. The iOS App target is iPhone only (`TARGETED_DEVICE_FAMILY = 1`).
 Brand header like `/guide` ("Privacy policy", "What Xtend collects, why, who can see it and how long it is kept."),
 one card: "Last updated <UPDATED>" then sections Who we are (Xpel Beauty (Nigeria), staff only, no public sign-up),
 What we collect (account; precise location at clock/store events and from time to time while clocked in, including

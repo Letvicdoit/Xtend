@@ -2092,6 +2092,15 @@ Exports: `DeleteForGoodDialog`
 
 Exports: `ExcuseTimeline`
 
+## `src/components/admin/export-link.tsx`
+
+A download link that uses what is in the filter form right now, not only
+what was last shown: someone who picks new dates and goes straight to
+Export gets those dates without pressing Show first. Only the fields the
+export understands are taken from the form (`fields`).
+
+Exports: `ExportLink`
+
 ## `src/components/admin/fold-toggle.tsx`
 
 The collapse button on a section heading (SectionTitle). Collapsing hides
