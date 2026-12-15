@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-15: the admin can let suggested stores approve themselves
+
+**What was done.** On **Store requests** (admins), under the switch, there is a new choice: **Approve suggested stores automatically?** with three answers: *No, I answer each one* (the default, as before), *Only stores Google Maps confirmed* (approved at once and allocated to the person who sent it; anything Google could not confirm still waits for you) and *Every store they suggest*. The person is told straight away ("Approved. The store is now on Xtend and in your stores"), you get a notification that it was added automatically, and each one is recorded in the audit log. A store whose name matches one that was switched off on purpose is left waiting for you. New migration 0131.
+
+**The impact.** Staff no longer wait for the office when a store is real, and the office only handles the doubtful ones. Choose "Only stores Google Maps confirmed" if you want it quick but safe.
+
+**What you need to do.** Run `supabase/migrations/0131_store_auto_approve.sql` in Supabase → SQL Editor, then redeploy in Dokploy. Until then the choice shows a hint to run it, and nothing changes.
+
+---
+
 ## 2026-12-14: Alerts and Integrity can be reset on their own
 
 **What was done.** On System → Reset there are now two new boxes, **Alerts** and **Integrity**, so you can clear just those without wiping clock-ins. Alerts = location alerts and the "location was off" spells. Integrity = integrity flags, phone reports, photo checks and phone signals. Ticking **Clock-ins and locations** (or Staff accounts) still clears both, because they hang off the clock-ins. New migration 0130.

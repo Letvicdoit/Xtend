@@ -1,6 +1,6 @@
 import { MapPinned } from 'lucide-react'
 import { EmptyState, PageHeader, Panel } from '@/components/admin/page-kit'
-import { AnsweredCard, RequestCard, StoreRequestsSwitch, type AdminStoreRequest } from '@/components/admin/store-requests-panel'
+import { AnsweredCard, RequestCard, StoreAutoApprove, StoreRequestsSwitch, type AdminStoreRequest } from '@/components/admin/store-requests-panel'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
 
@@ -14,13 +14,15 @@ export default async function StoreRequestsPage() {
   const isAdmin = session.profile.role === 'admin'
   const supabase = await createServerSupabase()
   // The star keeps this working before 0126 adds Google's answer to each request.
-  const [{ data, error }, { data: setting }] = await Promise.all([
+  const [{ data, error }, { data: setting }, { data: autoMode }] = await Promise.all([
     supabase
       .from('store_requests')
       .select('*, user:profiles!store_requests_user_id_fkey(full_name)')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase.from('system_settings').select('store_requests_on').maybeSingle<{ store_requests_on: boolean }>(),
+    // Missing before 0131: the choice is hidden behind a hint to run it.
+    supabase.rpc('store_requests_auto_mode'),
   ])
   const rows: AdminStoreRequest[] = ((data ?? []) as unknown as Row[]).map(({ user, ...r }) => ({
     ...r,
@@ -40,6 +42,9 @@ export default async function StoreRequestsPage() {
       {isAdmin && (
         <Panel icon={MapPinned} title="Switch" note="Turn it off to stop staff sending new stores. Requests already sent can still be answered.">
           <StoreRequestsSwitch on={setting ? setting.store_requests_on : null} />
+          <div className="mt-4 border-t border-border pt-4">
+            <StoreAutoApprove mode={autoMode === 'off' || autoMode === 'google' || autoMode === 'all' ? autoMode : null} />
+          </div>
         </Panel>
       )}
 

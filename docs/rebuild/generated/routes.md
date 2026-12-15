@@ -1260,9 +1260,11 @@ Switches "staff can suggest a store" on or off (set_store_requests_on, 0121; aud
 
 ```ts
 const schema = z.object({ on: z.boolean() })
+
+const autoSchema = z.object({ auto: z.enum(['off', 'google', 'all']) })
 ```
 
-- Database functions: `set_store_requests_on`
+- Database functions: `set_store_requests_auto`, `set_store_requests_on`
 
 ## `POST /api/admin/support/[id]/reply`
 
@@ -2450,7 +2452,7 @@ const schema = z.object({
 })
 ```
 
-- Database functions: `store_requests_enabled`, `submit_store_request_vetted`, `submit_store_request`
+- Database functions: `store_requests_enabled`, `submit_store_request_vetted`, `submit_store_request`, `auto_approve_store_request`
 
 ## `POST /api/support/[id]/message`
 

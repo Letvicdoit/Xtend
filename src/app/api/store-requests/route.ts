@@ -9,7 +9,7 @@ import { askGoogleAboutStore } from '@/lib/geocode'
 import { vetRefusal, vetStoreRequest } from '@/lib/store-check'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { logProblem } from '@/lib/log'
-import { notifyWatchers } from '@/lib/notify'
+import { notifyUsers, notifyWatchers } from '@/lib/notify'
 
 export const maxDuration = 30
 
@@ -105,6 +105,31 @@ export async function POST(request: Request) {
       }))
     }
     if (error || !id) return Response.json({ error: dbErrorMessage(error) }, { status: 400 })
+
+    // The office may have let stores approve themselves (0131). Missing (not run) or off: it waits.
+    let auto: { approved?: boolean; already_added?: boolean } = {}
+    try {
+      const { data } = await createAdminSupabase().rpc('auto_approve_store_request', { p_id: id })
+      auto = (data ?? {}) as typeof auto
+    } catch (error) {
+      logProblem('store request auto approval failed', error)
+    }
+    if (auto.approved) {
+      await notifyUsers([session.userId], {
+        title: 'Your store was approved',
+        body: `${name} is now on Xtend and in your stores.`,
+        url: '/field/store-request',
+        detail: { kind: 'store_request_answer', request_id: id, automatic: true },
+      })
+      await notifyWatchers({
+        subjectId: session.userId,
+        title: `${name} was added automatically`,
+        body: `${session.profile.full_name} suggested it and Xtend approved it, as you have set. Open Store requests to see it.`,
+        url: '/admin/store-requests',
+        detail: { kind: 'store_request_auto', request_id: id },
+      })
+      return Response.json({ id, checked_by_google: status === 'confirmed', approved: true }, { status: 201 })
+    }
 
     await notifyWatchers({
       subjectId: session.userId,
