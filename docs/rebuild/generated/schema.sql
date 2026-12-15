@@ -1581,6 +1581,64 @@ $$;
 
 
 --
+-- Name: auto_approve_store_request(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.auto_approve_store_request(p_id uuid) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  mode text := public.store_requests_auto_mode();
+  r public.store_requests;
+  existing public.outlets;
+  oid uuid;
+  was boolean := false;
+begin
+  if mode = 'off' then
+    return jsonb_build_object('approved', false);
+  end if;
+  select * into r from public.store_requests where id = p_id for update;
+  if r.id is null or r.status <> 'pending' then
+    return jsonb_build_object('approved', false);
+  end if;
+  if mode = 'google' and r.google_status <> 'confirmed' then
+    return jsonb_build_object('approved', false);
+  end if;
+
+  select * into existing from public.outlets o
+   where public.store_name_key(o.name) = public.store_name_key(r.name)
+   order by o.is_active desc, o.created_at limit 1;
+  if existing.id is not null then
+    -- Switched off on purpose: the office decides, not the system.
+    if not existing.is_active then
+      return jsonb_build_object('approved', false);
+    end if;
+    oid := existing.id;
+    was := true;
+  else
+    insert into public.outlets (name, address, lat, lng, geofence_radius_m)
+    values (r.name, r.address, r.lat, r.lng, 150)
+    returning id into oid;
+  end if;
+
+  insert into public.staff_outlets (user_id, outlet_id, assigned_by)
+  values (r.user_id, oid, null)
+  on conflict (user_id, outlet_id) do nothing;
+
+  update public.store_requests
+     set status = 'approved', outlet_id = oid, already_added = was,
+         decision_note = 'Approved automatically', decided_by = null, decided_at = now()
+   where id = p_id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (null, 'store_request.auto_approve', 'store_requests', p_id,
+          jsonb_build_object('name', r.name, 'user_id', r.user_id, 'outlet_id', oid, 'already_added', was, 'mode', mode));
+  return jsonb_build_object('approved', true, 'outlet_id', oid, 'already_added', was, 'name', r.name, 'user_id', r.user_id);
+end;
+$$;
+
+
+--
 -- Name: available_supervisors(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9499,6 +9557,28 @@ $$;
 
 
 --
+-- Name: set_store_requests_auto(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_store_requests_auto(p_mode text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_mode is null or p_mode not in ('off', 'google', 'all') then
+    raise exception 'Choose off, only Google-confirmed stores, or all stores';
+  end if;
+  update public.system_settings set store_requests_auto = p_mode, updated_at = now() where id;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'store_request.auto_switch', 'system_settings', null, jsonb_build_object('mode', p_mode));
+end;
+$$;
+
+
+--
 -- Name: set_store_requests_on(boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10057,6 +10137,18 @@ CREATE FUNCTION public.store_name_key(p_name text) RETURNS text
     LANGUAGE sql IMMUTABLE
     AS $$
   select regexp_replace(lower(coalesce(p_name, '')), '[^a-z0-9]+', '', 'g')
+$$;
+
+
+--
+-- Name: store_requests_auto_mode(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_requests_auto_mode() RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select s.store_requests_auto from public.system_settings s where s.id), 'off')
 $$;
 
 
@@ -12342,11 +12434,13 @@ CREATE TABLE public.system_settings (
     store_requests_on boolean DEFAULT true NOT NULL,
     leave_alarm_on boolean DEFAULT true NOT NULL,
     google_monthly_limit integer,
+    store_requests_auto text DEFAULT 'off'::text NOT NULL,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
     CONSTRAINT system_settings_google_monthly_limit_check CHECK (((google_monthly_limit IS NULL) OR (google_monthly_limit >= 0))),
     CONSTRAINT system_settings_id_check CHECK (id),
-    CONSTRAINT system_settings_location_off_alert_minutes_check CHECK (((location_off_alert_minutes >= 0) AND (location_off_alert_minutes <= 600)))
+    CONSTRAINT system_settings_location_off_alert_minutes_check CHECK (((location_off_alert_minutes >= 0) AND (location_off_alert_minutes <= 600))),
+    CONSTRAINT system_settings_store_requests_auto_check CHECK ((store_requests_auto = ANY (ARRAY['off'::text, 'google'::text, 'all'::text])))
 );
 
 
@@ -19287,6 +19381,14 @@ REVOKE ALL ON FUNCTION public.audit_fill_context() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION auto_approve_store_request(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.auto_approve_store_request(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.auto_approve_store_request(p_id uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION available_supervisors(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21267,6 +21369,14 @@ GRANT ALL ON FUNCTION public.set_staff_outlets(p_user_id uuid, p_outlet_ids uuid
 
 
 --
+-- Name: FUNCTION set_store_requests_auto(p_mode text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_store_requests_auto(p_mode text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_store_requests_auto(p_mode text) TO authenticated;
+
+
+--
 -- Name: FUNCTION set_store_requests_on(p_on boolean); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21435,6 +21545,15 @@ GRANT ALL ON FUNCTION public.store_count_status() TO service_role;
 
 REVOKE ALL ON FUNCTION public.store_google_spot(p_outlet uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.store_google_spot(p_outlet uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION store_requests_auto_mode(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_requests_auto_mode() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_requests_auto_mode() TO authenticated;
+GRANT ALL ON FUNCTION public.store_requests_auto_mode() TO service_role;
 
 
 --

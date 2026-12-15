@@ -1172,6 +1172,7 @@ Policies:
 | store_requests_on | boolean(bool) |  | true |
 | leave_alarm_on | boolean(bool) |  | true |
 | google_monthly_limit | integer(int4) | yes |  |
+| store_requests_auto | text(text) |  | 'off'::text |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1595,6 +1596,7 @@ Policies:
 - `attendance_timing_flag()` → trigger · definer · 0026_phone_evidence.sql
 - `audit_context_columns(p jsonb)` → TABLE(ip text, user_agent text, device jsonb, lat double precision, lng double precision, accuracy_m double precision, location_source text, place text, country text, vpn boolean) · definer · 0049_audit_context.sql
 - `audit_fill_context()` → trigger · definer · 0049_audit_context.sql
+- `auto_approve_store_request(p_id uuid)` → jsonb · definer · 0131_store_auto_approve.sql
 - `available_supervisors()` → TABLE(id uuid, full_name text, role user_role, outlet_id uuid) · definer · 0072_hr_role.sql
 - `business_date()` → date · 0002_logic.sql
 - `can_allocate_outlets(target uuid)` → boolean · definer · 0011_store_allocation.sql
@@ -1892,6 +1894,7 @@ Policies:
 - `set_my_avatar(p_path text)` → void · definer · 0062_user_activity.sql
 - `set_schedule_override(p_user uuid, p_day date, p_working boolean, p_note text)` → uuid · definer · 0059_schedules_leave.sql
 - `set_staff_outlets(p_user_id uuid, p_outlet_ids uuid[])` → SETOF uuid · definer · 0011_store_allocation.sql
+- `set_store_requests_auto(p_mode text)` → void · definer · 0131_store_auto_approve.sql
 - `set_store_requests_on(p_on boolean)` → void · definer · 0121_store_requests.sql
 - `set_store_staff(p_outlet uuid, p_user uuid, p_on boolean)` → boolean · definer · 0097_allocate_from_store.sql
 - `set_team_rule(p_supervisor uuid, p_role text, p_outlet uuid)` → uuid · definer · 0123_team_rules.sql
@@ -1914,6 +1917,7 @@ Policies:
 - `store_count_status()` → jsonb · definer · 0020_count_requests.sql
 - `store_google_spot(p_outlet uuid)` → TABLE(lat double precision, lng double precision) · definer · 0114_store_google_check.sql
 - `store_name_key(p_name text)` → text · 0121_store_requests.sql
+- `store_requests_auto_mode()` → text · definer · 0131_store_auto_approve.sql
 - `store_requests_enabled()` → boolean · definer · 0121_store_requests.sql
 - `store_visit_alert()` → trigger · definer · 0016_visits_without_allocation.sql
 - `store_visit_close_stale()` → trigger · definer · 0086_close_stale_visit_on_check_in.sql

@@ -759,6 +759,16 @@ export default async function AdminGuidePage() {
             shows <Ui>Confirmed on Google Maps</Ui> with Google’s name and address; if Google could not be asked (no key, or the
             month’s limit) it still arrives, marked, and you check the pin yourself.
           </p>
+          <p>
+            <strong>Automatic approval (migration 0131).</strong> Under the switch, <Ui>Approve suggested stores automatically?</Ui>{' '}
+            has three choices: <Ui>No: I answer each one</Ui> (the default), <Ui>Only stores Google Maps confirmed</Ui> (those
+            are approved at once and allocated to the person; anything Google could not confirm waits for you) and{' '}
+            <Ui>Every store they suggest</Ui> (nobody checks the pin first, so use it only for a team you trust). An
+            automatically approved store uses a 150 m area, is never added twice, and is left waiting if a store of the same
+            name was switched off on purpose. The person is told at once, and you get a notification that it was added
+            automatically. Each one is recorded in the audit log as <Ui>store_request.auto_approve</Ui>, and the choice itself as{' '}
+            <Ui>store_request.auto_switch</Ui>. You can still take an automatic approval back under <Ui>Answered</Ui>.
+          </p>
           <p className="font-semibold">Add a store (Outlets)</p>
           <Steps
             items={[

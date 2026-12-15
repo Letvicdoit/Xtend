@@ -42,6 +42,8 @@ export function StoreRequestForm() {
   const [sent, setSent] = useState(false);
   // Google Maps vouched for the store before it was sent.
   const [checked, setChecked] = useState(false);
+  // Approved at once (the office lets stores approve themselves).
+  const [approved, setApproved] = useState(false);
   // Set by "I am at the store": the phone's position, used instead of a link.
   const [here, setHere] = useState<{
     lat: number;
@@ -101,13 +103,14 @@ export function StoreRequestForm() {
             : { link, name, address },
         ),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string; checked_by_google?: boolean };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; checked_by_google?: boolean; approved?: boolean };
       if (!res.ok) {
         setError(body.error ?? "It could not be sent. Try again.");
         return;
       }
       setSent(true);
       setChecked(body.checked_by_google === true);
+      setApproved(body.approved === true);
       setLink("");
       setName("");
       setAddress("");
@@ -206,7 +209,9 @@ export function StoreRequestForm() {
       {error && <Alert variant="destructive">{error}</Alert>}
       {sent && (
         <Alert variant="success">
-          {checked ? "Google Maps confirmed this store. " : ""}Sent. You will get a message when the office answers.
+          {approved
+            ? "Approved. The store is now on Xtend and in your stores."
+            : <>{checked ? "Google Maps confirmed this store. " : ""}Sent. You will get a message when the office answers.</>}
         </Alert>
       )}
       <Button type="submit" className="h-12 w-full" disabled={busy}>

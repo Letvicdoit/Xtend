@@ -8592,5 +8592,61 @@ begin
     if sqlerrm <> 'storeanswer-0129-done' then raise; end if;
   end;
 
+  -- 0131: suggested stores can approve themselves. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      a uuid; b uuid; c uuid; res jsonb;
+    begin
+      perform assert(public.store_requests_auto_mode() = 'off', 'auto approve 0131: off by default');
+      perform act_as(staff);
+      begin
+        perform public.set_store_requests_auto('all');
+        perform assert(false, 'auto approve 0131: staff cannot switch it');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Only an admin can change this', 'auto approve 0131: staff cannot switch it');
+      end;
+      perform act_as(boss_id);
+      begin
+        perform public.set_store_requests_auto('sometimes');
+        perform assert(false, 'auto approve 0131: unknown mode refused');
+      exception when raise_exception then
+        perform assert(sqlerrm like 'Choose off%', 'auto approve 0131: unknown mode refused');
+      end;
+      perform set_config('request.jwt.claim.sub', '', false);
+      a := public.submit_store_request_vetted(staff, 'Auto Store A', 'Auto road A, Lagos', null, 6.7, 3.5, 'unchecked', null);
+      b := public.submit_store_request_vetted(staff, 'Auto Store B', 'Auto road B, Lagos', null, 6.71, 3.51, 'confirmed',
+        '{"name":"Auto Store B","address":"Auto road B, Lagos","lat":6.71,"lng":3.51,"distance_m":5}');
+      res := public.auto_approve_store_request(a);
+      perform assert((res->>'approved')::boolean = false, 'auto approve 0131: off means nothing is approved');
+      perform act_as(boss_id);
+      perform public.set_store_requests_auto('google');
+      perform assert(exists (select 1 from public.audit_log where action = 'store_request.auto_switch' and meta->>'mode' = 'google'), 'auto approve 0131: switching is audited');
+      perform set_config('request.jwt.claim.sub', '', false);
+      res := public.auto_approve_store_request(a);
+      perform assert((res->>'approved')::boolean = false and (select status from public.store_requests where id = a) = 'pending',
+        'auto approve 0131: Google-only leaves an unchecked request waiting');
+      res := public.auto_approve_store_request(b);
+      perform assert((res->>'approved')::boolean and (select status from public.store_requests where id = b) = 'approved'
+                     and exists (select 1 from public.outlets where name = 'Auto Store B')
+                     and exists (select 1 from public.staff_outlets so join public.outlets o on o.id = so.outlet_id
+                                 where so.user_id = staff and o.name = 'Auto Store B'),
+        'auto approve 0131: a Google-confirmed request is approved, added and allocated');
+      perform assert(exists (select 1 from public.audit_log where action = 'store_request.auto_approve' and target_id = b), 'auto approve 0131: and audited');
+      res := public.auto_approve_store_request(b);
+      perform assert((res->>'approved')::boolean = false, 'auto approve 0131: an answered request is not approved twice');
+      perform act_as(boss_id);
+      perform public.set_store_requests_auto('all');
+      perform set_config('request.jwt.claim.sub', '', false);
+      res := public.auto_approve_store_request(a);
+      perform assert((res->>'approved')::boolean and (select status from public.store_requests where id = a) = 'approved',
+        'auto approve 0131: all means every request');
+      raise exception 'autoapprove-0131-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'autoapprove-0131-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

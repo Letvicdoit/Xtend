@@ -327,7 +327,8 @@ export default async function SupervisorGuidePage() {
             <Ui>Store requests</Ui>: when someone on your team suggests a store from their phone, it appears
             here (and you get a notification). Check the name and the map link, then <Ui>Approve</Ui> to add
             the store and put it in that person&apos;s stores, or decline it with a note. You only see your own
-            team&apos;s requests.
+            team&apos;s requests. If the admin has switched on automatic approval, some stores are approved
+            before you see them; they show under <Ui>Answered</Ui>.
           </p>
           <p>
             <Ui>Store allocation</Ui>: choose which stores each person works (after <Ui>Allocate stores</Ui>,

@@ -69,6 +69,66 @@ export function StoreRequestsSwitch({ on }: { on: boolean | null }) {
   )
 }
 
+const AUTO_CHOICES: { value: 'off' | 'google' | 'all'; label: string; help: string }[] = [
+  { value: 'off', label: 'No: I answer each one', help: 'Every suggested store waits for you or the supervisor.' },
+  { value: 'google', label: 'Only stores Google Maps confirmed', help: 'Approved at once and allocated to the person. Anything Google could not confirm waits for you.' },
+  { value: 'all', label: 'Every store they suggest', help: 'Approved at once. Use it only if you trust the team: nobody checks the pin first.' },
+]
+
+/** Should suggested stores approve themselves? (0131) */
+export function StoreAutoApprove({ mode }: { mode: 'off' | 'google' | 'all' | null }) {
+  const router = useRouter()
+  const [value, setValue] = useState(mode ?? 'off')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+
+  if (mode === null) return <Alert variant="info">Run migration 0131 in Supabase to approve stores automatically.</Alert>
+
+  async function save(next: 'off' | 'google' | 'all') {
+    setBusy(true)
+    setMessage(null)
+    try {
+      const res = await fetch('/api/admin/store-requests', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auto: next }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) throw new Error(json.error ?? 'It could not be saved.')
+      setValue(next)
+      setMessage({ ok: true, text: 'Saved.' })
+      router.refresh()
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : 'It could not be saved.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">Approve suggested stores automatically?</p>
+      {AUTO_CHOICES.map((c) => (
+        <label key={c.value} className="flex min-h-11 items-start gap-3 text-sm">
+          <input
+            type="radio"
+            name="store-auto"
+            className="mt-0.5 h-5 w-5 accent-[hsl(var(--brand))]"
+            checked={value === c.value}
+            disabled={busy}
+            onChange={() => void save(c.value)}
+          />
+          <span>
+            <span className="block font-semibold">{c.label}</span>
+            <span className="block text-xs text-muted-foreground">{c.help}</span>
+          </span>
+        </label>
+      ))}
+      {message && <Alert variant={message.ok ? 'success' : 'destructive'}>{message.text}</Alert>}
+    </div>
+  )
+}
+
 /** One waiting request: look at it on the map, then approve (with the store's area) or decline. */
 export function RequestCard({ r }: { r: AdminStoreRequest }) {
   const router = useRouter()
