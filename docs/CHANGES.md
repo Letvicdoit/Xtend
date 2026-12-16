@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: every uploaded file is checked
+
+**What was done.** Photos, PDFs, Word and Excel files go from the phone straight to storage. A new job, **upload-scan**, now opens every new file (every 5 minutes) and checks that it really is what it says it is: a photo is a real, whole photo; a PDF or Office file is a real one. A file is refused and **removed** if it is a program or script in disguise, a web page, a damaged or cut-off picture, a picture with data hidden behind it, a PDF with scripts or attached files, an Office file with macros or programs inside, a "zip bomb", or simply the wrong kind or too big for that folder (photos 3 MB, reports and messages 10 MB). Each refusal is written to the audit log (`upload.rejected`) and shows on System → Problems. Staff are told nothing.
+
+**The impact.** Files that could harm the database, your office computers or a supervisor who opens them are deleted within minutes. Photos are also re-encoded in the app before sending, which already strips hidden payloads.
+
+**Be honest about the limit.** This checks what a file really is and what is inside it; it is not a full antivirus with a list of known viruses. There is a few minutes' gap between upload and check. A ClamAV scanner can be added to the server later if you want that extra layer.
+
+**What you need to do.** (1) Run migration `0132_upload_scans.sql` in Supabase. (2) In Dokploy add a scheduled task: `*/5 * * * *` running `node run-job.mjs upload-scan`. (3) Redeploy.
+
 ## 2026-12-16: "Ask me" helper chat for staff, with screenshots, and the new bottom menu
 
 **What was done.** A new orange **Ask me** button floats above the menu on every field screen. It opens a chat with the staff helper AI: staff type (or tap an idea such as "My clock-in is not working"), and can attach a screenshot of the app. The helper reads it, says what it sees, what is wrong and what to do. If it cannot sort the problem out, it passes it to the office and the person's supervisor, and the chat shows a **Message my supervisor** button. It uses the same support conversations as **Message support**, so the office replies in Support as before.
@@ -119,6 +129,7 @@ These are things only you can do. Tick them off as you go. (Claude cannot see
 the live database, so it cannot tell which of these are already done.)
 
 1. **Deploy the latest code** from the main branch.
+   Also run migration `0132` and add the Dokploy schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
 2. **Supabase → Authentication → Multi-Factor**: allow TOTP (needed for
    two-step sign-in, 0080).
 3. **Turn off self sign-up in Supabase**: Authentication → Sign In /

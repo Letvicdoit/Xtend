@@ -1838,6 +1838,35 @@ Null while the store waits for its location (migration 034).
 
 Exports: `UserRole`, `AttendanceType`, `AttendanceStatus`, `AlertType`, `Outlet`, `Profile`, `AttendanceDetail`, `AlertDetail`, `DayState`, `ClockSummary`, `ClockPayload`, `Coverage`
 
+## `src/lib/upload-scan-server.ts`
+
+Looks at every new uploaded file (0132). A file that is not what it says,
+is damaged, or carries a program or script is removed from storage, and
+the office hears about it through System → Problems and the audit log.
+Nobody sees the file in the meantime unless they open it in a few minutes.
+
+Exports: `scanNewUploads`
+
+## `src/lib/upload-scan.ts`
+
+Checking what people upload (2026-12-16). Photos, PDFs, Word and Excel
+files go straight from the phone to storage, so this looks at the file
+itself afterwards, from its own first bytes and structure, never from the
+name or the type the phone claimed:
+
+  - it must really be what it says (a picture, PDF, Word, Excel or CSV);
+  - not an program, a script or a web page dressed up as one of those;
+  - not damaged or cut short;
+  - pictures with nothing hidden after the picture ends;
+  - PDFs with no scripts, launch actions or hidden attachments;
+  - Word and Excel files with no macros, programs or zip bombs inside.
+
+This is not an antivirus: it refuses the usual ways a file does harm, and
+a real scanner (ClamAV) can be added in front of the same job. Pure, so
+scripts/check-upload-scan.ts can test it.
+
+Exports: `Kind`, `Verdict`, `BUCKET_LIMITS`, `SCANNED_BUCKETS`, `realKind`, `zipEntries`, `inspectUpload`
+
 ## `src/lib/usage-limits.ts`
 
 How much one person may use the paid services behind Xtend: the AI that

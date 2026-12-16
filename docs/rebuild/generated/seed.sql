@@ -670,6 +670,12 @@ INSERT INTO public.system_settings VALUES (true, true, NULL, NULL, NULL, NULL, N
 
 
 --
+-- Data for Name: upload_scans; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+
+
+--
 -- Data for Name: user_activity; Type: TABLE DATA; Schema: public; Owner: -
 --
 
