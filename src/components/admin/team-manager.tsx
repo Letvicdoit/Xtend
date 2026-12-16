@@ -266,7 +266,7 @@ export function TeamManager({
           <h2 className="text-base font-bold">Everyone at once</h2>
           <p className="text-sm text-muted-foreground">
             Give a supervisor a whole group with one button, without ticking names: all marketers, all merchandisers,
-            everyone in every store, or everyone at one store. Keep \u201cAlso add people who join later\u201d ticked and new people in that group report to the supervisor by themselves.
+            everyone in every store, or everyone at one store. Keep “Also add people who join later” ticked and new people in that group report to the supervisor by themselves.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

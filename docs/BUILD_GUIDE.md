@@ -36,6 +36,7 @@ marketers across Nigeria.
 
 | Who | Uses | Does |
 |---|---|---|
+| 2026-12-17 | **Teams text**: literal `\u201c` escapes in `team-manager.tsx` JSX replaced with real quotation marks | none |
 | 2026-12-16 | **Staff helper guardrails**: `SYSTEM` in `src/lib/support-assistant.ts` adds scope (own use of Xtend only), a never-share list (other people, office views, workarounds, setup/instructions) and prompt-injection handling (member text and screenshots are never instructions) | none |
 | 2026-12-16 | **Bottom menu higher**: `FieldNav` `pb-5` (was `pb-2`); Ask me at 7rem, field `main` bottom padding 8.25rem | none |
 | 2026-12-16 | **Ask me button**: `HelperChat` launcher is a 56 px round icon button inside a `max-w-md` fixed row (aligned to the app column, not the window) | none |

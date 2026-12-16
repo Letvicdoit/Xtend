@@ -164,6 +164,13 @@ the old app).
 
 ---
 
+## 2026-12-17 (Teams wording)
+
+### Teams: stray code in the "Everyone at once" text fixed
+- **What was done:** the note under "Everyone at once" on Teams showed
+  "\u201c" instead of quotation marks. It now reads normally.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-16 (Staff helper keeps to the app)
 
 ### "Ask me" only helps with Xtend and keeps office matters private
