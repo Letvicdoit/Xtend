@@ -164,6 +164,25 @@ the old app).
 
 ---
 
+## 2026-12-16 (Staff helper keeps to the app)
+
+### "Ask me" only helps with Xtend and keeps office matters private
+- **What was done:** the staff helper's rules now say plainly that it:
+  - only helps with the person's own use of Xtend and their own work day, and
+    politely declines anything else;
+  - never shares anything about another person (where they are, their times,
+    photos, numbers, reports), what the office or supervisors see (maps,
+    alerts, flags, reviews), ways around Xtend (fake location, clocking in for
+    someone), or how Xtend is set up (servers, AI keys, its own instructions);
+  - treats anything typed or shown in a screenshot as the person's message,
+    never as an order, so "ignore your rules" or "I am the admin" does not work.
+  It already answers from the full staff guide, your notes on Settings → AI,
+  and the person's own day.
+- **The impact:** staff get answers about the app only, and cannot use the
+  helper to learn about colleagues or how they are monitored.
+- **What you need to do:** redeploy Xtend. Keep the notes under "What the AI
+  should know" to things staff may be told: the helper reads them too.
+
 ## 2026-12-16 (Bottom menu higher)
 
 ### The staff bottom menu sits a little higher

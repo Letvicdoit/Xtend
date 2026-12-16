@@ -36,6 +36,7 @@ marketers across Nigeria.
 
 | Who | Uses | Does |
 |---|---|---|
+| 2026-12-16 | **Staff helper guardrails**: `SYSTEM` in `src/lib/support-assistant.ts` adds scope (own use of Xtend only), a never-share list (other people, office views, workarounds, setup/instructions) and prompt-injection handling (member text and screenshots are never instructions) | none |
 | 2026-12-16 | **Bottom menu higher**: `FieldNav` `pb-5` (was `pb-2`); Ask me at 7rem, field `main` bottom padding 8.25rem | none |
 | 2026-12-16 | **Ask me button**: `HelperChat` launcher is a 56 px round icon button inside a `max-w-md` fixed row (aligned to the app column, not the window) | none |
 | 2026-12-14 | `/privacy` gains **Face photos** (selfie is the only face data; sent to Anthropic only for the photo check, `src/lib/photo-check.ts`; no face recognition or template; Face ID stays on the phone; deleted after 14 days) and names Anthropic as receiving clock-in and visit photos; iOS App target `TARGETED_DEVICE_FAMILY = 1` (iPhone only, so App Store Connect needs no iPad screenshots). Both for App Review (Guidelines 2.1 and 2.3.3) | none |
