@@ -59,7 +59,7 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
   const today = lagosDateString()
   const from = parsed.from && parsed.from <= today ? parsed.from : today
   const to = parsed.to && parsed.to >= from && parsed.to <= today ? parsed.to : parsed.to && parsed.to < from ? from : today
-  const filter: VisitFilter & { from: string; to: string } = { ...parsed, from, to, limit: 1000 }
+  const filter: VisitFilter & { from: string; to: string } = { ...parsed, from, to, limit: 3000 }
   const shortMinutes = filter.short ?? SHORT_MINUTES
 
   const [visitsGot, covGot, { data: staff }, { data: outletList }, { data: teams }, { data: dayRows }] = await Promise.all([

@@ -435,7 +435,7 @@ export default async function AdminGuidePage() {
             moving or re-zooming the map.
           </p>
           <p>
-            <Ui>Store visits</Ui> shows marketers&apos; rounds: where they checked in and out, for how long,
+            <Ui>Store visits</Ui> keeps every round for good (only the photos are deleted after 14 days). Under the filters, the <Ui>Month of 2026</Ui> buttons (and <Ui>← 2025</Ui>, <Ui>All of 2026</Ui>) jump to a whole month or year: pick March, then <Ui>By store</Ui> or <Ui>By person</Ui> to go through them, or download it. Marketers can also look back over their own visits by month or year and download an optional report. It shows marketers&apos; rounds: where they checked in and out, for how long,
             how far from the store, with the check-in and check-out photos while they are kept (14 days;
             check-outs have a photo from November 2026). It points out very short
             visits, check-ins away from the store and visits too far apart to be real. <Ui>By store</Ui>,{' '}

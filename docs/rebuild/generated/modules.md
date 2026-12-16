@@ -1856,6 +1856,14 @@ online or visibility handler, or its next tick).
 
 Exports: `onScreen`, `whenVisible`, `everyWhileVisible`
 
+## `src/lib/visit-history.ts`
+
+A marketer looking back over the stores they visited: a month ("2026-03")
+or a whole year ("2026"). Pure, so scripts/check-visit-history.ts can test
+it and the page, the report and the admin month buttons agree.
+
+Exports: `Period`, `monthName`, `lastDayOf`, `parsePeriod`, `periodOptions`, `neighbours`, `MyVisit`, `StoreTotal`, `visitStore`, `byStore`, `byMonth`
+
 ## `src/lib/visit-leave.ts`
 
 "Check out before you leave" (2026-11-26): the phone's tracker is told
