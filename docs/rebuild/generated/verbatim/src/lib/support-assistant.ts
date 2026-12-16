@@ -24,6 +24,12 @@ import { logProblem } from '@/lib/log'
  * after the member's message is saved.
  */
 
+/** A screenshot the member attached: shown to the helper for this one answer, never stored. */
+export interface HelperImage {
+  media_type: 'image/jpeg' | 'image/png' | 'image/webp'
+  data: string
+}
+
 /** Whether any AI is set up for the staff helper (Settings → AI, 0102). */
 export async function supportAssistantConfigured() {
   return Boolean(await aiFor('staff_helper'))
@@ -76,6 +82,10 @@ You MUST escalate to the office (set escalate true) when the issue is outside wh
 - anything you are not confident you can resolve from the above
 
 Do not bring up location checks during the shift, whether location works with the app closed, the screen off or without network, alerts or messages to supervisors or the office, phone or integrity checks, VPN or fake-location detection, or anything being recorded or reviewed. If the member asks about their location, say only that Xtend uses their location to confirm they are at their store while they are on shift, and that location needs to stay on for the app to work. Do not deny anything and do not add more.
+
+When the member attaches a screenshot of the app, read it: say in one short line what you can see (the screen and any message on it), then say what it means and the exact next steps. If you cannot tell what is wrong from it, say so and escalate, and put what the screenshot showed in the reason for the office. Never ask for or repeat a password or anything private on the screen.
+
+Escalating passes the issue to the office and to the member's supervisor. When you escalate, say that: "I have passed this to the office and your supervisor", and tell the member they can also message their supervisor from Messages.
 
 When you escalate, still reply to the member: acknowledge the issue in one or two sentences and tell them you have passed it to the office, who will follow up. Never invent a policy, a time, a name or a decision. If you do not know, escalate rather than guess.`
 
@@ -144,7 +154,7 @@ interface ThreadMsg {
  */
 export async function respondToSupportThread(
   threadId: string,
-  { withinHourlyLimit = true }: { withinHourlyLimit?: boolean } = {},
+  { withinHourlyLimit = true, image = null }: { withinHourlyLimit?: boolean; image?: HelperImage | null } = {},
 ): Promise<{
   replied: boolean
   escalated: boolean
@@ -213,6 +223,16 @@ export async function respondToSupportThread(
     role: m.sender_role === 'ai' ? 'assistant' : 'user',
     content: m.sender_role === 'ai' ? m.body : `[${m.sender_role}] ${m.body}`,
   }))
+  // A screenshot belongs to the member's newest message.
+  if (image && convo.length) {
+    const last = convo[convo.length - 1]
+    if (last.role === 'user' && typeof last.content === 'string') {
+      last.content = [
+        { type: 'image', source: { type: 'base64', media_type: image.media_type, data: image.data } },
+        { type: 'text', text: last.content },
+      ]
+    }
+  }
   // The API needs the first turn to be from the user.
   if (convo.length === 0 || convo[0].role !== 'user') {
     convo.unshift({ role: 'user', content: thread.subject })
@@ -248,7 +268,10 @@ export async function respondToSupportThread(
       // OpenAI, Gemini, NVIDIA or OpenRouter (lib/ai/compat.ts).
       out = await compatToolAnswer<typeof out>(ai, {
         system: context ? `${fixedSystem}\n\n${context}` : fixedSystem,
-        messages: convo.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: typeof m.content === 'string' ? m.content : String(m.content) })),
+        messages: convo.map((m) => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: typeof m.content === 'string' ? m.content : (m.content as unknown as import('@/lib/ai/compat').ConvMessage['content']),
+        })),
         tool: RESPOND,
       })
     }

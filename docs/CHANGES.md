@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: "Ask me" helper chat for staff, with screenshots, and the new bottom menu
+
+**What was done.** A new orange **Ask me** button floats above the menu on every field screen. It opens a chat with the staff helper AI: staff type (or tap an idea such as "My clock-in is not working"), and can attach a screenshot of the app. The helper reads it, says what it sees, what is wrong and what to do. If it cannot sort the problem out, it passes it to the office and the person's supervisor, and the chat shows a **Message my supervisor** button. It uses the same support conversations as **Message support**, so the office replies in Support as before.
+
+**The impact.** Staff get help right where they are stuck, without writing a long message. The screenshot is shown to the AI for that one answer and is not stored (the office sees the message, a note that a screenshot was shown, and what the helper saw in the escalation note).
+
+**What you need to do.** Redeploy in Dokploy. No migration. The helper needs a working model on Settings → AI keys (Staff helper). Screenshots need a model that can read pictures (Claude can). **The bottom menu is redesigned** to match your screenshot: a rounded dark pill with icons only, the page you are on in a lighter pill with a filled icon, and your own photo as the last tab with a red dot when you have unread messages. (New app build not needed: it is part of the website the app loads.)
+
+---
+
 ## 2026-12-16: store visits by month and year, for marketers and the office
 
 **What was done.** (1) Marketers: on **You** there is a new **My store visits** page. Pick a month (say March) or a whole year and see the stores visited, how many times, how long, and day by day. Below it, **Want a report? (optional)** gives a PDF, Excel or CSV of those visits; nobody has to download it. (2) The office: on **Store visits**, new **Month of 2026** buttons (Jan to Dec, plus the year before and after, and **All of 2026**) jump to a whole month or year. Combine with **By store** or **By person** to go through them, and download as before.
