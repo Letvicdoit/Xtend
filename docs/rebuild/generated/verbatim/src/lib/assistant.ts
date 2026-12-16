@@ -359,7 +359,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'store_requests',
     description:
       'Stores that merchandisers and marketers suggested from their phones and that are still waiting for an answer: who sent each, its name and address, when, and whether Google Maps confirmed it. Each has a Q… reference for propose_store_answer.',
-    strict: true,
     input_schema: { type: 'object', properties: {}, required: [], additionalProperties: false },
   },
   {
@@ -693,7 +692,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_store_answer',
     description:
       'Proposes approving or declining a suggested store (Q… reference from store_requests). Approving adds the store to Outlets and allocates it to the person who sent it; they are told either way. Nothing happens until the user presses the button.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {

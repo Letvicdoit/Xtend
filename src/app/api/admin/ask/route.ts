@@ -84,8 +84,11 @@ export async function POST(request: Request) {
       return Response.json({ error: 'The assistant is busy. Try again in a moment.' }, { status: 429 })
     }
     if (error instanceof Anthropic.BadRequestError) {
+      // Say what the service refused (never the key), so a real fault is not blamed on the file.
+      logProblem('Ask Xtend: request refused by Anthropic', error.message)
+      const said = error.message.replace(/^\d+\s*/, '').slice(0, 220)
       return Response.json(
-        { error: 'The assistant could not read that. If you attached a file, try a smaller or simpler one.' },
+        { error: `The assistant could not read that (${said}). If you attached a file, try a smaller or simpler one.` },
         { status: 400 },
       )
     }
