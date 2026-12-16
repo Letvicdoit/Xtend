@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BookOpen, Bot, CheckCircle2, ExternalLink, Gauge, KeyRound, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -51,6 +51,72 @@ async function send(body: unknown): Promise<{ ok: boolean; message: string }> {
   } catch {
     return { ok: false, message: 'Could not reach Xtend. Check your connection.' }
   }
+}
+
+const OTHER = '__other__'
+
+/** The Model drop-down: what the service offers now with the saved key, newest choices of the service first. */
+function ModelPicker({ id, provider, value, onChange }: { id: string; provider: AiProvider; value: string; onChange: (v: string) => void }) {
+  const [models, setModels] = useState<{ id: string; label: string }[] | null>(null)
+  const [typing, setTyping] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    setModels(null)
+    setTyping(false)
+    fetch('/api/admin/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'list_models', provider }),
+    })
+      .then((r) => r.json())
+      .then((d: { models?: { id: string; label: string }[] }) => live && setModels(d.models ?? []))
+      .catch(() => live && setModels([]))
+    return () => {
+      live = false
+    }
+  }, [provider])
+
+  const listed = models ?? []
+  const known = listed.some((m) => m.id === value)
+  // No list (the service would not say): type the name.
+  if ((models && models.length === 0) || typing) {
+    return (
+      <div className="space-y-1">
+        <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={providerInfo(provider)?.defaultModel} />
+        <p className="text-[0.6875rem] text-muted-foreground">
+          {typing ? 'Type the model name exactly as the service writes it.' : 'The list could not be loaded, so type the model name.'} Suggested: {providerInfo(provider)?.defaultModel}.
+        </p>
+        {typing && (
+          <button type="button" className="text-[0.6875rem] text-brand underline" onClick={() => setTyping(false)}>
+            Choose from the list instead
+          </button>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-1">
+      <Select
+        id={id}
+        value={value}
+        disabled={models === null}
+        onChange={(e) => (e.target.value === OTHER ? setTyping(true) : onChange(e.target.value))}
+      >
+        {models === null && <option value={value}>Loading the models…</option>}
+        {models !== null && !known && value && <option value={value}>{value} (not in the list)</option>}
+        {listed.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.label === m.id ? m.id : `${m.label} (${m.id})`}
+          </option>
+        ))}
+        {models !== null && <option value={OTHER}>Other: type a name…</option>}
+      </Select>
+      {models !== null && !known && value && (
+        <p className="text-[0.6875rem] text-destructive">&ldquo;{value}&rdquo; is not one the service offers now. Choose one from the list, Save, then Test.</p>
+      )}
+    </div>
+  )
 }
 
 /** Settings → AI (0102): add, test and remove keys; choose the AI per feature. */
@@ -145,15 +211,12 @@ export function AiSettings({
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor={`m-${f.id}`}>Model</Label>
-                      <Input
+                      <ModelPicker
                         id={`m-${f.id}`}
+                        provider={sel.provider}
                         value={sel.model}
-                        onChange={(e) => setFeature((x) => ({ ...x, [f.id]: { ...x[f.id], model: e.target.value } }))}
-                        placeholder={providerInfo(sel.provider)?.defaultModel}
+                        onChange={(m) => setFeature((x) => ({ ...x, [f.id]: { ...x[f.id], model: m } }))}
                       />
-                      <p className="text-[0.6875rem] text-muted-foreground">
-                        Suggested: {providerInfo(sel.provider)?.defaultModel}. Any model name the service offers works.
-                      </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Button

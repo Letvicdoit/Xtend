@@ -68,7 +68,7 @@ one each feature uses. Pure, so scripts/check-ai-providers.ts can test it.
 Anthropic is called with its own API; the other four speak the OpenAI
 chat format at their own address (lib/ai/compat.ts).
 
-Exports: `AiProvider`, `AiFeature`, `suggestModels`, `aiLimitMessage`, `aiServiceAdvice`, `ProviderInfo`, `PROVIDERS`, `FEATURES`, `PROVIDER_IDS`, `providerInfo`, `keyHint`, `keyProblem`, `ResolvedAi`, `resolveAi`
+Exports: `AiProvider`, `AiFeature`, `suggestModels`, `chatModels`, `aiLimitMessage`, `aiServiceAdvice`, `ProviderInfo`, `PROVIDERS`, `FEATURES`, `PROVIDER_IDS`, `providerInfo`, `keyHint`, `keyProblem`, `ResolvedAi`, `resolveAi`
 
 ## `src/lib/ai/quota.ts`
 

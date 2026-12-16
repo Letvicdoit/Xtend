@@ -8,7 +8,7 @@ import { audit } from '@/lib/audit'
 import { seal, unseal } from '@/lib/ai/secret-box'
 import { forgetAiSettings } from '@/lib/ai/config'
 import { AiServiceError, compatPing, listModels } from '@/lib/ai/compat'
-import { keyHint, keyProblem, PROVIDER_IDS, providerInfo, suggestModels, type AiProvider } from '@/lib/ai/providers'
+import { chatModels, keyHint, keyProblem, PROVIDER_IDS, providerInfo, suggestModels, type AiProvider } from '@/lib/ai/providers'
 
 const provider = z.enum(PROVIDER_IDS as [AiProvider, ...AiProvider[]])
 /** The most the office can write for the AI (0104). */
@@ -27,6 +27,7 @@ const schema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('save_key'), provider, key: z.string().max(400) }),
   z.object({ action: z.literal('remove_key'), provider }),
+  z.object({ action: z.literal('list_models'), provider }),
   z.object({ action: z.literal('test'), provider, model: z.string().trim().max(120).optional() }),
   z.object({
     action: z.literal('set_feature'),
@@ -125,6 +126,7 @@ export async function POST(request: Request) {
     }
 
     // Test: a tiny request with the saved key (or the server's Anthropic key).
+    // (list_models, for the Model drop-down, reads the same key.)
     const { data: row } = await admin
       .from('ai_provider_keys')
       .select('key_cipher')
@@ -136,6 +138,22 @@ export async function POST(request: Request) {
     if (!apiKey) {
       throw new ApiError(row ? 'The saved key cannot be read any more (the server secret changed). Paste it again.' : `No ${label} key is saved.`, 400)
     }
+    // The models this key can use now, for the drop-down on Which AI answers.
+    if (input.action === 'list_models') {
+      try {
+        if (input.provider === 'anthropic') {
+          const page = await new Anthropic({ apiKey, timeout: 20_000, maxRetries: 0 }).models.list({ limit: 100 })
+          return Response.json({ ok: true, models: page.data.map((m) => ({ id: m.id, label: m.display_name || m.id })) })
+        }
+        const ids = chatModels(
+          await listModels({ provider: input.provider, model: '', apiKey, baseUrl: providerInfo(input.provider)!.baseUrl }),
+        )
+        return Response.json({ ok: true, models: ids.map((id) => ({ id, label: id })) })
+      } catch {
+        return Response.json({ ok: true, models: [] })
+      }
+    }
+
     const model = input.model || providerInfo(input.provider)!.defaultModel
     try {
       if (input.provider === 'anthropic') {

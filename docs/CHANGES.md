@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: the AI Model box is a drop-down
+
+**What was done.** On Settings → AI keys, under **Which AI answers**, the **Model** box is now a drop-down of the models the chosen service offers right now with your saved key (for Anthropic, with their friendly names). If the saved model is not one the service offers, it shows in red so you can pick a working one. **Other: type a name…** is still there, and if the list cannot be loaded you get the old text box.
+
+**The impact.** No more guessing model names. The "Sonnet 4.6 … 404 not found" error came from a name the service does not know; choose from the list instead.
+
+**What you need to do.** Redeploy in Dokploy. Then on Settings → AI keys pick a model for the Staff helper and Ask Xtend, press **Save**, then **Test**. No migration.
+
+---
+
 ## 2026-12-15: the admin can let suggested stores approve themselves
 
 **What was done.** On **Store requests** (admins), under the switch, there is a new choice: **Approve suggested stores automatically?** with three answers: *No, I answer each one* (the default, as before), *Only stores Google Maps confirmed* (approved at once and allocated to the person who sent it; anything Google could not confirm still waits for you) and *Every store they suggest*. The person is told straight away ("Approved. The store is now on Xtend and in your stores"), you get a notification that it was added automatically, and each one is recorded in the audit log. A store whose name matches one that was switched off on purpose is left waiting for you. New migration 0131.

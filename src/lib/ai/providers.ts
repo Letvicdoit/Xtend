@@ -24,12 +24,17 @@ const NOT_CHAT = /embed|rerank|guard|safety|reward|vision-only|clip|whisper|tts|
  * Pure, so check-ai-providers tests it.
  */
 export function suggestModels(ids: string[], max = 8): string[] {
+  return chatModels(ids).slice(0, max)
+}
+
+/** Every chat model in a service's list (no pictures, embeddings, speech…), the strongest first: the Model drop-down. */
+export function chatModels(ids: string[]): string[] {
   const chat = [...new Set(ids)].filter((id) => !NOT_CHAT.test(id))
   const rank = (id: string) => {
     const i = STRONG.findIndex((f) => id.toLowerCase().includes(f))
     return i === -1 ? STRONG.length + (/instruct|chat/i.test(id) ? 0 : 1) : i
   }
-  return chat.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).slice(0, max)
+  return chat.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 
 /**
