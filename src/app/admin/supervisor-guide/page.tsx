@@ -328,7 +328,7 @@ export default async function SupervisorGuidePage() {
             here (and you get a notification). Check the name and the map link, then <Ui>Approve</Ui> to add
             the store and put it in that person&apos;s stores, or decline it with a note. You only see your own
             team&apos;s requests. If the admin has switched on automatic approval, some stores are approved
-            before you see them; they show under <Ui>Answered</Ui>.
+            before you see them; they show under <Ui>Answered</Ui>. You can also ask Ask Xtend “what stores are waiting?” and then “approve it”; it shows a card and only your team&apos;s requests.
           </p>
           <p>
             <Ui>Store allocation</Ui>: choose which stores each person works (after <Ui>Allocate stores</Ui>,

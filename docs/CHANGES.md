@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: Ask Xtend can approve or decline suggested stores
+
+**What was done.** In Ask Xtend you can now say "what stores are waiting?" and it lists the stores staff suggested, saying whether Google Maps confirmed each. Then "approve the Ogba store" or "decline it, it is a duplicate" shows a card; when you press the button it does exactly what **Approve and allocate** or **Decline** does on Store requests (adds the store, allocates it to the person, tells them, writes the audit log). Supervisors can do it for their own team only. It warns you before approving a store Google could not confirm.
+
+**The impact.** You can clear the waiting stores by chat without opening the page. Like everything Ask Xtend does, nothing happens until you press the card's button.
+
+**What you need to do.** Redeploy in Dokploy. No migration. (Make sure a working model is chosen on Settings → AI keys.)
+
+---
+
 ## 2026-12-16: the AI Model box is a drop-down
 
 **What was done.** On Settings → AI keys, under **Which AI answers**, the **Model** box is now a drop-down of the models the chosen service offers right now with your saved key (for Anthropic, with their friendly names). If the saved model is not one the service offers, it shows in red so you can pick a working one. **Other: type a name…** is still there, and if the list cannot be loaded you get the old text box.

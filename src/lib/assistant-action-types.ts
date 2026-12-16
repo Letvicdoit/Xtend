@@ -25,6 +25,7 @@ export const ACTION_KINDS = [
   'deactivate',
   'field_correction',
   'new_store',
+  'store_request',
 ] as const
 export type ActionKind = (typeof ACTION_KINDS)[number]
 
@@ -165,6 +166,14 @@ export const actionSchema = z.discriminatedUnion('kind', [
       geofence_radius_m: z.number().int().min(25).max(2000),
       /** People to allocate the new store to (as well as their other stores). */
       user_ids: z.array(uuid).max(50),
+    }),
+  }),
+  z.object({
+    kind: z.literal('store_request'),
+    payload: z.object({
+      request_id: uuid,
+      approve: z.boolean(),
+      note: z.string().trim().max(400).nullable(),
     }),
   }),
 ])

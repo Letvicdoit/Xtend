@@ -132,6 +132,7 @@ Doing things on the dashboard: when the user asks you to do something rather tha
 - propose_notification: send a push notification to everyone, a role, everyone at a store, or named people.
 - propose_count_request: ask people (named, all merchandisers, all marketers, or both) for a stock count by a date.
 - propose_close_count_request: close an open count request early (R… reference from count_requests).
+- propose_store_answer: approve or decline a store staff suggested from their phone (Q… reference from store_requests; call store_requests first to see what is waiting and whether Google Maps confirmed each). Approving adds the store and allocates it to the person who sent it. If Google Maps did not confirm a store, say so before proposing to approve it.
 - propose_phone_check: check right now whether someone's phone is on and has network.
 - propose_flag_review: mark integrity flags as reviewed, with a note (F… references from integrity_flags).
 - propose_sales_target (admins): set a person's or store's X Metrics sales target for a month.
@@ -351,6 +352,13 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'count_requests',
     description:
       'Recent stock count requests: who asked, the due date, whether it is still open, how many of the people asked have counted, and who is still waiting to count.',
+    strict: true,
+    input_schema: { type: 'object', properties: {}, required: [], additionalProperties: false },
+  },
+  {
+    name: 'store_requests',
+    description:
+      'Stores that merchandisers and marketers suggested from their phones and that are still waiting for an answer: who sent each, its name and address, when, and whether Google Maps confirmed it. Each has a Q… reference for propose_store_answer.',
     strict: true,
     input_schema: { type: 'object', properties: {}, required: [], additionalProperties: false },
   },
@@ -682,6 +690,22 @@ const tools: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'propose_store_answer',
+    description:
+      'Proposes approving or declining a suggested store (Q… reference from store_requests). Approving adds the store to Outlets and allocates it to the person who sent it; they are told either way. Nothing happens until the user presses the button.',
+    strict: true,
+    input_schema: {
+      type: 'object',
+      properties: {
+        request: { type: 'string' },
+        approve: { type: 'boolean' },
+        note: { type: ['string', 'null'], description: 'A short note to the person, only if the user gave one.' },
+      },
+      required: ['request', 'approve', 'note'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'propose_deactivate',
     description: 'Proposes deactivating a person (P…): they can no longer sign in; their records are kept.',
     strict: true,
@@ -768,6 +792,7 @@ const PROPOSE: Record<string, keyof ActionBuilder> = {
   propose_supply: 'supply',
   propose_deactivate: 'deactivate',
   propose_new_store: 'newStore',
+  propose_store_answer: 'storeAnswer',
   propose_field_correction: 'fieldCorrection',
 }
 
@@ -833,6 +858,26 @@ async function runTool(
       case 'count_requests': {
         const got = await countRequests(supabase)
         result = { ...got, requests: got.requests.map(({ id, ...r }) => ({ ref: turn.allocation.refFor('request', id), ...r })) }
+        break
+      }
+      case 'store_requests': {
+        await turn.allocation.load()
+        const { data } = await supabase
+          .from('store_requests')
+          .select('id, name, address, google_status, created_at, user:profiles!store_requests_user_id_fkey(full_name)')
+          .eq('status', 'pending')
+          .order('created_at')
+          .limit(50)
+        result = {
+          waiting: ((data ?? []) as unknown as { id: string; name: string; address: string; google_status: string; created_at: string; user: { full_name: string } | { full_name: string }[] | null }[]).map((r) => ({
+            ref: turn.allocation.refFor('store_request', r.id),
+            store: r.name,
+            address: r.address,
+            sent_by: (Array.isArray(r.user) ? r.user[0]?.full_name : r.user?.full_name) ?? 'Someone',
+            sent_at: r.created_at,
+            confirmed_by_google_maps: r.google_status === 'confirmed',
+          })),
+        }
         break
       }
       case 'open_page': {
