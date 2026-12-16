@@ -41,7 +41,7 @@ export function FieldNav({
   ]
 
   return (
-    <nav className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-2">
+    <nav className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-5">
       <div className="pointer-events-auto mx-auto flex h-16 w-full max-w-md items-center justify-between gap-1 rounded-full bg-[hsl(24_14%_11%)] p-2 shadow-[0_18px_40px_-16px_rgb(24_18_14/0.6)]">
         {links.map(({ href, label, icon: Icon }) => {
           const active = href === '/field' ? pathname === href : pathname.startsWith(href)

@@ -164,6 +164,13 @@ the old app).
 
 ---
 
+## 2026-12-16 (Bottom menu higher)
+
+### The staff bottom menu sits a little higher
+- **What was done:** the bottom menu is raised about 12 px off the bottom
+  edge; the Ask me button and the page's bottom space moved up with it.
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-16 (Round Ask me button)
 
 ### "Ask me" is a round button inside the app

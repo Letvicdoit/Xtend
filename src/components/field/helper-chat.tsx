@@ -112,7 +112,7 @@ export function HelperChat() {
       {!open && (
         // Held inside the app's column (max-w-md, like the menu), so on a wide
         // screen it sits at the app's edge, not the window's.
-        <div className="pointer-events-none fixed inset-x-0 z-30 mx-auto flex w-full max-w-md justify-end px-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))]">
+        <div className="pointer-events-none fixed inset-x-0 z-30 mx-auto flex w-full max-w-md justify-end px-4 bottom-[calc(7rem+env(safe-area-inset-bottom,0px))]">
           <button
             type="button"
             onClick={() => setOpen(true)}
