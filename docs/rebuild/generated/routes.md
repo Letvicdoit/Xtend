@@ -52,6 +52,7 @@ const schema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('save_key'), provider, key: z.string().max(400) }),
   z.object({ action: z.literal('remove_key'), provider }),
+  z.object({ action: z.literal('list_models'), provider }),
   z.object({ action: z.literal('test'), provider, model: z.string().trim().max(120).optional() }),
   z.object({
     action: z.literal('set_feature'),

@@ -87,6 +87,10 @@ async function main() {
   const gem = suggestModels(['gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'text-embedding-004', 'gemini-2.5-flash-lite'])
   check(gem[0] === 'gemini-3.5-flash-lite' && gem[1] === 'gemini-3.5-flash' && !gem.includes('text-embedding-004'),
     'Gemini: the newest models are tried first when one is retired, never embeddings')
+  const { chatModels } = await import('@/lib/ai/providers')
+  const all = chatModels(['text-embedding-004', 'gemini-2.5-flash', 'gemini-3.5-flash', 'whisper-1', 'a-1', 'a-2', 'a-3', 'a-4', 'a-5', 'a-6', 'a-7', 'a-8', 'a-9'])
+  check(all.length === 11 && all[0] === 'gemini-3.5-flash' && !all.includes('whisper-1'),
+    'The Model drop-down lists every chat model (not capped at 8), strongest first, no embeddings or speech')
   check(PROVIDERS.find((p) => p.id === 'gemini')?.defaultModel === 'gemini-3.5-flash-lite', 'Gemini starts on gemini-3.5-flash-lite (2.5 flash is closed to new users)')
   check(read('src/lib/ai/compat.ts').includes("replace(/^models\\//, '')"), 'model names listed as "models/…" are used without the prefix')
   check(read('src/app/api/admin/ai/route.ts').includes('listModels(') && read('src/app/api/admin/ai/route.ts').includes('offers now include'),

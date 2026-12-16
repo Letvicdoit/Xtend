@@ -869,7 +869,7 @@ export default async function AdminGuidePage() {
           <p>
             <Ui>AI keys</Ui> (admins only): add a key for Anthropic (Claude), OpenAI (ChatGPT), Google Gemini, NVIDIA or
             OpenRouter (<Ui>Get a key</Ui> opens the right page), press <Ui>Test</Ui>, then choose under{' '}
-            <Ui>Which AI answers</Ui> which service and model answers staff (the helper in Support, which also explains
+            <Ui>Which AI answers</Ui> which service and model answers staff. The <Ui>Model</Ui> box is a drop-down of the models that service offers now with your saved key (choose <Ui>Other: type a name…</Ui> to type one yourself; a name the service does not offer shows in red). (The helper in Support, which also explains
             why something is not working and what to do) and which answers Ask Xtend. Keys are stored encrypted; only
             their last 4 characters are shown, and saving or removing one asks for your password. Photo checks and
             reading PDF invoices use the Anthropic key. With no key at all, staff messages go straight to the office. If
