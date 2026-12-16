@@ -465,6 +465,11 @@ export function StaffGuide() {
         <Steps
           items={[
             <>
+              <strong>Looking back.</strong> Your store visits are kept. On <Ui>You</Ui>, tap <Ui>My store visits</Ui>, then pick a
+              month (for example March) or a whole year to see the stores you visited, how many times and for how long. If you
+              want a report of them, tap <Ui>PDF</Ui>, <Ui>Excel</Ui> or <Ui>CSV</Ui>; it is optional.
+            </>,
+            <>
               Clock in at the start of your day as above. You cannot check in at a store until you have
               clocked in, and with no signal a check-in or check-out is not recorded: try again when you
               have signal.

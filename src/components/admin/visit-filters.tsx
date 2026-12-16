@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { visitQueryString, type VisitFilter } from '@/lib/visit-review'
 import { addDays } from '@/lib/utils'
+import { lastDayOf, monthName } from '@/lib/visit-history'
 
 const pill = 'rounded-full border border-border bg-card px-3 py-1 font-semibold hover:border-brand hover:bg-tint'
 
@@ -36,6 +37,13 @@ export function VisitFilters({
     { label: 'This month', href: range(`${today.slice(0, 8)}01`, today) },
   ]
   const coverage = filter.view === 'coverage'
+  // A whole month of the year being looked at, to go through month by month.
+  const year = Number(filter.from.slice(0, 4))
+  const monthsOfYear = Array.from({ length: 12 }, (_, i) => {
+    const key = `${year}-${String(i + 1).padStart(2, '0')}`
+    const end = lastDayOf(key)
+    return { label: monthName(i + 1).slice(0, 3), future: `${key}-01` > today, from: `${key}-01`, to: end < today ? end : today }
+  })
 
   return (
     <form method="get" className="space-y-3">
@@ -120,6 +128,37 @@ export function VisitFilters({
               </Link>
             ))}
           </>
+        )}
+        {!coverage && (
+          <span className="flex w-full flex-wrap items-center gap-1.5 pt-1">
+            <span className="mr-1 font-semibold text-muted-foreground">Month of {year}:</span>
+            {monthsOfYear.map((m) =>
+              m.future ? (
+                <span key={m.label} className={`${pill} cursor-default opacity-40`}>
+                  {m.label}
+                </span>
+              ) : (
+                <Link
+                  key={m.label}
+                  href={range(m.from, m.to)}
+                  className={`${pill} ${filter.from === m.from && filter.to === m.to ? 'border-brand bg-tint text-brand' : ''}`}
+                >
+                  {m.label}
+                </Link>
+              ),
+            )}
+            <Link href={range(`${year - 1}-01-01`, `${year - 1}-12-31`)} className={pill}>
+              ← {year - 1}
+            </Link>
+            {year < Number(today.slice(0, 4)) && (
+              <Link href={range(`${year + 1}-01-01`, `${year + 1}-12-31` < today ? `${year + 1}-12-31` : today)} className={pill}>
+                {year + 1} →
+              </Link>
+            )}
+            <Link href={range(`${year}-01-01`, `${year}-12-31` < today ? `${year}-12-31` : today)} className={pill}>
+              All of {year}
+            </Link>
+          </span>
         )}
         {(filter.user_id || filter.outlet_id || filter.team || filter.status || filter.short) && (
           <Link

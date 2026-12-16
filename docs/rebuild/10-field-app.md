@@ -1519,6 +1519,10 @@ abandoned → clock (warning), on site → green check, otherwise red clock.
 
 ---
 
+### 7.x My store visits (`/field/visits`, optional report)
+
+On **You**, a row **My store visits** (people for whom `can_visit_stores()` is true) opens `/field/visits?m=YYYY-MM|YYYY` (default this month; a future or odd value becomes this month; nothing before 2020). A header with arrows to the month before/after (none after this month), a picker (this year so far, each month back 24 months, "All of <year>") and **Show**; three figures (Visits, Stores, In stores = minutes of checked-out visits); **Stores you visited** (store, N visits, time, last day; most visited first); for a month **Day by day** (each visit: date, in to out, minutes or "not checked out"); for a year **Month by month** (each opens that month); empty: "No store visits in <period>.". Rows come from `store_visit_detail` for the person's own `user_id` (kept for good; only photos expire after 14 days). **Want a report? (optional)** gives PDF, Excel and CSV from `GET /api/field/visits-report/[format]?m=` (own visits only; title "Store visits: <period>", a **Stores visited** summary, then Date / Store / Checked in / Checked out / Time in store). Logic in `src/lib/visit-history.ts` (`scripts/check-visit-history.ts`).
+
 ## 8. Daily report (marketers and admins)
 
 Page `/field/report` (`src/app/field/report/page.tsx`); other roles are

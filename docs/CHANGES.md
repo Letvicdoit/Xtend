@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: store visits by month and year, for marketers and the office
+
+**What was done.** (1) Marketers: on **You** there is a new **My store visits** page. Pick a month (say March) or a whole year and see the stores visited, how many times, how long, and day by day. Below it, **Want a report? (optional)** gives a PDF, Excel or CSV of those visits; nobody has to download it. (2) The office: on **Store visits**, new **Month of 2026** buttons (Jan to Dec, plus the year before and after, and **All of 2026**) jump to a whole month or year. Combine with **By store** or **By person** to go through them, and download as before.
+
+**The impact.** Visit records were already kept for good (only the check-in photos are deleted after 14 days), but there was no easy way to look back. Now there is, for the marketer and the office. The Store visits page now loads up to 3,000 visits at once, so a whole month for everyone is not cut off at 1,000.
+
+**What you need to do.** Redeploy in Dokploy. No migration.
+
+---
+
 ## 2026-12-16: Ask Xtend "could not read that" fix
 
 **What was done.** After Ask Xtend learned to answer store requests, a plain question was refused by the AI service with a vague "could not read that". The two new tools were sent in the service's strict mode, which has a limit on how many tools and optional fields one request can hold; they are now sent without it. If the service ever refuses a request again, the message now says what it refused (never the key) instead of blaming an attachment, and it is recorded under System → Problems.

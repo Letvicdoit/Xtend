@@ -60,6 +60,9 @@ export default async function AccountPage() {
   // Whether the office has switched on suggesting a store (0121).
   const { data: storeRequestsOn } = await supabase.rpc('store_requests_enabled')
   const storeRequests = storeRequestsOn === true
+  // Marketers (who visit stores) can look back over the stores they visited (month or year).
+  const { data: visitsStores } = await supabase.rpc('can_visit_stores')
+  const looksBack = visitsStores === true
   // Their own working hours (0100), or their store's before that ran.
   const start = session.profile.shift_start ?? outlet?.shift_start ?? '08:00'
   const end = session.profile.shift_end ?? outlet?.shift_end ?? '18:00'
@@ -166,9 +169,20 @@ export default async function AccountPage() {
           </section>
         )}
 
-        {storeRequests && (
+        {(storeRequests || looksBack) && (
           <section className="space-y-3">
             <SectionHeader title="Stores" />
+            {looksBack && (
+              <Link href="/field/visits" className="block">
+                <TaskRow
+                  icon={<MapPin className="h-5 w-5" />}
+                  title="My store visits"
+                  meta="The stores you visited, by month or year. Download a report if you want one."
+                  trailing={<span className="text-xs font-semibold text-brand">Open</span>}
+                />
+              </Link>
+            )}
+            {storeRequests && (
             <Link href="/field/store-request" className="block">
               <TaskRow
                 icon={<MapPin className="h-5 w-5" />}
@@ -177,6 +191,7 @@ export default async function AccountPage() {
                 trailing={<span className="text-xs font-semibold text-brand">Open</span>}
               />
             </Link>
+            )}
           </section>
         )}
 

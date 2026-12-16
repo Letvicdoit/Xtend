@@ -819,6 +819,8 @@ No Team picker; coverage lists only their team's stores; rows through RLS.
 
 ---
 
+**Month buttons (2026-12-16).** Under the filters, "Month of <year>:" Jan to Dec buttons (months after today greyed out; the active one highlighted) set From/To to that whole month, plus "← <year-1>", "<year+1> →" and "All of <year>"; combine with By store / By person to go through a month or a year, then download. The page loads up to 3000 visits.
+
 ## 10. Marketer reports — `/admin/marketer-reports`
 
 Files: `src/app/admin/marketer-reports/page.tsx`, `src/components/admin/marketer-report-list.tsx`; model `src/lib/marketer-report.ts` (pure, tested by `scripts/check-marketer-reports.ts`), data `src/lib/marketer-report-server.ts`, files `src/lib/export/marketer-report.ts` (+ `-pdf.ts`, `-docx.ts`, `-xlsx.ts`, layouts in `40-platform-and-design.md`). Title "Marketer reports — Xtend". `requireSession(['admin','supervisor'])`; in the menu under Attendance, after Store visits.

@@ -2,7 +2,7 @@
 
 # Pages
 
-73 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+74 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -529,6 +529,16 @@ On screen: Found a store that is not on Xtend? Send its Google Maps link, name a
 - File: `src/app/field/support/page.tsx`
 - Who: FIELD_ROLES
 - Components: `field/screen`, `field/support-chat`
+
+## `/field/visits` — My store visits — Xtend
+
+- File: `src/app/field/visits/page.tsx`
+- Who: FIELD_ROLES
+- Components: `field/screen`, `field/task-row`, `ui/card`, `ui/select`, `ui/button`
+
+The stores a marketer visited in a month or a year, kept for good, with an optional report to download.
+
+On screen: A file of the stores you visited in
 
 ## `/guide` — How to use Xtend
 

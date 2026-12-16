@@ -2,7 +2,7 @@
 
 # API routes
 
-155 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+156 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1889,6 +1889,16 @@ Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
 
 - Database functions: `close_abandoned_visits`, `purge_user_activity`, `record_job_run`
 - Tables and views: `device_beacons`, `phone_checks`
+
+## `GET /api/field/visits-report/[format]`
+
+- File: `src/app/api/field/visits-report/[format]/route.ts`
+- Who: FIELD_ROLES
+
+A marketer's own report of the stores they visited in a month or a year
+(optional: the same visits are always on My store visits). Only their own
+rows: RLS and the user filter both say so.
+- Tables and views: `store_visit_detail`
 
 ## `GET /api/geocode`
 
