@@ -2473,7 +2473,7 @@ const schema = z.object({
 A field member adds a message to their own thread; the AI replies again.
 
 ```ts
-const schema = z.object({ body: writtenText(4000, 2, 'your message') })
+const schema = z.object({ body: writtenText(4000, 2, 'your message'), image: helperImageSchema.optional() })
 ```
 
 - Database functions: `post_support_message`
@@ -2489,6 +2489,7 @@ A field member opens a new support thread; the AI answers it at once.
 const schema = z.object({
   subject: writtenText(160, 0, 'the subject'),
   body: writtenText(4000, 2, 'your message'),
+  image: helperImageSchema.optional(),
 })
 ```
 

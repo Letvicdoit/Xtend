@@ -893,7 +893,7 @@ export default async function AdminGuidePage() {
             answers the message instead; past Ask Xtend&apos;s, the person is told when they can ask again.
           </p>
           <p>
-            The staff helper already knows the whole staff guide, and sees where the person is in their day (clocked in or
+            Staff reach the helper from the orange <Ui>Ask me</Ui> button above the menu on every field screen (and from <Ui>Message support</Ui>). They can attach a screenshot of the app: the helper reads it for that one answer and it is not stored, so the office sees only the message and a note that a screenshot was shown, plus what the helper saw in the escalation reason. What it cannot sort out is passed to the office and the person&apos;s supervisor (it appears under <Ui>Support</Ui> and you get a notification). The staff helper already knows the whole staff guide, and sees where the person is in their day (clocked in or
             not, the store they are checked in at, how many stores they have, their hours). Under{' '}
             <Ui>What the AI should know</Ui>, write what the guide does not say: who to call for pay or a broken phone,
             office hours, leave rules, store rules, the products. Press <Ui>Save</Ui>; the AI uses it from the next

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { FIELD_ROLES, requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { HelperChat } from '@/components/field/helper-chat'
 import { FieldNav } from '@/components/field/field-nav'
 import { PhoneBeacon } from '@/components/field/phone-beacon'
 import { LeaveAlarm } from '@/components/field/leave-alarm'
@@ -15,6 +16,7 @@ import { getActingRole } from '@/lib/acting'
 import { RoleSwitchBar } from '@/components/field/role-switch-bar'
 import { ReconfirmDialog } from '@/components/reconfirm'
 import { myOutlets } from '@/lib/my-outlets'
+import { profileAvatarUrl } from '@/lib/avatars'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,7 +44,7 @@ export default async function FieldLayout({ children }: { children: React.ReactN
   const effectiveRole = acting ?? session.profile.role
   const canFileReport = effectiveRole === 'marketer' || effectiveRole === 'admin'
   // The Count tab only appears while a count is due: asked for, or month end.
-  const [countStatus, { data: myStores }, { data: xmStores }, { data: placeDue }, xmFeatures] = await Promise.all([
+  const [countStatus, { data: myStores }, { data: xmStores }, { data: placeDue }, xmFeatures, photo, { data: unreadMessages }] = await Promise.all([
     getCountStatus(supabase),
     myOutlets(supabase),
     // X Metrics (043): the tab shows once one of their stores is in it.
@@ -52,6 +54,9 @@ export default async function FieldLayout({ children }: { children: React.ReactN
     supabase.rpc('my_place_due'),
     // X Metrics switched off (0063): no tab at all.
     readXmFeatures(supabase),
+    // Their photo and whether messages wait, for the last tab of the menu.
+    profileAvatarUrl(supabase, session.profile.avatar_path),
+    supabase.rpc('unread_messages'),
   ])
   const due = ((placeDue ?? []) as PlaceDue[])[0] ?? null
   const inXm = new Set(((xmStores ?? []) as { outlet_id: string }[]).map((s) => s.outlet_id))
@@ -76,7 +81,15 @@ export default async function FieldLayout({ children }: { children: React.ReactN
         <NativeBridge />
         <ActivityPing />
         <ReconfirmDialog />
-        <FieldNav canFileReport={canFileReport === true} canCountStock={countStatus.open} hasMetrics={hasMetrics} />
+        <HelperChat />
+        <FieldNav
+          canFileReport={canFileReport === true}
+          canCountStock={countStatus.open}
+          hasMetrics={hasMetrics}
+          avatarUrl={photo}
+          initials={session.profile.full_name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+          unread={((unreadMessages as number | null) ?? 0) > 0}
+        />
       </div>
     </div>
   )

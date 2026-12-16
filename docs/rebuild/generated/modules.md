@@ -836,6 +836,14 @@ token, because it tells an outsider what to aim at.
 
 Exports: `HealthConfigured`, `healthBody`
 
+## `src/lib/helper-image.ts`
+
+A screenshot sent to the staff helper (the chat above the menu). It is shown
+to the AI for that one answer and not stored; the app shrinks it first, and
+the server refuses anything large or not a picture.
+
+Exports: `HELPER_IMAGE_MAX_CHARS`, `helperImageSchema`
+
 ## `src/lib/image-type.ts`
 
 Which picture format a stored selfie is in (2026-12-06). Selfies are saved
@@ -1726,7 +1734,7 @@ Runs with the service-role client, because it writes the AI's reply and,
 on escalation, pushes to the office. It is called from the support routes
 after the member's message is saved.
 
-Exports: `supportAssistantConfigured`, `respondToSupportThread`
+Exports: `HelperImage`, `supportAssistantConfigured`, `respondToSupportThread`
 
 ## `src/lib/support-inbox.ts`
 
@@ -2601,9 +2609,10 @@ Exports: `FieldHome`
 
 ## `src/components/field/field-nav.tsx`
 
-A floating dark bar at the bottom, thumb-reachable. Every destination has a visible label
-and an equal-width touch target. The Report
-and Count tabs only exist for the people who use them.
+A floating dark pill at the bottom, icons only (2026-12-16 design): the page you are on sits in a lighter
+pill with a filled icon, and the last one is your own photo with a red dot when you have unread messages. Every
+destination keeps its name for screen readers and an equal-width touch target. The Report and Count tabs only
+exist for the people who use them.
 
 Exports: `FieldNav`
 
@@ -2628,6 +2637,12 @@ Exports: `GuideSheet`
 Absent entirely on older Android WebViews, so it is read defensively.
 
 Exports: `WakeLockState`, `HeartbeatStatus`, `useHeartbeat`
+
+## `src/components/field/helper-chat.tsx`
+
+Shrinks a screenshot to a small JPEG the helper can read (about 100 to 300 KB).
+
+Exports: `HelperChat`
 
 ## `src/components/field/leave-alarm.tsx`
 

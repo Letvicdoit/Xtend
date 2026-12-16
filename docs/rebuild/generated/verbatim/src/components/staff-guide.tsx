@@ -740,7 +740,13 @@ export function StaffGuide() {
         <Steps
           items={[
             <>
-              Go to <Ui>You</Ui>, then <Ui>Message support</Ui>.
+              Fastest: tap the orange <Ui>Ask me</Ui> button above the menu at the bottom of any screen and type what is
+              wrong. If it helps, attach a screenshot of the app: take it with your phone&apos;s buttons, tap the picture
+              button in the chat and choose it. The Xtend helper reads it, tells you what is wrong and what to do, and if it
+              cannot sort it out it passes it to the office and your supervisor.
+            </>,
+            <>
+              Or go to <Ui>You</Ui>, then <Ui>Message support</Ui>.
             </>,
             <>
               Say what happened, where and when, for example: “my clock-in keeps saying off site at

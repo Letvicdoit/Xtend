@@ -3,6 +3,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { apiError, requireApiSession, FIELD_ROLES, dbErrorMessage } from '@/lib/auth'
 import { respondToSupportThread } from '@/lib/support-assistant'
 import { writtenText } from '@/lib/fields'
+import { helperImageSchema } from '@/lib/helper-image'
 import { allowAttempt } from '@/lib/rate-limit'
 import { HOUR_MS, SUPPORT_HELPER_REPLIES_PER_HOUR } from '@/lib/usage-limits'
 
@@ -11,6 +12,7 @@ export const maxDuration = 60
 const schema = z.object({
   subject: writtenText(160, 0, 'the subject'),
   body: writtenText(4000, 2, 'your message'),
+  image: helperImageSchema.optional(),
 })
 
 /** A field member opens a new support thread; the AI answers it at once. */
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
     const supabase = await createServerSupabase()
     const { data: threadId, error } = await supabase.rpc('open_support_thread', {
       p_subject: parsed.data.subject || null,
-      p_body: parsed.data.body,
+      p_body: parsed.data.image ? `${parsed.data.body}\n[A screenshot was shown to the helper]` : parsed.data.body,
     })
     if (error || !threadId) {
       return Response.json({ error: dbErrorMessage(error, 'Could not send your message.') }, { status: 400 })
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
       SUPPORT_HELPER_REPLIES_PER_HOUR,
       HOUR_MS,
     )
-    const result = await respondToSupportThread(threadId as string, { withinHourlyLimit })
+    const result = await respondToSupportThread(threadId as string, { withinHourlyLimit, image: parsed.data.image ?? null })
 
     return Response.json(
       { thread_id: threadId, reply: result.reply, escalated: result.escalated },
