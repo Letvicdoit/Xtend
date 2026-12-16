@@ -7623,6 +7623,32 @@ $$;
 
 
 --
+-- Name: record_upload_scan(text, text, text, text, text, bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_upload_scan(p_bucket text, p_name text, p_verdict text, p_kind text, p_reason text, p_size bigint) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if p_verdict not in ('clean', 'rejected') then
+    raise exception 'Unknown verdict';
+  end if;
+  insert into public.upload_scans (bucket, name, verdict, kind, reason, size_bytes)
+  values (p_bucket, p_name, p_verdict, p_kind, left(p_reason, 300), p_size)
+  on conflict (bucket, name) do update
+     set verdict = excluded.verdict, kind = excluded.kind, reason = excluded.reason,
+         size_bytes = excluded.size_bytes, scanned_at = now();
+  if p_verdict = 'rejected' then
+    insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+    values (null, 'upload.rejected', 'storage.objects', null,
+            jsonb_build_object('bucket', p_bucket, 'name', p_name, 'reason', left(p_reason, 300), 'kind', p_kind));
+  end if;
+end;
+$$;
+
+
+--
 -- Name: refuse_off_site(uuid, double precision, double precision, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11052,6 +11078,24 @@ $$;
 
 
 --
+-- Name: uploads_to_scan(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.uploads_to_scan(p_limit integer DEFAULT 100) RETURNS TABLE(bucket text, name text, mimetype text, size_bytes bigint)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select o.bucket_id, o.name, o.metadata->>'mimetype', nullif(o.metadata->>'size', '')::bigint
+    from storage.objects o
+   where o.bucket_id in ('selfies', 'reports', 'report-files', 'avatars', 'message-files')
+     and o.created_at > now() - interval '7 days'
+     and not exists (select 1 from public.upload_scans s where s.bucket = o.bucket_id and s.name = o.name)
+   order by o.created_at
+   limit greatest(1, least(coalesce(p_limit, 100), 500))
+$$;
+
+
+--
 -- Name: visit_place_due(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -14057,6 +14101,24 @@ CREATE TABLE public.tracking_tokens (
 
 
 --
+-- Name: upload_scans; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.upload_scans (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    bucket text NOT NULL,
+    name text NOT NULL,
+    verdict text NOT NULL,
+    kind text,
+    reason text,
+    size_bytes bigint,
+    scanned_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT upload_scans_reason_check CHECK (((reason IS NULL) OR (length(reason) <= 300))),
+    CONSTRAINT upload_scans_verdict_check CHECK ((verdict = ANY (ARRAY['clean'::text, 'rejected'::text])))
+);
+
+
+--
 -- Name: user_activity; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -15330,6 +15392,22 @@ ALTER TABLE ONLY public.tracking_tokens
 
 
 --
+-- Name: upload_scans upload_scans_bucket_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.upload_scans
+    ADD CONSTRAINT upload_scans_bucket_name_key UNIQUE (bucket, name);
+
+
+--
+-- Name: upload_scans upload_scans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.upload_scans
+    ADD CONSTRAINT upload_scans_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: user_activity user_activity_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -16093,6 +16171,13 @@ CREATE INDEX support_threads_open ON public.support_threads USING btree (status,
 --
 
 CREATE INDEX tracking_tokens_by_user ON public.tracking_tokens USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: upload_scans_rejected; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX upload_scans_rejected ON public.upload_scans USING btree (scanned_at DESC) WHERE (verdict = 'rejected'::text);
 
 
 --
@@ -18859,6 +18944,19 @@ CREATE POLICY system_settings_admin_read ON public.system_settings FOR SELECT TO
 ALTER TABLE public.tracking_tokens ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: upload_scans; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.upload_scans ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: upload_scans upload_scans_admin_read; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY upload_scans_admin_read ON public.upload_scans FOR SELECT USING (public.is_admin());
+
+
+--
 -- Name: user_activity; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -20878,6 +20976,14 @@ GRANT ALL ON FUNCTION public.record_selfie_sweep(p_result jsonb) TO service_role
 
 
 --
+-- Name: FUNCTION record_upload_scan(p_bucket text, p_name text, p_verdict text, p_kind text, p_reason text, p_size bigint); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_upload_scan(p_bucket text, p_name text, p_verdict text, p_kind text, p_reason text, p_size bigint) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_upload_scan(p_bucket text, p_name text, p_verdict text, p_kind text, p_reason text, p_size bigint) TO service_role;
+
+
+--
 -- Name: FUNCTION refuse_off_site(p_store uuid, p_distance double precision, p_radius double precision, p_task text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21732,6 +21838,14 @@ GRANT ALL ON FUNCTION public.unread_messages() TO authenticated;
 
 
 --
+-- Name: FUNCTION uploads_to_scan(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.uploads_to_scan(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.uploads_to_scan(p_limit integer) TO service_role;
+
+
+--
 -- Name: FUNCTION visit_place_due(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22287,6 +22401,13 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.support_quick_replies TO authe
 --
 
 GRANT SELECT ON TABLE public.support_thread_detail TO authenticated;
+
+
+--
+-- Name: TABLE upload_scans; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.upload_scans TO authenticated;
 
 
 --

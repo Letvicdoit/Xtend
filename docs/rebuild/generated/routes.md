@@ -2,7 +2,7 @@
 
 # API routes
 
-156 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+157 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1889,6 +1889,16 @@ Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
 
 - Database functions: `close_abandoned_visits`, `purge_user_activity`, `record_job_run`
 - Tables and views: `device_beacons`, `phone_checks`
+
+## `GET /api/cron/upload-scan`
+
+- File: `src/app/api/cron/upload-scan/route.ts`
+- Who: cron (Bearer CRON_SECRET)
+
+Every 5 minutes (0132): opens each new uploaded file and removes any that
+is not what it says, is damaged, or carries a program or script.
+
+- Database functions: `record_job_run`
 
 ## `GET /api/field/visits-report/[format]`
 

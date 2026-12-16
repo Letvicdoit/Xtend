@@ -510,6 +510,11 @@ Every exported UPPER_CASE constant in `src/lib`, with the comment above it. Thes
 - `TURNSTILE_SCRIPT_URL` = `'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'` — challenges.cloudflare.com/turnstile/v0/siteverify'
 - `TURNSTILE_ERROR` = `'Please confirm you are not a robot and try again.'` — challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
+## `src/lib/upload-scan.ts`
+
+- `BUCKET_LIMITS` = `{ selfies: 3 * MB, avatars: 3 * MB, reports: 10 * MB, 'report-files': 10 * MB, 'message-files': 10 * MB, }` — Checking what people upload (2026-12-16). Photos, PDFs, Word and Excel files go straight from the phone to storage, so this looks at the file itself afterwards, from its own first bytes and structure, never from the name or the type the phone claimed: - it must really be what it says (a picture, PDF, Word, Excel or CSV); - not an program, a script or a web page dressed up as one of those; - not damaged or cut short; - pictures with nothing hidden after the picture ends; - PDFs with no scripts, launch actions or hidden attachments; - Word and Excel files with no macros, programs or zip bombs inside. This is not an antivirus: it refuses the usual ways a file does harm, and a real scanner (ClamAV) can be added in front of the same job. Pure, so scripts/check-upload-scan.ts can test it. / export type Kind = 'jpeg' | 'png' | 'webp' | 'heic' | 'pdf' | 'ooxml' | 'ole' | 'csv' export interface Verdict { ok: boolean What it really is, when it could be told. kind: Kind | null Plain words for the office when it is refused. reason: string | null } const MB = 1024 * 1024 The most each folder may hold in one file.
+- `SCANNED_BUCKETS` = `Object.keys(BUCKET_LIMITS)` — Folders the job looks at.
+
 ## `src/lib/usage-limits.ts`
 
 - `HOUR_MS` = `60 * 60 * 1000` — How much one person may use the paid services behind Xtend: the AI that checks photos, the support helper, Ask Xtend, and the map lookups. Each count is kept per person in the server process (lib/rate-limit.ts). The numbers are far above what a working day needs, so only a runaway phone or somebody misusing an account ever meets them. /

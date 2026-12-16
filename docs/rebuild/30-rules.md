@@ -2537,6 +2537,19 @@ calculation.
 
 **Server** (`/api/admin/system/*`, admins only): RESET typed (case and spaces forgiven) and the admin's password, checked by signing in on a throwaway client with no stored session and a local sign-out; files removed in batches of 1,000 within the function's time (40 s of 60), the rest by **Finish removing files** (`system.reset.files` audited). Going live needs WE ARE LIVE typed.
 
+## 16c. Upload scanning (0132, `src/lib/upload-scan.ts`)
+
+Every file in `selfies`, `avatars`, `reports`, `report-files` and `message-files` is checked by the
+`upload-scan` job (every 5 minutes, `GET /api/cron/upload-scan`). `uploads_to_scan()` lists files from
+the last 7 days with no row in `upload_scans`; the job downloads each, runs `inspectUpload` (real type
+from magic bytes must match the claimed type and extension and be allowed for that folder; pictures must
+be whole with no trailing data or code; PDFs with `/JavaScript /JS /Launch /EmbeddedFile /RichMedia
+/SubmitForm /ImportData` refused; Office files without a proper `[Content_Types].xml`, with
+`vbaProject.bin`, programs or scripts inside, over 2000 entries or 250 MB unpacked refused; old OLE files
+with macros refused; CSV must be plain text; size caps 3 MB photos, 10 MB documents), removes a refused file
+through the Storage API and calls `record_upload_scan` (audit `upload.rejected`, `logProblem`). Staff are
+never told. It is not an antivirus.
+
 ## 17. Rule checklist
 
 Testable statements, grouped by area. They mirror the assertions in

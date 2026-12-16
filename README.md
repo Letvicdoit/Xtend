@@ -152,6 +152,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0129_store_answer_banner.sql           # staff see the answer to a suggested store on their home screen
    supabase/migrations/0130_reset_alerts_integrity.sql        # Alerts and Integrity can be reset on their own
    supabase/migrations/0131_store_auto_approve.sql            # the admin lets suggested stores approve themselves
+   supabase/migrations/0132_upload_scans.sql                 # every uploaded file is checked
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):

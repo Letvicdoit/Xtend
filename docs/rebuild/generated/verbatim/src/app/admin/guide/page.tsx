@@ -1039,6 +1039,12 @@ export default async function AdminGuidePage() {
             180 days.
           </p>
           <p>
+            <strong>Uploaded files are checked.</strong> Every five minutes the server opens each new
+            photo, PDF, Word and Excel file. One that is not what it says, is damaged, or hides a program,
+            script or macro is removed, written to the audit log as <Ui>upload.rejected</Ui> and shown on{' '}
+            <Ui>System</Ui> → <Ui>Problems</Ui>. This is not a full antivirus. Staff are not told.
+          </p>
+          <p>
             <Ui>On site only</Ui>: nobody can clock in, or check in at a store, from outside the store. The phone
             stops them before the camera opens and shows <Ui>You are off site</Ui> with the store to go to (their
             nearest store, or the store a marketer picked), how far it is, and directions in Google Maps; the

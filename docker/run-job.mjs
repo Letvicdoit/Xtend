@@ -4,11 +4,12 @@
 //   node run-job.mjs alerts          every 5 minutes
 //   node run-job.mjs absence-sweep   08:30 UTC daily
 //   node run-job.mjs purge-selfies   02:20 UTC daily
+//   node run-job.mjs upload-scan     every 5 minutes
 //
 // It calls the app on its own port with CRON_SECRET, so nothing is exposed
 // and the image needs no curl. Exits non-zero on failure so the platform
 // shows the run as failed.
-const JOBS = new Set(['alerts', 'absence-sweep', 'purge-selfies', 'metrics'])
+const JOBS = new Set(['alerts', 'absence-sweep', 'purge-selfies', 'metrics', 'upload-scan'])
 const job = process.argv[2]
 if (!JOBS.has(job)) {
   console.error(`Which job? One of: ${[...JOBS].join(', ')}`)

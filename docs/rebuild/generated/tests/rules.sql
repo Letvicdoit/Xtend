@@ -6273,6 +6273,8 @@ begin
                                 'system_settings', 'place_addresses', 'place_lookup_stats',
                                 -- 0077: sign-in pauses run out by themselves; known devices stay known.
                                 'sign_in_lockouts', 'sign_in_trusted_devices',
+                                -- 0132: what was found when files were checked.
+                                'upload_scans',
                                 -- 0080: confirmations expire in minutes; staff deletions cascade.
                                 'recent_auth', 'sign_in_keys',
                                 -- 0081: the places Xtend learned survive every reset.
@@ -8646,6 +8648,37 @@ begin
     end;
   exception when others then
     if sqlerrm <> 'autoapprove-0131-done' then raise; end if;
+  end;
+
+  -- 0132: every uploaded file is checked. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      listed integer;
+    begin
+      insert into storage.buckets (id, name) values ('report-files', 'report-files'), ('somewhere-else', 'somewhere-else') on conflict do nothing;
+      insert into storage.objects (bucket_id, name, metadata)
+      values ('report-files', staff || '/scan-a.pdf', '{"mimetype":"application/pdf","size":10}'),
+             ('report-files', staff || '/scan-b.pdf', '{"mimetype":"application/pdf","size":10}'),
+             ('somewhere-else', staff || '/x.pdf', '{"mimetype":"application/pdf","size":10}');
+      perform assert((select count(*) from public.uploads_to_scan(500) where name like '%/scan-%') = 2, 'upload scan 0132: new files in our folders are listed');
+      perform public.record_upload_scan('report-files', staff || '/scan-a.pdf', 'clean', 'pdf', null, 10);
+      perform public.record_upload_scan('report-files', staff || '/scan-b.pdf', 'rejected', 'pdf', 'it contains a script', 10);
+      perform assert((select count(*) from public.uploads_to_scan(500) where name like '%/scan-%') = 0, 'upload scan 0132: a file with a verdict is not listed again');
+      perform assert(exists (select 1 from public.audit_log where action = 'upload.rejected' and meta->>'reason' = 'it contains a script'), 'upload scan 0132: a refused file is audited');
+      perform assert((select count(*) from public.audit_log where action = 'upload.rejected' and meta->>'name' like '%/scan-a.pdf') = 0, 'upload scan 0132: a clean file is not');
+      begin
+        perform public.record_upload_scan('report-files', 'x', 'maybe', null, null, 1);
+        perform assert(false, 'upload scan 0132: only clean or rejected');
+      exception when raise_exception then
+        perform assert(sqlerrm = 'Unknown verdict', 'upload scan 0132: only clean or rejected');
+      end;
+      perform assert((select count(*) from public.upload_scans) = 2, 'upload scan 0132: both verdicts are kept');
+      raise exception 'uploadscan-0132-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'uploadscan-0132-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

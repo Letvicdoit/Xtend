@@ -1191,6 +1191,22 @@ Policies:
 | last_used_at | timestamp with time zone(timestamptz) | yes |  |
 | points | integer(int4) |  | 0 |
 
+### `upload_scans`
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| id | uuid(uuid) |  | gen_random_uuid() |
+| bucket | text(text) |  |  |
+| name | text(text) |  |  |
+| verdict | text(text) |  |  |
+| kind | text(text) | yes |  |
+| reason | text(text) | yes |  |
+| size_bytes | bigint(int8) | yes |  |
+| scanned_at | timestamp with time zone(timestamptz) |  | now() |
+
+Policies:
+- `upload_scans_admin_read` SELECT to public: using `is_admin()`
+
 ### `user_activity`
 
 | Column | Type | Null | Default |
@@ -1828,6 +1844,7 @@ Policies:
 - `record_offline_pings(p_points jsonb, p_sent_at timestamp with time zone)` → integer · definer · 0096_every_synced_position_kept.sql
 - `record_retention_purge(p_result jsonb)` → void · definer · 0067_report_photos_offline.sql
 - `record_selfie_sweep(p_result jsonb)` → void · definer · 0012_selfie_retention_24h.sql
+- `record_upload_scan(p_bucket text, p_name text, p_verdict text, p_kind text, p_reason text, p_size bigint)` → void · definer · 0132_upload_scans.sql
 - `refuse_off_site(p_store uuid, p_distance double precision, p_radius double precision, p_task text)` → void · definer · 0106_on_site_only.sql
 - `release_reports_on_demotion()` → trigger · definer · 0018_reporting_line_upkeep.sql
 - `remember_address(p_lat double precision, p_lng double precision, p_address text)` → uuid · definer · 0068_place_lookups.sql
@@ -1944,6 +1961,7 @@ Policies:
 - `unlock_sign_in(p_user uuid)` → boolean · definer · 0077_sign_in_lockout.sql
 - `unpause_staff(p_user uuid)` → boolean · definer · 0108_pause_on_fake_location.sql
 - `unread_messages()` → integer · definer · 0073_messages.sql
+- `uploads_to_scan(p_limit integer)` → TABLE(bucket text, name text, mimetype text, size_bytes bigint) · definer · 0132_upload_scans.sql
 - `visit_place_due()` → trigger · definer · 0045_mandatory_place_naming.sql
 - `visit_reminder_max()` → integer · 0099_store_checkout_reminders.sql
 - `visit_reminder_minutes()` → integer · 0101_start_day_at_a_store.sql
