@@ -13,6 +13,7 @@ import { POST as officeCount } from '@/app/api/admin/metrics/count/route'
 import { POST as logSupply } from '@/app/api/admin/metrics/supplies/route'
 import { POST as fixDay } from '@/app/api/admin/field-corrections/route'
 import { POST as createOutlet } from '@/app/api/admin/outlets/route'
+import { POST as answerStore } from '@/app/api/admin/store-requests/[id]/route'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { audit } from '@/lib/audit'
 import { CORRECTION_LABELS } from '@/lib/field-corrections'
@@ -174,6 +175,19 @@ export async function POST(request: Request) {
         const r = await call(fixDay as Handler, '/api/admin/field-corrections', action.payload)
         result = r.ok
           ? { ok: true, detail: `${CORRECTION_LABELS[action.payload.action]}. They have been told.` }
+          : { ok: false, detail: r.error }
+        break
+      }
+      case 'store_request': {
+        const id = action.payload.request_id
+        const r = await call(
+          answerStore as Handler,
+          `/api/admin/store-requests/${id}`,
+          { approve: action.payload.approve, ...(action.payload.note ? { note: action.payload.note } : {}) },
+          { id },
+        )
+        result = r.ok
+          ? { ok: true, detail: action.payload.approve ? 'Approved. The store is added and allocated, and they have been told.' : 'Declined. They have been told.' }
           : { ok: false, detail: r.error }
         break
       }

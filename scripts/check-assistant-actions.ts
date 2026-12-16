@@ -133,6 +133,12 @@ async function main() {
     const asst = read('src/lib/assistant.ts')
     check(/name: 'propose_new_store'/.test(asst) && /propose_new_store: 'newStore'/.test(asst) && /guardClaims\(text, plans\.length \+ actions\.length > 0\)/.test(asst),
       'Ask Xtend has the tool, and its answers are guarded')
+    check(/case 'store_request'/.test(act) && /call\(\s*answerStore as Handler/.test(act)
+      && /name: 'propose_store_answer'/.test(asst) && /propose_store_answer: 'storeAnswer'/.test(asst) && /name: 'store_requests'/.test(asst),
+      'Ask Xtend can list waiting stores and approve or decline one through the Store requests route')
+    check(actionSchema.safeParse({ kind: 'store_request', payload: { request_id: '5b0f3c3e-1d6a-4c1e-9a53-1f3f6d3a8e10', approve: true, note: null } }).success
+      && !actionSchema.safeParse({ kind: 'store_request', payload: { request_id: 'Q1', approve: true, note: null } }).success,
+      'the store answer card carries a real request id and is refused otherwise')
   }
 
   check(!actionSchema.safeParse({ kind: 'delete_everything', payload: {} }).success, 'Apply refuses an unknown action')

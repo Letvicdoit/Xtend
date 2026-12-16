@@ -607,6 +607,38 @@ export class ActionBuilder {
     }
   }
 
+  /** Approve or decline a store a person suggested (Store requests). The same answer as the buttons on that page. */
+  async storeAnswer(input: Input): Promise<ProposedAction> {
+    const id = this.people.resolve(input.request, 'store_request')
+    const { data } = await this.supabase
+      .from('store_requests')
+      .select('name, address, status, google_status, user:profiles!store_requests_user_id_fkey(full_name)')
+      .eq('id', id)
+      .maybeSingle()
+    if (!data) throw new Error('That store request is not one you can see.')
+    if (data.status !== 'pending') throw new Error('That request has already been answered.')
+    const approve = input.approve === true
+    const note = str(input.note, 400) || null
+    const who = (Array.isArray(data.user) ? data.user[0]?.full_name : (data.user as { full_name: string } | null)?.full_name) ?? 'Someone'
+    return {
+      key: key('storeq'),
+      kind: 'store_request',
+      title: `${approve ? 'Approve' : 'Decline'} the store ${data.name}`,
+      lines: [
+        `Suggested by ${who}`,
+        `Address: ${data.address}`,
+        approve ? 'It is added to Outlets (area 150 m) and allocated to them. They are told.' : 'Nothing is added. They are told it was not added.',
+        ...(note ? [`Note to them: ${note}`] : []),
+      ],
+      warning:
+        approve && data.google_status !== 'confirmed'
+          ? 'Google Maps could not confirm this store. Check the pin on Store requests first.'
+          : null,
+      verb: approve ? 'Approve' : 'Decline',
+      payload: { request_id: id, approve, note },
+    }
+  }
+
   /** A link to a page, filtered to who and when the question was about. */
   async link(input: Input): Promise<PageLink> {
     const page = input.page as PageName

@@ -769,6 +769,13 @@ export default async function AdminGuidePage() {
             automatically. Each one is recorded in the audit log as <Ui>store_request.auto_approve</Ui>, and the choice itself as{' '}
             <Ui>store_request.auto_switch</Ui>. You can still take an automatic approval back under <Ui>Answered</Ui>.
           </p>
+          <p>
+            <strong>Ask Xtend can answer them.</strong> Ask “what stores are waiting?” and it lists them, with whether Google
+            Maps confirmed each. Then say “approve the Ogba store” or “decline it, it is a duplicate”: it shows a card, and
+            nothing is done until you press the button. It does exactly what the buttons on <Ui>Store requests</Ui> do (adds the
+            store, allocates it to the person, tells them, audits it). It warns you before approving a store Google could
+            not confirm.
+          </p>
           <p className="font-semibold">Add a store (Outlets)</p>
           <Steps
             items={[
