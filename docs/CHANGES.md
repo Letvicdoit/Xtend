@@ -33,6 +33,16 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-16: Ask Xtend "could not read that" fix
+
+**What was done.** After Ask Xtend learned to answer store requests, a plain question was refused by the AI service with a vague "could not read that". The two new tools were sent in the service's strict mode, which has a limit on how many tools and optional fields one request can hold; they are now sent without it. If the service ever refuses a request again, the message now says what it refused (never the key) instead of blaming an attachment, and it is recorded under System → Problems.
+
+**The impact.** Ask Xtend answers questions again.
+
+**What you need to do.** Redeploy in Dokploy, then ask "Who forgot to clock out yesterday?". If it still fails, send me the new message that appears.
+
+---
+
 ## 2026-12-16: Ask Xtend can approve or decline suggested stores
 
 **What was done.** In Ask Xtend you can now say "what stores are waiting?" and it lists the stores staff suggested, saying whether Google Maps confirmed each. Then "approve the Ogba store" or "decline it, it is a duplicate" shows a card; when you press the button it does exactly what **Approve and allocate** or **Decline** does on Store requests (adds the store, allocates it to the person, tells them, writes the audit log). Supervisors can do it for their own team only. It warns you before approving a store Google could not confirm.
