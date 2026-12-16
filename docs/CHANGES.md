@@ -164,6 +164,14 @@ the old app).
 
 ---
 
+## 2026-12-16 (Round Ask me button)
+
+### "Ask me" is a round button inside the app
+- **What was done:** the staff "Ask me" button is now a round icon button,
+  and it sits at the right edge of the app itself, not the edge of the window
+  (on a computer or tablet it used to float far outside the app).
+- **What you need to do:** redeploy Xtend. No migration.
+
 ## 2026-12-14 (Export uses the dates you picked)
 
 ### Export downloads the dates in the From and To boxes

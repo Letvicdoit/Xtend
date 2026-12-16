@@ -110,15 +110,19 @@ export function HelperChat() {
   return (
     <>
       {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Ask me if you need help"
-          className="fixed right-4 z-30 flex h-12 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-lift transition-transform active:scale-95 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))]"
-        >
-          <Sparkles className="h-4 w-4" />
-          Ask me
-        </button>
+        // Held inside the app's column (max-w-md, like the menu), so on a wide
+        // screen it sits at the app's edge, not the window's.
+        <div className="pointer-events-none fixed inset-x-0 z-30 mx-auto flex w-full max-w-md justify-end px-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))]">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Ask me if you need help"
+            title="Ask me"
+            className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lift transition-transform active:scale-95"
+          >
+            <Sparkles className="h-6 w-6" />
+          </button>
+        </div>
       )}
 
       {open && (
