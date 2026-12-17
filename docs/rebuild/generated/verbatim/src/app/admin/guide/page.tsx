@@ -376,7 +376,7 @@ export default async function AdminGuidePage() {
             stayed and for how long, how far they travelled, how long they were on the move and how long nothing was
             heard, with <Ui>Full journey</Ui> opening that person on Movement. At the top, merchandisers who have not
             sent a store count are <strong>flagged</strong>: nothing sent this month while month-end counting is open,
-            or a count you asked for is past its date. The same flag shows on <Ui>Stock count</Ui>. Each morning (about 09:15) you also get a notification listing who is behind (migration 0134; supervisors hear about their own team). A supervisor sees
+            or a count you asked for is past its date. The same flag shows on <Ui>Stock count</Ui>. You also get a notification listing who is behind, only three times a month (0134, 0135): the day month-end counting opens, the last day of the month, and the day after a count you asked for passes its date. Supervisors hear about their own team. A supervisor sees
             only their own team. Staff are not told.
           </p>
           <p>

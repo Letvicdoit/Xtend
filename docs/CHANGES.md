@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-17: Store-count reminders are monthly, not daily
+
+**What was done.** The reminder about missing store counts no longer repeats every day. Admins and supervisors are now notified only three times: the day month-end counting opens, the last day of the month, and the day after a count you asked for passes its date. Each time, only about merchandisers who still have not counted. The red flag on Day summary and Stock count still shows all month.
+
+**The impact.** Far fewer notifications, at the moments that matter.
+
+**What you need to do.** Run migration `0135_count_chase_monthly.sql` in Supabase (after 0134) and redeploy. The Dokploy schedule `15 8 * * *` `node run-job.mjs count-chase` stays as it is: the job still checks each morning but only sends at those moments.
+
 ## 2026-12-17: Daily notification about missing store counts
 
 **What was done.** Every morning (about 09:15 Lagos time) Xtend sends a notification, with a push to the phone, to each admin and to each supervisor listing the merchandisers who have not sent their store count (admins hear about everyone, a supervisor about their own team). It repeats each day until they count, and is sent once a day at most. Tapping it opens Stock count.
@@ -154,7 +162,7 @@ the live database, so it cannot tell which of these are already done.)
 
 1. **If not done yet: run migrations `0131` and `0132`**, and add the Dokploy
    schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
-   **New: run migration `0134`** and add the Dokploy schedule `15 8 * * *`
+   **New: run migrations `0134` and `0135`** and add the Dokploy schedule `15 8 * * *`
    `node run-job.mjs count-chase` (daily notice about missing store counts), then redeploy.
 2. **Supabase → Authentication → Multi-Factor**: allow TOTP (needed for
    two-step sign-in, 0080).

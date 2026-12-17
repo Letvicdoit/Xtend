@@ -1866,8 +1866,10 @@ tells the supervisor when someone's location has been off on shift (0115). It ru
 - File: `src/app/api/cron/count-chase/route.ts`
 - Who: cron (Bearer CRON_SECRET)
 
-Once a day, mid-morning Lagos time (0134): admins and supervisors are told
-which merchandisers have not sent a store count. At most one notice a day.
+Checked each morning (0134, monthly since 0135): admins and supervisors are told
+which merchandisers have not sent a store count, only when month-end
+counting opens, on the last day of the month, and the day after an asked
+count passes its date.
 
 - Database functions: `record_job_run`
 

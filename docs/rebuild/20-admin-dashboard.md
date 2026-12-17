@@ -586,7 +586,7 @@ distance, minutes on the move, minutes not heard from, the stops (store or "not 
 minutes) and the count of impossible position jumps, with a link to the full journey on Movement. Above it,
 `CountChase` (also at the top of Stock count) lists merchandisers who count stock and have sent nothing this
 month (a typed count or a sheet), flagged when month-end counting is open or an asked count is past due
-(`count_chase()`, admin all, supervisor own team). A daily job (`/api/cron/count-chase`, 08:15 UTC, 0134) notifies each admin (all flagged) and supervisor (own team) once per Lagos day, opening Stock count.
+(`count_chase()`, admin all, supervisor own team). A job (`/api/cron/count-chase`, checked daily 08:15 UTC, 0134/0135) notifies each admin (all flagged) and supervisor (own team) only at three moments (`count_chase_stage()`: month-end counting opens, the month's last day, the day after an asked count's date; each once via `claim_count_chase_notice(key)`), opening Stock count.
 
 ## 7b. Live monitor — `/admin/monitor`
 

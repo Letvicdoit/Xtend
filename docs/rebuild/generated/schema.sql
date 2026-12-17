@@ -2248,10 +2248,10 @@ $$;
 
 
 --
--- Name: claim_count_chase_notice(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: claim_count_chase_notice(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.claim_count_chase_notice() RETURNS boolean
+CREATE FUNCTION public.claim_count_chase_notice(p_key text) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -2262,11 +2262,15 @@ begin
   values ('count_chase_notice', '-infinity', '{}'::jsonb)
   on conflict (job) do nothing;
   select last_result into cur from public.job_runs where job = 'count_chase_notice' for update;
-  if cur->>'day' = public.business_date()::text then
+  if coalesce(cur->'keys', '[]'::jsonb) ? p_key then
     return false;
   end if;
   update public.job_runs
-     set last_run_at = now(), last_result = jsonb_build_object('day', public.business_date()::text)
+     set last_run_at = now(),
+         last_result = jsonb_build_object('keys',
+           (select coalesce(jsonb_agg(k), '[]'::jsonb) from (
+              select k from jsonb_array_elements_text(coalesce(cur->'keys', '[]'::jsonb)) k
+               order by k desc limit 23) x) || to_jsonb(p_key))
    where job = 'count_chase_notice';
   return true;
 end;
@@ -2908,6 +2912,32 @@ CREATE FUNCTION public.count_chase_rows(p_month date DEFAULT NULL::date) RETURNS
     left join done d on d.uid = tm.id
     left join asked a on a.uid = tm.id
    order by 6 desc, tm.full_name
+$$;
+
+
+--
+-- Name: count_chase_stage(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.count_chase_stage() RETURNS text
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  today date := public.business_date();
+  last_day date := (date_trunc('month', today) + interval '1 month')::date - 1;
+  late date;
+begin
+  if public.is_month_end_window(today) then
+    return case when today = last_day then to_char(today, 'YYYY-MM') || '-last'
+                else to_char(today, 'YYYY-MM') || '-open' end;
+  end if;
+  select max(asked_due) into late from public.count_chase_rows() where flagged and asked_due is not null and asked_due < today;
+  if late is not null then
+    return 'ask-' || late::text;
+  end if;
+  return null;
+end;
 $$;
 
 
@@ -19797,11 +19827,11 @@ GRANT ALL ON FUNCTION public.claim_clock_out_reminders(p_now timestamp with time
 
 
 --
--- Name: FUNCTION claim_count_chase_notice(); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION claim_count_chase_notice(p_key text); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.claim_count_chase_notice() FROM PUBLIC;
-GRANT ALL ON FUNCTION public.claim_count_chase_notice() TO service_role;
+REVOKE ALL ON FUNCTION public.claim_count_chase_notice(p_key text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.claim_count_chase_notice(p_key text) TO service_role;
 
 
 --
@@ -19956,6 +19986,14 @@ GRANT ALL ON FUNCTION public.count_chase_notice_due() TO service_role;
 
 REVOKE ALL ON FUNCTION public.count_chase_rows(p_month date) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.count_chase_rows(p_month date) TO service_role;
+
+
+--
+-- Name: FUNCTION count_chase_stage(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.count_chase_stage() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.count_chase_stage() TO service_role;
 
 
 --
