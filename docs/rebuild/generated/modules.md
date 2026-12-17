@@ -123,6 +123,16 @@ to do. Pure, so scripts/check-app-error.ts can test it.
 
 Exports: `AppErrorKind`, `AppErrorInfo`, `errorCode`, `diagnoseAppError`, `EARLY_RECOVERY_SCRIPT`
 
+## `src/lib/app-icons.ts`
+
+Seasonal app icon. From FESTIVE_FROM up to (not including) FESTIVE_UNTIL,
+Lagos time, the icons come from /icons/festive (the Xpel X wearing a
+Christmas hat); outside that window, the normal /icons. A different path,
+not a swapped file, so phones that cached the normal icon still pick up
+the change (the service worker keeps /icons/ files once fetched).
+
+Exports: `FESTIVE_FROM`, `FESTIVE_UNTIL`, `iconDir`, `iconUrl`, `appManifest`
+
 ## `src/lib/app-only.ts`
 
 "Use the app" (migration 0084): an admin can require a merchandiser or
