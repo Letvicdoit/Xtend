@@ -1634,6 +1634,7 @@ Policies:
 - `check_store_count(p_outlet_id uuid, today date)` → void · definer · 0040_xpel_count_sheet.sql
 - `claim_app_update_notices(p_android integer, p_ios integer, p_max_times integer, p_every interval)` → TABLE(user_id uuid, platform text, build integer, times integer) · definer · 0082_app_update_notices.sql
 - `claim_clock_out_reminders(p_now timestamp with time zone)` → TABLE(user_id uuid, reminder_date date, stage smallint, shift_end text) · definer · 0069_shift_soon_reminders.sql
+- `claim_count_chase_notice()` → boolean · definer · 0134_count_chase_notices.sql
 - `claim_due_notifications(p_limit integer)` → SETOF scheduled_notifications · definer · 0053_support_notifications.sql
 - `claim_flag_alerts(p_limit integer)` → TABLE(id uuid, user_id uuid, staff_name text, kind text, severity text, summary text, outlet_name text, created_at timestamp with time zone) · definer · 0036_supervisor_alerts.sql
 - `claim_location_off_alerts()` → TABLE(spell_id uuid, user_id uuid, started_at timestamp with time zone, last_lat double precision, last_lng double precision, last_place text, last_fix_at timestamp with time zone) · definer · 0115_location_off.sql
@@ -1650,7 +1651,9 @@ Policies:
 - `confirm_recent_auth(p_user uuid)` → void · definer · 0080_zero_trust.sql
 - `consume_ai_use(p_user uuid, p_feature text)` → jsonb · definer · 0110_ai_limits.sql
 - `conversation(p_staff uuid)` → TABLE(id uuid, body text, created_at timestamp with time zone, sender_name text, from_staff boolean, mine boolean, attachment_mime text, attachment_name text, attachment_size_bytes integer, attachment_kind text) · definer · 0075_message_attachments.sql
-- `count_chase(p_month date)` → TABLE(user_id uuid, full_name text, counted boolean, last_count_on date, asked_due date, flagged boolean, why text) · definer · 0133_count_chase.sql
+- `count_chase(p_month date)` → TABLE(user_id uuid, full_name text, counted boolean, last_count_on date, asked_due date, flagged boolean, why text) · definer · 0134_count_chase_notices.sql
+- `count_chase_notice_due()` → TABLE(recipient_id uuid, flagged_count integer, names text[]) · definer · 0134_count_chase_notices.sql
+- `count_chase_rows(p_month date)` → TABLE(user_id uuid, full_name text, counted boolean, last_count_on date, asked_due date, flagged boolean, why text) · definer · 0134_count_chase_notices.sql
 - `count_place_lookups(p_sources text[])` → void · definer · 0068_place_lookups.sql
 - `counted_product_names()` → TABLE(name text) · definer · 0021_counted_product_names.sql
 - `coverage_today()` → TABLE(user_id uuid, full_name text, outlet_name text, ping_count integer, coverage_pct integer, last_ping_at timestamp with time zone) · definer · 0005_marketer_role.sql

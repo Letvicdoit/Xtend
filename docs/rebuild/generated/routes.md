@@ -2,7 +2,7 @@
 
 # API routes
 
-157 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+158 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -1860,6 +1860,16 @@ tells the supervisor when someone's location has been off on shift (0115). It ru
 .github/workflows/alerts-cron.yml, or from a server's crontab:
 
   0-59/5 * * * *  curl -s -H "Authorization: Bearer $CRON_SECRET" https://<host>/api/cron/alerts
+
+## `GET /api/cron/count-chase`
+
+- File: `src/app/api/cron/count-chase/route.ts`
+- Who: cron (Bearer CRON_SECRET)
+
+Once a day, mid-morning Lagos time (0134): admins and supervisors are told
+which merchandisers have not sent a store count. At most one notice a day.
+
+- Database functions: `record_job_run`
 
 ## `GET /api/cron/metrics`
 
