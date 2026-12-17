@@ -2,7 +2,7 @@
 
 # Pages
 
-74 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+75 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -313,7 +313,7 @@ On screen: Sign in to Xtend without typing your password. If your role uses two-
 
 - File: `src/app/admin/store-counts/page.tsx`
 - Who: ['admin', 'supervisor']
-- Components: `admin/count-requests`, `admin/count-template-card`, `ui/alert`, `ui/button`, `ui/card`, `ui/input`, `ui/label`, `ui/table`, `admin/store-count-switches`
+- Components: `admin/count-requests`, `admin/count-template-card`, `ui/alert`, `ui/button`, `ui/card`, `ui/input`, `ui/label`, `ui/table`, `admin/count-chase`, `admin/store-count-switches`
 
 31 Mar 2027
 
@@ -324,6 +324,14 @@ On screen: Merchandisers count every product on the Xpel stock count sheet: how 
 - File: `src/app/admin/store-requests/page.tsx`
 - Who: ['admin', 'supervisor']
 - Components: `admin/page-kit`, `admin/store-requests-panel`
+
+## `/admin/summary` — Day summary — Xtend
+
+- File: `src/app/admin/summary/page.tsx`
+- Who: ['admin', 'supervisor']
+- Components: `admin/count-chase`, `admin/page-kit`, `ui/alert`, `ui/button`, `ui/input`, `ui/label`
+
+The most people summarised at once (each is one movement lookup).
 
 ## `/admin/supervisor-guide` — Supervisor guide — Xtend
 

@@ -1650,6 +1650,7 @@ Policies:
 - `confirm_recent_auth(p_user uuid)` → void · definer · 0080_zero_trust.sql
 - `consume_ai_use(p_user uuid, p_feature text)` → jsonb · definer · 0110_ai_limits.sql
 - `conversation(p_staff uuid)` → TABLE(id uuid, body text, created_at timestamp with time zone, sender_name text, from_staff boolean, mine boolean, attachment_mime text, attachment_name text, attachment_size_bytes integer, attachment_kind text) · definer · 0075_message_attachments.sql
+- `count_chase(p_month date)` → TABLE(user_id uuid, full_name text, counted boolean, last_count_on date, asked_due date, flagged boolean, why text) · definer · 0133_count_chase.sql
 - `count_place_lookups(p_sources text[])` → void · definer · 0068_place_lookups.sql
 - `counted_product_names()` → TABLE(name text) · definer · 0021_counted_product_names.sql
 - `coverage_today()` → TABLE(user_id uuid, full_name text, outlet_name text, ping_count integer, coverage_pct integer, last_ping_at timestamp with time zone) · definer · 0005_marketer_role.sql
