@@ -2247,6 +2247,32 @@ end;
 $$;
 
 
+--
+-- Name: claim_count_chase_notice(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.claim_count_chase_notice() RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  cur jsonb;
+begin
+  insert into public.job_runs (job, last_run_at, last_result)
+  values ('count_chase_notice', '-infinity', '{}'::jsonb)
+  on conflict (job) do nothing;
+  select last_result into cur from public.job_runs where job = 'count_chase_notice' for update;
+  if cur->>'day' = public.business_date()::text then
+    return false;
+  end if;
+  update public.job_runs
+     set last_run_at = now(), last_result = jsonb_build_object('day', public.business_date()::text)
+   where job = 'count_chase_notice';
+  return true;
+end;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -2792,35 +2818,75 @@ CREATE FUNCTION public.count_chase(p_month date DEFAULT NULL::date) RETURNS TABL
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-declare
-  m_start date := date_trunc('month', coalesce(p_month, public.business_date()))::date;
-  m_end   date := (date_trunc('month', coalesce(p_month, public.business_date())) + interval '1 month')::date;
-  window_open boolean := public.is_month_end_window();
 begin
   if not (public.is_admin() or exists (
         select 1 from public.profiles me
          where me.id = auth.uid() and me.is_active and me.role = 'supervisor'::user_role)) then
     return;
   end if;
-
   return query
-  with team as (
-    select p.id, p.full_name
-      from public.profiles p
-     where p.is_active
-       and p.role = 'merchandiser'::user_role
-       and public.person_counts_stock(p.id)
-       and (public.is_admin() or public.supervises_user(p.id))
+  select r.* from public.count_chase_rows(p_month) r
+   where public.is_admin() or public.supervises_user(r.user_id);
+end;
+$$;
+
+
+--
+-- Name: count_chase_notice_due(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.count_chase_notice_due() RETURNS TABLE(recipient_id uuid, flagged_count integer, names text[])
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  with flagged as (select * from public.count_chase_rows() where flagged),
+  pairs as (
+    select a.id as rid, f.user_id, f.full_name
+      from public.profiles a cross join flagged f
+     where a.is_active and a.role = 'admin'::user_role
+    union
+    select me.id, f.user_id, f.full_name
+      from public.profiles me
+      join flagged f on true
+      join public.profiles them on them.id = f.user_id
+     where me.is_active and me.role = 'supervisor'::user_role
+       and (
+         them.supervisor_id = me.id
+         or (me.outlet_id is not null and them.outlet_id = me.outlet_id)
+         or (me.outlet_id is not null
+             and exists (select 1 from public.staff_outlets s where s.user_id = them.id and s.outlet_id = me.outlet_id))
+       )
+  )
+  select rid, count(*)::integer, array_agg(full_name order by full_name) from pairs group by rid
+$$;
+
+
+--
+-- Name: count_chase_rows(date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.count_chase_rows(p_month date DEFAULT NULL::date) RETURNS TABLE(user_id uuid, full_name text, counted boolean, last_count_on date, asked_due date, flagged boolean, why text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  with p as (
+    select date_trunc('month', coalesce(p_month, public.business_date()))::date as m_start,
+           (date_trunc('month', coalesce(p_month, public.business_date())) + interval '1 month')::date as m_end,
+           public.is_month_end_window() as window_open
+  ), team as (
+    select pr.id, pr.full_name
+      from public.profiles pr
+     where pr.is_active and pr.role = 'merchandiser'::user_role and public.person_counts_stock(pr.id)
   ), done as (
     select u.id as uid, max(u.d) as last_on
       from (
-        select c.user_id as id, c.count_date as d from public.store_counts c
-         where c.count_date >= m_start and c.count_date < m_end
+        select c.user_id as id, c.count_date as d from public.store_counts c, p
+         where c.count_date >= p.m_start and c.count_date < p.m_end
         union all
-        select s.user_id, s.count_date from public.store_count_sheets s
-         where s.count_date >= m_start and s.count_date < m_end
-      ) u(id, d)
-      group by u.id
+        select s.user_id, s.count_date from public.store_count_sheets s, p
+         where s.count_date >= p.m_start and s.count_date < p.m_end
+      ) u
+     group by u.id
   ), asked as (
     select t.user_id as uid, min(r.due_date) as due
       from public.count_request_targets t
@@ -2830,22 +2896,18 @@ begin
        and not exists (select 1 from public.store_count_sheets s where s.request_id = r.id and s.user_id = t.user_id)
      group by t.user_id
   )
-  select tm.id, tm.full_name,
-         d.last_on is not null,
-         d.last_on,
-         a.due,
-         (d.last_on is null and (window_open or a.due < public.business_date())),
+  select tm.id, tm.full_name, d.last_on is not null, d.last_on, a.due,
+         (d.last_on is null and (p.window_open or a.due < public.business_date())),
          case
            when d.last_on is not null then null
            when a.due is not null and a.due < public.business_date() then 'Asked for a count due ' || to_char(a.due, 'DD Mon') || ' and has not sent one'
-           when window_open then 'No count sent this month (month-end counting is open)'
+           when p.window_open then 'No count sent this month (month-end counting is open)'
            else null
          end
-    from team tm
+    from team tm cross join p
     left join done d on d.uid = tm.id
     left join asked a on a.uid = tm.id
-   order by (d.last_on is null and (window_open or a.due < public.business_date())) desc, tm.full_name;
-end;
+   order by 6 desc, tm.full_name
 $$;
 
 
@@ -19735,6 +19797,14 @@ GRANT ALL ON FUNCTION public.claim_clock_out_reminders(p_now timestamp with time
 
 
 --
+-- Name: FUNCTION claim_count_chase_notice(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.claim_count_chase_notice() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.claim_count_chase_notice() TO service_role;
+
+
+--
 -- Name: FUNCTION claim_due_notifications(p_limit integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19870,6 +19940,22 @@ GRANT ALL ON FUNCTION public.conversation(p_staff uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.count_chase(p_month date) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.count_chase(p_month date) TO authenticated;
 GRANT ALL ON FUNCTION public.count_chase(p_month date) TO service_role;
+
+
+--
+-- Name: FUNCTION count_chase_notice_due(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.count_chase_notice_due() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.count_chase_notice_due() TO service_role;
+
+
+--
+-- Name: FUNCTION count_chase_rows(p_month date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.count_chase_rows(p_month date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.count_chase_rows(p_month date) TO service_role;
 
 
 --

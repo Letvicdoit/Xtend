@@ -560,7 +560,7 @@ Exports: `CLOCK_OUT_GRACE_MINUTES`, `clockOutOpensAt`, `lagosClock`, `tooEarlyTo
 
 Merchandisers and whether they sent a store count this month (0133). Empty before the migration.
 
-Exports: `ChaseRow`, `countChase`
+Exports: `ChaseRow`, `countChase`, `sendCountChaseNotices`
 
 ## `src/lib/count-sheet.ts`
 

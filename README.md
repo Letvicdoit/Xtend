@@ -154,6 +154,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0131_store_auto_approve.sql            # the admin lets suggested stores approve themselves
    supabase/migrations/0132_upload_scans.sql                 # every uploaded file is checked
    supabase/migrations/0133_count_chase.sql                  # flags merchandisers who owe a store count
+   supabase/migrations/0134_count_chase_notices.sql          # daily nudge about missing store counts
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):

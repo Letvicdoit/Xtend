@@ -203,7 +203,7 @@ export default async function SupervisorGuidePage() {
           <p>
             <Ui>Day summary</Ui> shows, for each of your team who clocked in on a day, where they stayed, how far they
             travelled and when nothing was heard from them. At the top, merchandisers who have not sent their store
-            count are flagged (also on <Ui>Stock count</Ui>), so you can ask them to count.
+            count are flagged (also on <Ui>Stock count</Ui>), so you can ask them to count. You also get a notification each morning while any of them is behind.
           </p>
           <p>
             <Ui>Live monitor</Ui> lists your team on shift with where each one is, whether they are on the

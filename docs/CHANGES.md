@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-17: Daily notification about missing store counts
+
+**What was done.** Every morning (about 09:15 Lagos time) Xtend sends a notification, with a push to the phone, to each admin and to each supervisor listing the merchandisers who have not sent their store count (admins hear about everyone, a supervisor about their own team). It repeats each day until they count, and is sent once a day at most. Tapping it opens Stock count.
+
+**The impact.** Nobody has to remember to open the page; missing counts reach you on your phone. Staff are told nothing.
+
+**What you need to do.** Run migration `0134_count_chase_notices.sql` in Supabase. In Dokploy add a scheduled task `15 8 * * *` running `node run-job.mjs count-chase`. Redeploy.
+
 ## 2026-12-17: Day summary of where everyone went, and a flag for missing store counts
 
 **What was done.** A new **Day summary** page (Attendance menu) shows, for everyone who clocked in on a chosen day: the places they stayed and for how long, how far they travelled, how long they were on the move, how long nothing was heard from them, and any impossible position jumps, with a button to open the full journey. At the top, merchandisers who have **not sent a store count** are flagged in red: nothing sent this month while month-end counting is open, or a count you asked for is past its date. The same red box shows on the **Stock count** page, with a button to ask them to count.
@@ -145,7 +153,7 @@ These are things only you can do. Tick them off as you go. (Claude cannot see
 the live database, so it cannot tell which of these are already done.)
 
 1. **Deploy the latest code** from the main branch.
-   Also run migration `0132` and add the Dokploy schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
+   Also run migrations `0133` and `0134`, add the Dokploy schedule `15 8 * * *` `node run-job.mjs count-chase`, and run migration `0132` and add the Dokploy schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
 2. **Supabase → Authentication → Multi-Factor**: allow TOTP (needed for
    two-step sign-in, 0080).
 3. **Turn off self sign-up in Supabase**: Authentication → Sign In /

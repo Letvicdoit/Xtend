@@ -8706,6 +8706,12 @@ begin
 
       perform act_as(staff);
       perform assert(not exists (select 1 from public.count_chase()), 'count chase 0133: staff see nothing');
+
+      -- 0134: the daily notice. Remove the sheet so the person is flagged again.
+      delete from public.store_count_sheets where path = 'chase-test/' || staff;
+      perform assert(exists (select 1 from public.count_chase_notice_due() where recipient_id = boss_id and flagged_count >= 1), 'count chase 0134: an admin is told about a flagged merchandiser');
+      perform assert(public.claim_count_chase_notice(), 'count chase 0134: the first claim of the day wins');
+      perform assert(not public.claim_count_chase_notice(), 'count chase 0134: a second claim the same day does not');
       raise exception 'countchase-0133-done';
     end;
   exception when others then

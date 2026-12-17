@@ -106,6 +106,7 @@ app on its own port with `CRON_SECRET`; nothing is exposed. Times are UTC.
 | `30 8 * * *` | `node run-job.mjs absence-sweep` |
 | `20 2 * * *` | `node run-job.mjs purge-selfies` |
 | `*/5 * * * *` | `node run-job.mjs upload-scan` |
+| `15 8 * * *` | `node run-job.mjs count-chase` |
 
 Then stop the other copies, or jobs run twice: set the GitHub repository
 variable `JOBS_ON_VPS=true` (the five-minute GitHub workflow stands down),
