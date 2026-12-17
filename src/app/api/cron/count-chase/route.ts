@@ -6,8 +6,10 @@ import { sendCountChaseNotices } from '@/lib/count-chase'
 export const maxDuration = 60
 
 /**
- * Once a day, mid-morning Lagos time (0134): admins and supervisors are told
- * which merchandisers have not sent a store count. At most one notice a day.
+ * Checked each morning (0134, monthly since 0135): admins and supervisors are told
+ * which merchandisers have not sent a store count, only when month-end
+ * counting opens, on the last day of the month, and the day after an asked
+ * count passes its date.
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {
