@@ -144,8 +144,8 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 These are things only you can do. Tick them off as you go. (Claude cannot see
 the live database, so it cannot tell which of these are already done.)
 
-1. **Deploy the latest code** from the main branch.
-   Also run migration `0132` and add the Dokploy schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
+1. **If not done yet: run migrations `0131` and `0132`**, and add the Dokploy
+   schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
 2. **Supabase → Authentication → Multi-Factor**: allow TOTP (needed for
    two-step sign-in, 0080).
 3. **Turn off self sign-up in Supabase**: Authentication → Sign In /
@@ -172,7 +172,7 @@ the live database, so it cannot tell which of these are already done.)
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
 
-Done: every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
+Done: migration `0133_count_chase.sql` and the redeploy with it (you confirmed on 2026-12-17); every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
 2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over
