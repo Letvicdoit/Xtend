@@ -1641,7 +1641,7 @@ Images are resized in the app to **640 px** wide, at most **150 KB**, with a
 | `perfect_accuracy` | medium | `flag_location` on clock events | accuracy under **2 m** |
 | `impossible_journey` | high | `flag_location` on clock events and pings | more than **3 km** from the previous position in the last **6 h**, at more than **150 km/h**; at most one per person per hour |
 | `count_units_missing` | high | `check_store_count` | units left < last count − sold by more than `max(2, 10% of last count)` |
-| `count_identical` | medium | `check_store_count` | ≥ 2 products and every figure equals the previous count |
+| `count_identical` | medium | `check_store_count` | ≥ 2 products and every figure equals the previous count; or (0136) at least 80% of the products, and at least 5, have the same stock as the previous count at the store (zero on both ignored) |
 | `count_round_numbers` | low | `check_store_count` | ≥ 4 lines, every figure a multiple of 10, at least one non-zero |
 | `photo_rejected` | high (screen / printed) or low | photo-check route | the check rejected a photo |
 | `photo_unchecked` | low | photo-check route | the checker failed while configured |

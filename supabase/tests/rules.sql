@@ -8720,5 +8720,40 @@ begin
     if sqlerrm <> 'countchase-0133-done' then raise; end if;
   end;
 
+  -- 0136: a count mostly copied from last month is flagged. Rolled back.
+  begin
+    declare
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      spot uuid := (select id from public.outlets order by created_at limit 1);
+      pids uuid[];
+      n integer;
+    begin
+      insert into public.products (name) select 'Copy test ' || g from generate_series(1, 6) g on conflict do nothing;
+      select array_agg(id order by name) into pids from public.products where name like 'Copy test %';
+      for n in 1..6 loop
+        insert into public.store_counts (user_id, outlet_id, product_id, count_date, in_store, sold)
+        values (staff, spot, pids[n], public.business_date() - 30, 10 + n, 3);
+        -- five of the six the same as last month, one changed; "sold" differs so the old all-identical rule stays quiet.
+        insert into public.store_counts (user_id, outlet_id, product_id, count_date, in_store, sold)
+        values (staff, spot, pids[n], public.business_date(), case when n = 6 then 40 else 10 + n end, 7);
+      end loop;
+      perform act_as(staff);
+      perform public.check_store_count(spot, public.business_date());
+      perform assert(exists (select 1 from public.integrity_flags
+                              where user_id = staff and kind = 'count_identical' and severity = 'medium'
+                                and summary like '5 of 6 products have exactly the same stock%'),
+                     'copied count 0136: 5 of 6 products the same as last month is flagged');
+      update public.store_counts set in_store = in_store + 1
+       where user_id = staff and outlet_id = spot and count_date = public.business_date() and product_id = any (pids[1:3]);
+      perform public.check_store_count(spot, public.business_date());
+      perform assert(not exists (select 1 from public.integrity_flags
+                                  where user_id = staff and kind = 'count_identical' and summary like '%exactly the same stock%'),
+                     'copied count 0136: three changed figures clear the flag');
+      raise exception 'copiedcount-0136-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'copiedcount-0136-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

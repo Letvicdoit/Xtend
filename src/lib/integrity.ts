@@ -20,7 +20,8 @@ export const FLAG_KINDS: Record<string, { label: string; meaning: string }> = {
   },
   count_identical: {
     label: 'Copied count',
-    meaning: 'Every number is exactly the same as the previous count.',
+    meaning:
+      'Every number, or at least 80% of the products (five or more), has exactly the same stock as the previous count. Counts are monthly, so this is very likely copied. The supervisor and admins are told at once.',
   },
   count_round_numbers: {
     label: 'Round numbers',

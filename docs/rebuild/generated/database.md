@@ -1631,7 +1631,7 @@ Policies:
 - `cancel_scheduled_notification(p_id uuid)` → void · definer · 0053_support_notifications.sql
 - `check_excuse(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)` → jsonb · definer · 0048_excuse_check_advanced.sql
 - `check_excuse_more(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)` → jsonb · definer · 0048_excuse_check_advanced.sql
-- `check_store_count(p_outlet_id uuid, today date)` → void · definer · 0040_xpel_count_sheet.sql
+- `check_store_count(p_outlet_id uuid, today date)` → void · definer · 0136_count_copied_flag.sql
 - `claim_app_update_notices(p_android integer, p_ios integer, p_max_times integer, p_every interval)` → TABLE(user_id uuid, platform text, build integer, times integer) · definer · 0082_app_update_notices.sql
 - `claim_clock_out_reminders(p_now timestamp with time zone)` → TABLE(user_id uuid, reminder_date date, stage smallint, shift_end text) · definer · 0069_shift_soon_reminders.sql
 - `claim_count_chase_notice(p_key text)` → boolean · definer · 0135_count_chase_monthly.sql
