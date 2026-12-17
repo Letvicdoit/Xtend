@@ -2145,6 +2145,38 @@ begin
             'Every number is exactly the same as the previous count', p_outlet_id);
   end if;
 
+  -- 0136: mostly the same as last time. Counts are monthly, so a count whose
+  -- stock figures are the same as the previous count's for most products is
+  -- very likely copied. Products with nothing on either count do not
+  -- count (zero stays zero). Skipped when everything matched (flagged above).
+  declare
+    same_n integer;
+    both_n integer;
+    prev_day date;
+  begin
+    select max(p2.count_date) into prev_day from public.store_counts p2
+     where p2.user_id = auth.uid() and p2.outlet_id = p_outlet_id and p2.count_date < today;
+    if prev_day is not null then
+      select count(*) filter (where cur.in_store = prev.in_store), count(*)
+        into same_n, both_n
+        from public.store_counts cur
+        join public.store_counts prev
+          on prev.user_id = cur.user_id and prev.outlet_id = cur.outlet_id
+         and prev.product_id = cur.product_id and prev.count_date = prev_day
+       where cur.user_id = auth.uid() and cur.outlet_id = p_outlet_id and cur.count_date = today
+         and (cur.in_store > 0 or prev.in_store > 0);
+      if both_n >= 5 and same_n >= ceil(both_n * 0.8)
+         and not exists (select 1 from public.integrity_flags f
+                          where f.user_id = auth.uid() and f.outlet_id = p_outlet_id
+                            and f.flag_date = today and f.kind = 'count_identical' and f.reviewed_at is null) then
+        insert into public.integrity_flags (user_id, kind, severity, summary, detail, outlet_id)
+        values (auth.uid(), 'count_identical', 'medium',
+                format('%s of %s products have exactly the same stock as the count on %s', same_n, both_n, to_char(prev_day, 'DD Mon YYYY')),
+                jsonb_build_object('same', same_n, 'compared', both_n, 'previous_count', prev_day), p_outlet_id);
+      end if;
+    end if;
+  end;
+
   if (select count(*) from public.store_counts c
       where c.user_id = auth.uid() and c.outlet_id = p_outlet_id and c.count_date = today) >= 4
      and not exists (

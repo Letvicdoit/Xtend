@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-17: A count copied from last month tells the supervisor
+
+**What was done.** When a merchandiser sends a store count and most of it is the same as their previous count at that store, a **Copied count** flag is raised and their supervisor and the admins get a notification straight away. Before, it only caught a count where every single number matched. Now it also catches one where at least 80% of the products (and at least five) have exactly the same stock as last time. Products that were zero both times are ignored. The flag appears on Integrity with a plain summary such as "5 of 6 products have exactly the same stock as the count on 17 Nov 2026".
+
+**The impact.** Copying last month's figures no longer slips through by changing one or two numbers. A count is never refused, only flagged for a person to review. Staff are not told.
+
+**What you need to do.** Run migration `0136_count_copied_flag.sql` in Supabase, then redeploy. Note: this only checks counts typed in the app. A count sent as a photo, PDF or sheet file has no numbers to compare.
+
 ## 2026-12-17: Store-count reminders are monthly, not daily
 
 **What was done.** The reminder about missing store counts no longer repeats every day. Admins and supervisors are now notified only three times: the day month-end counting opens, the last day of the month, and the day after a count you asked for passes its date. Each time, only about merchandisers who still have not counted. The red flag on Day summary and Stock count still shows all month.
