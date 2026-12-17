@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-17: Ask Xtend "could not read that" (second cause) fixed
+
+**What was done.** Ask Xtend failed on every question with "The assistant could not read that … For 'integer' type, properties maximum, minimum are not supported". Four tools (work schedule, stock count, stock delivery) told the AI service the allowed ranges of numbers, which the service now refuses. The ranges are removed from the tool definitions; the server still checks them when you apply a change (days 0 to 6, counts 0 or more, deliveries 1 or more). A check now stops this coming back.
+
+**The impact.** Ask Xtend answers again.
+
+**What you need to do.** Redeploy in Dokploy. No migration.
+
 ## 2026-12-16: every uploaded file is checked
 
 **What was done.** Photos, PDFs, Word and Excel files go from the phone straight to storage. A new job, **upload-scan**, now opens every new file (every 5 minutes) and checks that it really is what it says it is: a photo is a real, whole photo; a PDF or Office file is a real one. A file is refused and **removed** if it is a program or script in disguise, a web page, a damaged or cut-off picture, a picture with data hidden behind it, a PDF with scripts or attached files, an Office file with macros or programs inside, a "zip bomb", or simply the wrong kind or too big for that folder (photos 3 MB, reports and messages 10 MB). Each refusal is written to the audit log (`upload.rejected`) and shows on System → Problems. Staff are told nothing.
