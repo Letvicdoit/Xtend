@@ -119,7 +119,7 @@ const VERBATIM = [
   'tailwind.config.ts',
   'src/lib/chart-colours.ts',
   'public/sw.js',
-  'public/manifest.webmanifest',
+  'src/lib/app-icons.ts',
   // Hosting on the VPS: server setup, deploys, PM2, Nginx and the jobs.
   'deploy/README.md',
   'deploy/DOCKER.md',

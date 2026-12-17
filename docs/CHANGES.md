@@ -164,6 +164,21 @@ the old app).
 
 ---
 
+## 2026-12-17 (Christmas app icon)
+
+### The Xtend icon wears a Christmas hat until 1 January
+- **What was done:** a festive icon (the Xpel X with the Santa hat from your
+  logo) is used for the web app, browser tab and home-screen shortcut from
+  1 December 2026 to 1 January 2027, Lagos time. On 2 January 2027 it goes
+  back to the normal icon by itself. No one has to do anything on the day.
+- **The impact:** staff who added Xtend to their home screen see the hat once
+  their phone refreshes the app's details (Android usually within a day or
+  two of opening it; iPhone only when the app is added to the home screen
+  again). The browser tab icon changes at once.
+- **What you need to do:** redeploy Xtend. The installed Android/iPhone app
+  (the one from the APK or TestFlight) keeps the icon it was built with: its
+  icon cannot change by date without a new build.
+
 ## 2026-12-17 (Teams wording)
 
 ### Teams: stray code in the "Everyone at once" text fixed
