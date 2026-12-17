@@ -602,7 +602,7 @@ const tools: Anthropic.Beta.BetaTool[] = [
         people: { ...nameList, description: 'P… references, for group "people". Otherwise empty.' },
         days: {
           type: 'array',
-          items: { type: 'integer', minimum: 0, maximum: 6 },
+          items: { type: 'integer' },
           description: 'Weekdays worked: 0 = Sunday … 6 = Saturday.',
         },
       },
@@ -626,8 +626,8 @@ const tools: Anthropic.Beta.BetaTool[] = [
             type: 'object',
             properties: {
               product: { type: 'string', description: 'The product name, as the user wrote it.' },
-              on_shelf: { type: 'integer', minimum: 0, description: 'Units on the shelf (0 if none).' },
-              in_backroom: { type: 'integer', minimum: 0, description: 'Units in the backroom (0 if none).' },
+              on_shelf: { type: 'integer', description: 'Units on the shelf (0 if none, never negative).' },
+              in_backroom: { type: 'integer', description: 'Units in the backroom (0 if none, never negative).' },
               batch: { type: 'string', description: 'The batch or lot, or "" if none given.' },
               expiry_date: { type: ['string', 'null'], description: 'YYYY-MM-DD, or null if none given.' },
             },
@@ -657,7 +657,7 @@ const tools: Anthropic.Beta.BetaTool[] = [
             type: 'object',
             properties: {
               product: { type: 'string', description: 'The product name, as the user wrote it.' },
-              quantity: { type: 'integer', minimum: 1, description: 'Units delivered.' },
+              quantity: { type: 'integer', description: 'Units delivered (at least 1).' },
               batch: { type: 'string', description: 'The batch or lot, or "" if none given.' },
               expiry_date: { type: ['string', 'null'], description: 'YYYY-MM-DD, or null if none given.' },
             },

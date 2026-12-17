@@ -144,6 +144,13 @@ async function main() {
   check(!actionSchema.safeParse({ kind: 'delete_everything', payload: {} }).success, 'Apply refuses an unknown action')
   check(!actionSchema.safeParse({ kind: 'deactivate', payload: { user_id: 'Ada' } }).success, 'Apply refuses a non-id')
 
+  // Anthropic refuses the whole request ("tools.N.custom: For 'integer' type,
+  // properties maximum, minimum are not supported") when a tool schema has
+  // min/max. The ranges are enforced in assistant-actions.ts instead.
+  const { readFileSync } = await import('node:fs')
+  const toolSource = readFileSync('src/lib/assistant.ts', 'utf8')
+  check(!/\b(minimum|maximum)\s*:/.test(toolSource), 'no Ask Xtend tool schema uses minimum or maximum')
+
   if (failed) {
     console.log(`\n${failed} check(s) FAILED`)
     process.exit(1)
