@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-17: Day summary of where everyone went, and a flag for missing store counts
+
+**What was done.** A new **Day summary** page (Attendance menu) shows, for everyone who clocked in on a chosen day: the places they stayed and for how long, how far they travelled, how long they were on the move, how long nothing was heard from them, and any impossible position jumps, with a button to open the full journey. At the top, merchandisers who have **not sent a store count** are flagged in red: nothing sent this month while month-end counting is open, or a count you asked for is past its date. The same red box shows on the **Stock count** page, with a button to ask them to count.
+
+**The impact.** You no longer open each person on Movement one by one to see where they went, and nobody quietly skips the store count. A supervisor sees only their own team. Staff are told nothing.
+
+**What you need to do.** Run migration `0133_count_chase.sql` in Supabase, then redeploy in Dokploy.
+
 ## 2026-12-17: Ask Xtend "could not read that" (second cause) fixed
 
 **What was done.** Ask Xtend failed on every question with "The assistant could not read that … For 'integer' type, properties maximum, minimum are not supported". Four tools (work schedule, stock count, stock delivery) told the AI service the allowed ranges of numbers, which the service now refuses. The ranges are removed from the tool definitions; the server still checks them when you apply a change (days 0 to 6, counts 0 or more, deliveries 1 or more). A check now stops this coming back.

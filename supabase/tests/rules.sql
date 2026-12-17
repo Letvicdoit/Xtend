@@ -8681,5 +8681,36 @@ begin
     if sqlerrm <> 'uploadscan-0132-done' then raise; end if;
   end;
 
+  -- 0133: who still owes a store count. Rolled back.
+  begin
+    declare
+      boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
+      staff uuid := (select id from public.profiles where role = 'merchandiser' order by created_at limit 1);
+      spot uuid := (select id from public.outlets order by created_at limit 1);
+      req uuid;
+      row_ record;
+    begin
+      update public.profiles set is_active = true where id = staff;
+      perform act_as(boss_id);
+      perform assert(exists (select 1 from public.count_chase() where user_id = staff), 'count chase 0133: a merchandiser who counts is listed');
+
+      insert into public.count_requests (requested_by, due_date) values (boss_id, public.business_date() - 1) returning id into req;
+      insert into public.count_request_targets (request_id, user_id) values (req, staff);
+      select * into row_ from public.count_chase() where user_id = staff;
+      perform assert(row_.flagged and not row_.counted and row_.why like 'Asked for a count due%', 'count chase 0133: an overdue asked count is flagged');
+
+      insert into public.store_count_sheets (user_id, outlet_id, count_date, request_id, path, file_name, content_type, size_bytes)
+      values (staff, spot, public.business_date(), req, 'chase-test/' || staff, 'sheet.pdf', 'application/pdf', 10);
+      select * into row_ from public.count_chase() where user_id = staff;
+      perform assert(row_.counted and not row_.flagged, 'count chase 0133: a count sheet sent this month clears the flag');
+
+      perform act_as(staff);
+      perform assert(not exists (select 1 from public.count_chase()), 'count chase 0133: staff see nothing');
+      raise exception 'countchase-0133-done';
+    end;
+  exception when others then
+    if sqlerrm <> 'countchase-0133-done' then raise; end if;
+  end;
+
   raise notice 'ALL RULES PASSED';
 end $$;

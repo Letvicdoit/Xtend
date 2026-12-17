@@ -556,6 +556,12 @@ same rule (clock_out_opens_at) and has the last word.
 
 Exports: `CLOCK_OUT_GRACE_MINUTES`, `clockOutOpensAt`, `lagosClock`, `tooEarlyToClockOut`, `tooEarlyWords`, `tooEarlyFromServer`
 
+## `src/lib/count-chase.ts`
+
+Merchandisers and whether they sent a store count this month (0133). Empty before the migration.
+
+Exports: `ChaseRow`, `countChase`
+
 ## `src/lib/count-sheet.ts`
 
 The Xpel stock count sheet as an Excel file, laid out like Xpel's own
@@ -2103,6 +2109,12 @@ cannot clock out before their clock-out time; off, they can clock out
 now. The person is told when it goes off.
 
 Exports: `ClockOutHoldSwitch`
+
+## `src/components/admin/count-chase.tsx`
+
+Merchandisers who have not sent their store count, flagged for the office.
+
+Exports: `CountChase`
 
 ## `src/components/admin/count-requests.tsx`
 

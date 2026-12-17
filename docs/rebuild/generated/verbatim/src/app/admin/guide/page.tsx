@@ -372,6 +372,14 @@ export default async function AdminGuidePage() {
             log. A supervisor sees only their own team.
           </p>
           <p>
+            <Ui>Day summary</Ui> (migration 0133): pick a day and see, for everyone who clocked in, the places they
+            stayed and for how long, how far they travelled, how long they were on the move and how long nothing was
+            heard, with <Ui>Full journey</Ui> opening that person on Movement. At the top, merchandisers who have not
+            sent a store count are <strong>flagged</strong>: nothing sent this month while month-end counting is open,
+            or a count you asked for is past its date. The same flag shows on <Ui>Stock count</Ui>. A supervisor sees
+            only their own team. Staff are not told.
+          </p>
+          <p>
             <Ui>Live monitor</Ui> (migration 0120): one page for &quot;where is everybody, and are they all
             right&quot;. Everyone on shift is listed with their state, judged on the last 15 minutes (you can pick
             10 or 30): <Ui>On the move</Ui> (their positions spread 150 metres or more), <Ui>Still</Ui>,{' '}

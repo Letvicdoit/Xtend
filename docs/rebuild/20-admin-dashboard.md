@@ -84,6 +84,7 @@ Groups and items, exactly in this order (label, path, icon, flags):
 | | Live monitor | `/admin/monitor` | Radio | — |
 | | Photos | `/admin/photos` | Camera | — |
 | | Movement | `/admin/tracking` | Route | — |
+| | Day summary | `/admin/summary` | Footprints | — |
 | | Store visits | `/admin/visits` | MapPin | — |
 | | Marketer reports | `/admin/marketer-reports` | FileText | — |
 | | Alerts | `/admin/alerts` | Siren | — |
@@ -167,6 +168,7 @@ Invisible. On mount, and then every 15 minutes (`REFRESH_MS = 15 * 60_000`), it 
 | Attendance | full | team (read) | Nothing to change: clock records are never editable by anyone |
 | Live monitor | full | team | — |
 | Movement | full | team | — |
+| Day summary | full | team | — |
 | Store visits | full | team | No Team filter; coverage limited to their team's stores |
 | Marketer reports | full | team | — (lists and downloads their team only) |
 | Alerts | full | team, read-only | Resolve alerts (single or bulk) — admin only. They can run phone checks. |
@@ -575,6 +577,16 @@ None in the UI; everything (people, stores in the choices, downloads) is their t
 - Every export link carries the same filter as the page.
 
 ---
+
+## 7a. Day summary — `/admin/summary` (0133)
+
+A day (default today, not in the future). Everyone who clocked in (RLS narrows a supervisor to their team,
+at most 60 people): from `movement_trail` through `journey()` and `summarise()` they show times in and out,
+distance, minutes on the move, minutes not heard from, the stops (store or "not a store", start time,
+minutes) and the count of impossible position jumps, with a link to the full journey on Movement. Above it,
+`CountChase` (also at the top of Stock count) lists merchandisers who count stock and have sent nothing this
+month (a typed count or a sheet), flagged when month-end counting is open or an asked count is past due
+(`count_chase()`, admin all, supervisor own team).
 
 ## 7b. Live monitor — `/admin/monitor`
 

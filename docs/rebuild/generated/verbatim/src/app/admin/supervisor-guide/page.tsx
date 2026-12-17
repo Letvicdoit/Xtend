@@ -201,6 +201,11 @@ export default async function SupervisorGuidePage() {
             pictures and Excel lists, or <Ui>Print or save as PDF</Ui>. Photos are kept 14 days.
           </p>
           <p>
+            <Ui>Day summary</Ui> shows, for each of your team who clocked in on a day, where they stayed, how far they
+            travelled and when nothing was heard from them. At the top, merchandisers who have not sent their store
+            count are flagged (also on <Ui>Stock count</Ui>), so you can ask them to count.
+          </p>
+          <p>
             <Ui>Live monitor</Ui> lists your team on shift with where each one is, whether they are on the
             move, still, not heard (phone off, no data or the app closed) or have location off, how long ago they
             were last heard, their battery and whether data is on. It judges on the last 15 minutes (choose 10 or 30)

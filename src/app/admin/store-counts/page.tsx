@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/table'
 import { addDays, lagosDateString, longDate, metres } from '@/lib/utils'
 import { countMonth } from '@/lib/count-sheet'
+import { CountChase } from '@/components/admin/count-chase'
+import { countChase } from '@/lib/count-chase'
 import { takesStoreCounts, type BuiltInCounts, type CountingRole, type StaffRole } from '@/lib/staff-roles'
 import { StoreCountSwitches } from '@/components/admin/store-count-switches'
 
@@ -88,6 +90,8 @@ export default async function StoreCountsPage({
   } catch (e) {
     problem = e instanceof Error ? e.message : 'The counts could not be loaded.'
   }
+
+  const chaseRows = await countChase(supabase)
 
   const [
     { data: staff },
@@ -215,6 +219,8 @@ export default async function StoreCountsPage({
           too, unless an admin switches them off.
         </p>
       </div>
+
+      <CountChase rows={chaseRows} showLink={false} />
 
       {isAdmin && (
         <StoreCountSwitches builtInCounts={builtInCounts} roles={(addedRoles ?? []) as StaffRole[]} />
