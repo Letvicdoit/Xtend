@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-18: Ask Xtend "Too many strict tools" fixed
+
+**What was done.** Ask Xtend failed again with "Too many strict tools (33). The maximum number of strict tools supported is 20". Ask Xtend has grown to 33 tools and the AI service only accepts 20 in its strict mode. Strict mode is switched off for all of them. Every input is still checked in Xtend's own code before anything changes, and nothing is saved until you press Apply on the card. A check now stops it coming back.
+
+**The impact.** Ask Xtend answers again.
+
+**What you need to do.** Redeploy in Dokploy. No migration.
+
 ## 2026-12-17: A count copied from last month tells the supervisor
 
 **What was done.** When a merchandiser sends a store count and most of it is the same as their previous count at that store, a **Copied count** flag is raised and their supervisor and the admins get a notification straight away. Before, it only caught a count where every single number matched. Now it also catches one where at least 80% of the products (and at least five) have exactly the same stock as last time. Products that were zero both times are ignored. The flag appears on Integrity with a plain summary such as "5 of 6 products have exactly the same stock as the count on 17 Nov 2026".
