@@ -2,7 +2,7 @@
 
 # Pages
 
-75 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
+76 pages. "Who" is what `requireSession` admits (field pages are also guarded by their layout).
 
 ## `/admin/activity` — Activity log — Xtend
 
@@ -388,6 +388,16 @@ On screen: Nothing heard for
 - Components: `ui/badge`, `ui/card`, `admin/update-tools`
 
 On screen: Xtend updates itself: every phone and browser runs the live site, and anyone with Xtend open is told when a newer version is ready (&ldquo;A new version of Xtend is ready&rdquo;) and moves to it with one tap. A new phone app is only needed when something on the phone itself changes; then they are offered the download, or required to install it if you set the lowest ap
+
+## `/admin/users/[id]` — Person — Xtend
+
+- File: `src/app/admin/users/[id]/page.tsx`
+- Who: ['admin', 'supervisor', 'hr']
+- Components: `admin/page-kit`, `admin/attendance-strip`, `ui/badge`, `ui/button`
+
+One person (admin, HR or the supervisor of their team, by RLS): who they
+are, whether they are on shift now, and every clock-in and clock-out of
+the last 30 days with the times, hours and whether they were at the store.
 
 ## `/admin/users/import` — Bulk import — Xtend
 

@@ -578,6 +578,10 @@ None in the UI; everything (people, stores in the choices, downloads) is their t
 
 ---
 
+## 7aa. Person page — `/admin/users/[id]`
+
+Opened by tapping a name on Staff (admin, HR, supervisor of their team: RLS decides). Shows role, store, who they report to; today's state (on shift since / clocked out at / not clocked in), last clock-in, days worked in the last 30, the 7-day strip, and a table of the last 30 days from `attendance_detail` (`type` is `opening`/`closing`): day (links to the day page), in, out, hours, at the store or away, store. Buttons: Today, Movement, Store visits, Integrity.
+
 ## 7a. Day summary — `/admin/summary` (0133)
 
 A day (default today, not in the future). Everyone who clocked in (RLS narrows a supervisor to their team,

@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-18: Person page, and a Day summary fix
+
+**What was done.** Tapping a person's name on **Staff** now opens their own page: whether they are on shift now, their last clock-in, how many days they worked in the last 30, the last 7 days as coloured squares, and a table of **every clock-in and clock-out of the last 30 days** with the times, hours worked, whether they were at the store, and which store. Buttons on it open their day, movement, store visits and integrity flags. A supervisor sees this for their own team only. Also fixed: the new **Day summary** page said "Nobody clocked in" for every day, because it looked for the wrong kind of record. It now lists people correctly.
+
+**The impact.** A supervisor can check whether someone has been clocking in and out without opening each day. Their X Metrics are still on the X Metrics page. Staff are told nothing.
+
+**What you need to do.** Redeploy in Dokploy. No migration.
+
 ## 2026-12-18: Ask Xtend "Too many strict tools" fixed
 
 **What was done.** Ask Xtend failed again with "Too many strict tools (33). The maximum number of strict tools supported is 20". Ask Xtend has grown to 33 tools and the AI service only accepts 20 in its strict mode. Strict mode is switched off for all of them. Every input is still checked in Xtend's own code before anything changes, and nothing is saved until you press Apply on the card. A check now stops it coming back.

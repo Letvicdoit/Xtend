@@ -46,7 +46,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
     .from('attendance')
     .select('user_id')
     .eq('attendance_date', date)
-    .eq('type', 'clock_in')
+    .eq('type', 'opening')
   const ids = [...new Set((clockIns ?? []).map((r) => (r as { user_id: string }).user_id))]
   const shown = ids.slice(0, MAX_PEOPLE)
 
