@@ -1163,9 +1163,9 @@ function PersonPhoto({ name, url }: { name: string; url?: string }) {
 
 /** Field staff open their X Metrics; anyone else is just named. */
 function PersonName({ person }: { person: { id: string; full_name: string; role: UserRole } }) {
-  if (person.role !== 'merchandiser' && person.role !== 'marketer') return <>{person.full_name}</>
+  // Opens the person's page: today, every clock-in and out, and links on to their day, movement and visits.
   return (
-    <Link href={`/admin/metrics/staff/${person.id}`} className="hover:text-brand hover:underline" title="See their X Metrics">
+    <Link href={`/admin/users/${person.id}`} className="hover:text-brand hover:underline" title="See their clock-ins and clock-outs">
       {person.full_name}
     </Link>
   )

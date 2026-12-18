@@ -372,6 +372,12 @@ export default async function AdminGuidePage() {
             log. A supervisor sees only their own team.
           </p>
           <p>
+            Tap a person&apos;s name on <Ui>Staff</Ui> for their page: on shift now, last clock-in, days worked in
+            the last 30, and a table of every clock-in and clock-out with times, hours and whether they were at
+            the store, with links to their day, movement, store visits and integrity flags. A supervisor sees their
+            own team only.
+          </p>
+          <p>
             <Ui>Day summary</Ui> (migration 0133): pick a day and see, for everyone who clocked in, the places they
             stayed and for how long, how far they travelled, how long they were on the move and how long nothing was
             heard, with <Ui>Full journey</Ui> opening that person on Movement. At the top, merchandisers who have not

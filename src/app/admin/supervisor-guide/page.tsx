@@ -201,6 +201,11 @@ export default async function SupervisorGuidePage() {
             pictures and Excel lists, or <Ui>Print or save as PDF</Ui>. Photos are kept 14 days.
           </p>
           <p>
+            To see whether one of your team has been clocking in and out, tap their name on <Ui>Staff</Ui>: their
+            page shows whether they are on shift now, their last clock-in, and every clock-in and clock-out of the
+            last 30 days with the times and hours, and whether they were at the store. Tap a day for photos and the map.
+          </p>
+          <p>
             <Ui>Day summary</Ui> shows, for each of your team who clocked in on a day, where they stayed, how far they
             travelled and when nothing was heard from them. At the top, merchandisers who have not sent their store
             count are flagged (also on <Ui>Stock count</Ui>), so you can ask them to count. You also get a notification when month-end counting opens, on the last day of the month, and when a count you asked for is overdue, if any of them is behind.
