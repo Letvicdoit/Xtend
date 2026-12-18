@@ -168,7 +168,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'attendance_on_day',
     description:
       'Everyone the caller can see on one day, split into: clocked in and out, still on shift (in but not out), not clocked in (expected at work), day off, and on approved leave. People on a day off or on leave are not absent. Each person has their role, store, clock-in and clock-out times, status, whether they were late, and where they clocked in. Use this for any "who has / hasn\'t clocked in or out" question.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -185,7 +184,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'staff_history',
     description:
       "One or more people's clock-ins and clock-outs, day by day, over a date range, with whether each day was a working day, a day off or approved leave. Matches staff by part of their name. Use for questions about a named person.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -199,7 +197,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'attendance_summary',
     description: `Per-person totals over a date range (at most ${MAX_RANGE_DAYS} days): working days on their schedule, days off, leave days, absent days (past working days with no clock-in), days clocked in, days clocked out, days clocked in but never out, late days and off-site clock-ins. Use for "who was late most this week", "who missed clock-outs this month" and similar.`,
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -211,7 +208,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'field_reports',
     description:
       'The daily reports marketers file from the field over a date range: sales, stock status, competitor activity, issues and notes, with who filed each and for which store, and the names of any documents attached. Long text is shortened.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -223,7 +219,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'store_visits',
     description:
       'Store visits over a date range: who visited which store, when they arrived and left, how many minutes they stayed, and whether they arrived on site.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -235,7 +230,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'store_counts',
     description:
       "Merchandisers' stock counts over a date range: for each store and product, how many units were left in the store and how many sold since that person's previous count, and who counted.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -247,7 +241,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'integrity_flags',
     description:
       'Integrity flags over a date range (at most 62 days; null for the last 30): signs of a fake-location app (the same GPS point on different days, too-perfect accuracy, impossible journeys), rejected photos, selfies taken at home, self-named places, clock times faked on the phone or sent late despite network, and stock counts that do not add up (units missing since the last count, a count identical to the last, only round numbers). Each has the person, store, date, and whether a supervisor has reviewed it. A flag is a reason to check, not proof.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -259,7 +252,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'integrity_risk',
     description:
       'People ranked by their open (not reviewed) integrity flags over a date range (null for the last 30 days), each with a level (act, watch, note), counts by severity, the last day flagged, and a one-sentence reason such as "3 high flags this week: Same GPS point again on 2 different days, VPN or proxy". Use for "who should I look at", "who is faking location", "who is most suspicious".',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -271,7 +263,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'location_alerts',
     description:
       'Location alerts over a date range: someone left their store while on shift, clocked in or out away from it, had location too rough to trust, or turned location permission off. Each has the person, store, when, how far away, where, and whether it was resolved and by whom. Includes totals by type.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -286,7 +277,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'support_threads',
     description:
       'Issues field staff raised in the app help chat, newest activity first: subject, status (open, escalated to the office, resolved), who, store, when, message count and the latest message. Use for "any complaints", "what problems are staff having", "who is waiting for a reply".',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { status: { type: 'string', enum: ['open', 'escalated', 'all'] } },
@@ -298,7 +288,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'notifications_sent',
     description:
       'Push notifications sent from the dashboard over a date range: who sent it, title, message, audience, how many it went to, and how many phones it was delivered to or failed on.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -310,7 +299,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'x_metrics',
     description:
       'X Metrics for one month: each enrolled store\'s units sold against its target, people\'s units against their targets, stock counts that did not add up (worst first), and open expiry alerts.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { month: { type: ['string', 'null'], description: 'YYYY-MM. Null for this month.' } },
@@ -322,7 +310,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'store_coverage',
     description:
       'Store visit coverage over a date range: for each person, how many of their allocated stores they visited, which they did not, and stores they visited outside their allocation; plus the allocated stores nobody visited. Worst coverage first.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: range,
@@ -334,7 +321,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'check_excuse',
     description:
       'Checks an excuse such as "my network was bad" or "my phone was off" for one person over a time window on one day. Returns a verdict (false, doubtful, fits, unknown), a one-line headline, and the evidence: every time the phone reached Xtend (opening the app, network type, battery, location), clock events it saved offline and whether their time was faked, the phone clock being changed, battery before and after, and any live phone checks. Use it whenever someone blames their network or phone.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -352,7 +338,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'count_requests',
     description:
       'Recent stock count requests: who asked, the due date, whether it is still open, how many of the people asked have counted, and who is still waiting to count.',
-    strict: true,
     input_schema: { type: 'object', properties: {}, required: [], additionalProperties: false },
   },
   {
@@ -365,7 +350,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'match_names',
     description:
       'Looks up people, stores and supervisors by name, as written in a file or message, and returns up to three likely matches for each with a reference to use in propose_changes. People come with their current stores and supervisor.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -381,7 +365,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_changes',
     description:
       'Shows the user a plan of store allocations and supervisor assignments, with an Apply button. Nothing is changed until they press it. Use only references returned by match_names.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -426,7 +409,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'create_report',
     description:
       'Creates a downloadable report (PDF, Excel, Word and CSV) for the user. The table is filled in from the database; you supply the kind, the dates, a title and a written summary. Read the data with the other tools first so the summary is accurate.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -458,7 +440,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_notification',
     description:
       'Proposes a push notification. audience: "everyone", "role" (set role), "store" (set store to an S… reference) or "people" (set people to P… references). Shows the user the message and how many it reaches, with a Send button.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -484,7 +465,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_count_request',
     description:
       'Proposes asking people for a stock count by a date. group: "people" (set people), "all_merchandisers", "all_marketers" or "all_field_staff". Shows who and when, with a Request button; they are told on their phones.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -500,7 +480,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_close_count_request',
     description: 'Proposes closing an open stock count request early. Use an R… reference from count_requests.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { request: { type: 'string' } },
@@ -511,7 +490,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_phone_check',
     description: "Proposes checking right now whether a person's phone is on and has network (a silent push the phone answers).",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { person: { type: 'string', description: 'A P… reference.' } },
@@ -522,7 +500,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_flag_review',
     description: 'Proposes marking integrity flags as reviewed, with a note. Use F… references from integrity_flags.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -536,7 +513,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_sales_target',
     description: "Admins only. Proposes a month's X Metrics sales target in units, for one person (P…) or one store (S…).",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -552,7 +528,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_xmetrics_store',
     description: 'Admins only. Proposes adding a store (S…) to X Metrics scoring (enrol true) or taking it out (enrol false).',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { store: { type: 'string' }, enrol: { type: 'boolean' } },
@@ -564,7 +539,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_hours',
     description:
       "Proposes working hours (clock in by, clock out from) for people (P… references from match_names) or a group. Hours belong to the person, not the store: they apply wherever the person clocks in, and the clock-in time decides who counts as late. Give times as 24-hour HH:MM (convert 9am to 09:00, 6pm to 18:00).",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -590,7 +564,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_schedule',
     description:
       "Proposes a weekly work schedule (the days worked) for merchandisers or marketers. Give either people (P… references from match_names) or a group, and days as weekday numbers: 0 = Sunday, 1 = Monday … 6 = Saturday. So Monday to Friday is [1,2,3,4,5] and Monday to Saturday (the default) is [1,2,3,4,5,6]. Days not listed are days off: on them the person is not counted absent and gets no clock-in reminder.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -614,7 +587,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_stock_count',
     description:
       "Admins only. Proposes an office stock count for a store (S…) in X Metrics, from what the user typed or a document they attached. Give every product counted with its name and the units on the shelf and in the backroom (use 0 for none), plus the batch and expiry date where the user gives them. It is recorded in the admin's name and counts in X Metrics (stock on hand, expiry alerts, reconciliation) like a count sent from the store. Use the product name exactly as the user wrote it; the dashboard matches it to the product list.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -644,7 +616,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_supply',
     description:
       "Admins only. Proposes logging a delivery to a store (S…) in X Metrics, from what the user typed or a document they attached. Give the delivery date and every product delivered with its name, the units, and the batch and expiry date where given. Use the product name exactly as the user wrote it; the dashboard matches it to the product list.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -674,7 +645,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_new_store',
     description:
       'Proposes adding a new store to Outlets from a Google Maps link (its pin, and its name and address as Google Maps shows them), and allocating it to people. Admins only. Nothing is added until the user presses the button.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -706,7 +676,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
   {
     name: 'propose_deactivate',
     description: 'Proposes deactivating a person (P…): they can no longer sign in; their records are kept.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: { person: { type: 'string' } },
@@ -718,7 +687,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'propose_field_correction',
     description:
       "Proposes fixing a merchandiser's or marketer's record today: clock them in or out, check them in or out of a store (marked By the office), or ask them to do one again. Today only.",
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {
@@ -739,7 +707,6 @@ const tools: Anthropic.Beta.BetaTool[] = [
     name: 'open_page',
     description:
       'Gives the user a button to a dashboard page. person (P…) and from/to filter movement, excuse, attendance, visits and integrity; from/to filter the audit log. Changes nothing.',
-    strict: true,
     input_schema: {
       type: 'object',
       properties: {

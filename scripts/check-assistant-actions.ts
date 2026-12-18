@@ -150,6 +150,10 @@ async function main() {
   const { readFileSync } = await import('node:fs')
   const toolSource = readFileSync('src/lib/assistant.ts', 'utf8')
   check(!/\b(minimum|maximum)\s*:/.test(toolSource), 'no Ask Xtend tool schema uses minimum or maximum')
+  // Anthropic allows at most 20 strict tools in one request ("Too many strict
+  // tools (33). The maximum number of strict tools supported is 20"). Ask Xtend
+  // has more tools than that, so none is strict; inputs are checked in code.
+  check((toolSource.match(/strict:\s*true/g) ?? []).length === 0, 'no Ask Xtend tool is marked strict (the limit is 20 and there are more tools)')
 
   if (failed) {
     console.log(`\n${failed} check(s) FAILED`)
