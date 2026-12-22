@@ -10,6 +10,23 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-22 (Christmas splash screen)
+
+### A Christmas opening screen for Xtend
+- **What was done:** from 1 December to 1 January, when someone opens
+  Xtend, the opening screen is Xtend orange with the white X and the name,
+  then a snow globe pops up underneath: a little Xpel shop with a red and
+  white striped awning, a location pin above it, snowy trees and snow
+  falling, with "Merry Christmas from Xpel Beauty". Light snow falls across
+  the screen. It lasts about two and a half seconds; a tap skips it.
+- **The impact:** a festive welcome for staff in the app and the browser,
+  once each time they open Xtend. From 2 January the normal opening screen
+  comes back by itself, and it returns next December.
+- **What you need to do:** redeploy in Dokploy. No migration and no new app
+  build: the apps show it from the website.
+
+---
+
 ## 2026-12-22 (iPhone browser: Home Screen, location and notifications first)
 
 ### iPhone browser users must add Xtend to the Home Screen and allow location and notifications before signing in

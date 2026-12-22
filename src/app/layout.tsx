@@ -6,7 +6,7 @@ import { UpdateManager } from "@/components/update-manager";
 import { ErrorReporter } from "@/components/error-reporter";
 import { EARLY_RECOVERY_SCRIPT } from "@/lib/app-error";
 import { TEXT_SIZE_SCRIPT } from "@/lib/text-size";
-import { iconUrl } from "@/lib/app-icons";
+import { iconUrl, isFestive } from "@/lib/app-icons";
 
 // A function, not a constant: the icons change with the date (app-icons.ts).
 export function generateMetadata(): Metadata {
@@ -63,7 +63,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
       </head>
       <body className="min-h-dvh">
-        <SplashScreen />
+        <SplashScreen festive={isFestive()} />
         {children}
         <ServiceWorker />
         <UpdateManager />

@@ -1544,6 +1544,15 @@ again." (an unsigned-secrets debug APK is signed with a new key each build, so i
 
 ## 6. Design system
 
+**Splash (`src/components/splash-screen.tsx`, in the root layout):** server-drawn, once per session
+(`sessionStorage` `xtend-splash-seen`). Normally the cream screen with the gradient X mark for 700 ms.
+In the Christmas window (`isFestive()` in `src/lib/app-icons.ts`, Lagos date `FESTIVE_FROM` to before
+`FESTIVE_UNTIL`, the same as the festive icons) the layout passes `festive`: brand-orange gradient,
+white X mark and "Xtend" (rise in), an SVG snow globe that pops in after 0.45 s (a shop with a
+candy-cane awning and an X sign, a bobbing location pin, snow trees, snow falling inside, a dark base
+with a gold band and a wind-up key), light snow over the whole screen, and "Merry Christmas from Xpel
+Beauty"; held 2.6 s then faded, a tap skips it, and `prefers-reduced-motion` stops the animation.
+
 ### 6.1 Colour tokens (`src/app/globals.css`, `:root`, HSL triplets)
 
 | Token | Value | Role |

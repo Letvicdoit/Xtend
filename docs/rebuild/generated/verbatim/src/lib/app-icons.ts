@@ -10,10 +10,13 @@ import { lagosDateString } from "@/lib/utils";
 export const FESTIVE_FROM = "2026-12-01";
 export const FESTIVE_UNTIL = "2027-01-02";
 
+/** Inside the Christmas window (Lagos date): festive icons and splash. */
+export function isFestive(today: string = lagosDateString()): boolean {
+  return today >= FESTIVE_FROM && today < FESTIVE_UNTIL;
+}
+
 export function iconDir(today: string = lagosDateString()): string {
-  return today >= FESTIVE_FROM && today < FESTIVE_UNTIL
-    ? "/icons/festive"
-    : "/icons";
+  return isFestive(today) ? "/icons/festive" : "/icons";
 }
 
 /** The icon at this path today: '/icons/icon-192.png' or its festive copy. */
