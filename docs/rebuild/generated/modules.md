@@ -131,7 +131,7 @@ Christmas hat); outside that window, the normal /icons. A different path,
 not a swapped file, so phones that cached the normal icon still pick up
 the change (the service worker keeps /icons/ files once fetched).
 
-Exports: `FESTIVE_FROM`, `FESTIVE_UNTIL`, `iconDir`, `iconUrl`, `appManifest`
+Exports: `FESTIVE_FROM`, `FESTIVE_UNTIL`, `isFestive`, `iconDir`, `iconUrl`, `appManifest`
 
 ## `src/lib/app-only-settings.ts`
 
