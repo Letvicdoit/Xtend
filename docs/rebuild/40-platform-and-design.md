@@ -1552,6 +1552,7 @@ white X mark and "Xtend" (rise in), an SVG snow globe that pops in after 0.45 s 
 candy-cane awning and an X sign, a bobbing location pin, snow trees, snow falling inside, a dark base
 with a gold band and a wind-up key), light snow over the whole screen, and "Merry Christmas from Xpel
 Beauty"; held 2.6 s then faded, a tap skips it, and `prefers-reduced-motion` stops the animation.
+**Dashboard logo at Christmas:** in the same window, `Brand` in `src/components/admin/admin-frame.tsx` puts `SantaHat` (`src/components/brand/logo.tsx`, an SVG red hat with a white brim and pompom) over the top-left corner of the orange X tile (`absolute -left-2 -top-3.5 w-8 -rotate-12`).
 
 ### 6.1 Colour tokens (`src/app/globals.css`, `:root`, HSL triplets)
 

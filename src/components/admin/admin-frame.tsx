@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { Bell, FlaskConical, Search, UserPlus } from 'lucide-react'
 import { AccountMenu } from '@/components/admin/account-menu'
 import { AdminNav, AdminSidebarNav, type NavBadges } from '@/components/admin/admin-nav'
-import { XpelMark } from '@/components/brand/logo'
+import { SantaHat, XpelMark } from '@/components/brand/logo'
+import { isFestive } from '@/lib/app-icons'
 import { AssistantLauncher } from '@/components/admin/assistant-launcher'
 import { NativeBridge } from '@/components/native-bridge'
 import { RoleSwitch } from '@/components/role-switch'
@@ -10,8 +11,10 @@ import { RoleSwitch } from '@/components/role-switch'
 function Brand() {
   return (
     <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
-      <span className="brand-surface flex h-9 w-9 items-center justify-center rounded-xl">
+      <span className="brand-surface relative flex h-9 w-9 items-center justify-center rounded-xl">
         <XpelMark className="h-4 w-4" tone="light" />
+        {/* Christmas: the X wears a Santa hat, as on the festive app icon. */}
+        {isFestive() && <SantaHat className="absolute -left-2 -top-3.5 w-8 -rotate-12" />}
       </span>
       <span className="text-xl font-extrabold tracking-tight">Xtend</span>
     </Link>
