@@ -696,6 +696,13 @@ export default async function AdminGuidePage() {
             Xtend in a browser: they are told to download the app and sign in there. The apps are not
             affected, and office accounts always use the web.
           </p>
+          <p>
+            Under those buttons, <Ui>App-only staff may still use the browser on</Ui> lets you choose a kind of
+            phone: tick <Ui>iPhone</Ui> and app-only staff on an iPhone (or iPad) can keep using Xtend in Safari,
+            for example while the iPhone app is not on the App Store; tick <Ui>Android</Ui> for Android phones.
+            Everyone else stays on the app, and a computer browser is always refused for app-only staff. Untick to
+            make them use the app again.
+          </p>
           <GuideShot src="/guide/admin-add-staff.png" alt="The Add staff form" width={1932} height={504} caption="Staff → Add staff" />
           <p>
             <Ui>Teams</Ui>: for a whole group use <Ui>Everyone at once</Ui>: pick <Ui>All marketers</Ui>,{' '}

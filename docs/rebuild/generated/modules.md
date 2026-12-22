@@ -133,6 +133,15 @@ the change (the service worker keeps /icons/ files once fetched).
 
 Exports: `FESTIVE_FROM`, `FESTIVE_UNTIL`, `iconDir`, `iconUrl`, `appManifest`
 
+## `src/lib/app-only-settings.ts`
+
+The office's "may use the browser" switches for app-only staff (0137),
+read with the service key so a sign-in that has no session yet can ask.
+Kept for a minute: every page an app-only person opens asks. Before 0137
+is run (or on any error) nobody is let through, as 0084 was.
+
+Exports: `appOnlyBrowserOk`, `forgetAppOnlyBrowserOk`
+
 ## `src/lib/app-only.ts`
 
 "Use the app" (migration 0084): an admin can require a merchandiser or
@@ -146,7 +155,7 @@ xt_app cookie for the page loads Android's service worker makes without it
 (src/lib/app-agent.ts). Anyone can send either, so this steers people to
 the app; it is not a security control.
 
-Exports: `APP_ONLY_ROLES`, `APP_ONLY_MESSAGE`, `APP_ONLY_CODE`, `APP_ONLY_PATH`, `appOnlyBlocks`
+Exports: `APP_ONLY_ROLES`, `APP_ONLY_MESSAGE`, `APP_ONLY_CODE`, `APP_ONLY_PATH`, `BrowserOk`, `NO_BROWSER`, `phonePlatform`, `appOnlyBlocks`
 
 ## `src/lib/app-recover.ts`
 
@@ -2029,7 +2038,9 @@ Exports: `StackPart`, `StackColumn`, `StackChart`, `ChartKey`, `RankRow`, `RankL
 
 Requires the phone app for every active merchandiser and marketer, or lets
 them use a browser again, in one go (migration 0084). One person at a time
-is the button on their own row. Admins only.
+is the button on their own row. Admins only. Below it, the two switches
+that let app-only staff on an iPhone or an Android phone keep the browser
+(0137); null before that migration is run.
 
 Exports: `AppOnlyBulk`
 

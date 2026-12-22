@@ -1483,10 +1483,11 @@ worker makes (`public/sw.js` answers every navigation with `fetch(request)`) wit
 user agent, without the mark, so the middleware also sets `APP_COOKIE = 'xt_app'` = `1` (httpOnly,
 Secure in production, SameSite Lax, path `/`, `APP_COOKIE_MAX_AGE` = 1 year) on every response
 under 400 to a request carrying the mark, and `isAppRequest(ua, cookie)` (mark or cookie `1`) is
-what the login page, download page, `appOnlyBlocks(profile, ua, cookie)` (via `appOnlyHere(profile)`
+what the login page, download page, `appOnlyBlocks(profile, ua, cookie, browserOk)` (via `appOnlyHere(profile)`
 in `src/lib/auth.ts` for pages and API routes) and the sign-in route use. On `/app-only`,
 `AppOnlyRecheck` (inside the app only, once per sitting through `sessionStorage` `xt_app_recheck`)
 fetches `/api/version` to leave the cookie and goes to `/`. Not a security signal.
+**Browser by phone type (0137):** `browserOk` = `appOnlyBrowserOk()` (`src/lib/app-only-settings.ts`: rpc `app_only_browser_ok()` with the service key, `{ios, android}`, cached 60 s in the shared cache `app-only-browser`, `NO_BROWSER` on error); when the request is not the app and `phonePlatform(ua)` (`iPhone|iPad|iPod` → ios, `Android` → android, else null) is a phone whose switch is on, the browser is let through; a computer never. Admin switches: under the app-only buttons on Staff, "App-only staff may still use the browser on: [ ] iPhone [ ] Android", `PATCH /api/admin/app-only/browser {platform, on}` → `set_app_only_browser` (audited `app_only.browser_switch`), then the cache entry is forgotten.
 
 ### 5.6 GitHub Actions (`.github/workflows/mobile.yml`)
 
