@@ -8,6 +8,7 @@ import { alertNewOfficeDevice } from '@/lib/new-device-alert'
 import { DEFAULT_MFA_ROLES, LAST_SEEN_COOKIE, OFFICE_SESSION_HOURS } from '@/lib/zero-trust'
 import { formatLagos } from '@/lib/utils'
 import { APP_ONLY_CODE, APP_ONLY_MESSAGE, appOnlyBlocks } from '@/lib/app-only'
+import { appOnlyBrowserOk } from '@/lib/app-only-settings'
 import { APP_COOKIE } from '@/lib/app-agent'
 import type { UserRole } from '@/lib/types'
 
@@ -81,7 +82,10 @@ export async function finishSignIn(input: {
     .select('role, app_only')
     .eq('id', userId)
     .maybeSingle<{ role: UserRole; app_only: boolean | null }>()
-  if (appOnlyBlocks(who, request.headers.get('user-agent'), readCookie(request, APP_COOKIE))) {
+  if (
+    appOnlyBlocks(who, null) &&
+    appOnlyBlocks(who, request.headers.get('user-agent'), readCookie(request, APP_COOKIE), await appOnlyBrowserOk())
+  ) {
     await supabase.auth.signOut()
     return Response.json({ error: APP_ONLY_MESSAGE, code: APP_ONLY_CODE }, { status: 403 })
   }

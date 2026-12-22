@@ -10,6 +10,26 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-22 (Browser on iPhone or Android)
+
+### Let app-only staff use the browser on the phones you choose
+- **What was done:** on the Staff page, under **Require the app for all
+  field staff**, there is a new line: **App-only staff may still use the
+  browser on: iPhone / Android**. Tick **iPhone** and staff who are set to
+  "App only" can still use Xtend in Safari on their iPhone, while Android
+  staff must use the app. Tick **Android** for the opposite, or both.
+  Computers are never let through for app-only staff. New migration 0137.
+- **The impact:** iPhone staff can keep working in the browser while Apple
+  reviews the iPhone app, and Android staff stay on the app. You choose per
+  kind of phone, and you can change it any time. One person at a time still
+  works with their own **App only** / **Allow the web again** button.
+- **What you need to do:** paste
+  `supabase/migrations/0137_browser_by_phone.sql` in Supabase → SQL Editor
+  and run it, then redeploy in Dokploy. Until then the boxes show a note and
+  nothing changes.
+
+---
+
 ## 2026-12-14 (App Store review answers)
 
 ### Privacy policy explains face photos; iPhone app is iPhone-only
@@ -207,9 +227,11 @@ the live database, so it cannot tell which of these are already done.)
    give Apple a working demo staff account (not an admin: admins need a
    two-step code), request unlisted distribution, and reply to App Review
    with the face-data answers.
-7. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
+7. **Run migration `0137_browser_by_phone.sql`** in the Supabase SQL
+   editor, then redeploy, to choose which phones may keep the browser.
+8. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
-8. **Try fingerprint sign-in on one Android phone and one iPhone** before
+9. **Try fingerprint sign-in on one Android phone and one iPhone** before
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.

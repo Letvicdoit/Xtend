@@ -21,12 +21,34 @@ export const APP_ONLY_MESSAGE =
 export const APP_ONLY_CODE = 'app_only'
 export const APP_ONLY_PATH = '/app-only'
 
+/**
+ * Which phones may keep the browser although their owner is app-only (0137):
+ * the office's two switches on the Staff page. Both off is 0084 as it was.
+ */
+export interface BrowserOk {
+  ios: boolean
+  android: boolean
+}
+export const NO_BROWSER: BrowserOk = { ios: false, android: false }
+
+/** The phone a browser runs on, from its user agent; null for a computer or unknown. */
+export function phonePlatform(userAgent: string | null | undefined): 'ios' | 'android' | null {
+  if (!userAgent) return null
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return 'ios'
+  if (/Android/i.test(userAgent)) return 'android'
+  return null
+}
+
 export function appOnlyBlocks(
   profile: { role: string; app_only?: boolean | null } | null | undefined,
   userAgent: string | null | undefined,
   appCookie?: string | null,
+  browserOk: BrowserOk = NO_BROWSER,
 ): boolean {
   if (!profile || profile.app_only !== true) return false
   if (!(APP_ONLY_ROLES as readonly string[]).includes(profile.role)) return false
-  return !isAppRequest(userAgent, appCookie)
+  if (isAppRequest(userAgent, appCookie)) return false
+  // The office let this kind of phone keep the browser (0137). A computer never.
+  const phone = phonePlatform(userAgent)
+  return !(phone && browserOk[phone])
 }

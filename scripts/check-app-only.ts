@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { APP_ONLY_MESSAGE, appOnlyBlocks } from '@/lib/app-only'
+import { APP_ONLY_MESSAGE, NO_BROWSER, appOnlyBlocks, phonePlatform } from '@/lib/app-only'
 import { APP_COOKIE, isAppRequest } from '@/lib/app-agent'
 
 let failed = 0
@@ -68,7 +68,7 @@ check(/Download/i.test(APP_ONLY_MESSAGE) || /download/.test(APP_ONLY_MESSAGE), '
       && /response\.cookies\.set\(APP_COOKIE, '1', \{[\s\S]*?httpOnly: true[\s\S]*?maxAge: APP_COOKIE_MAX_AGE/.test(mw),
     'the middleware marks every request from the app with the xt_app cookie')
   const auth = read('src/lib/auth.ts')
-  check(/appOnlyBlocks\(profile, h\.get\('user-agent'\), c\.get\(APP_COOKIE\)\?\.value\)/.test(auth)
+  check(/appOnlyBlocks\(profile, h\.get\('user-agent'\), c\.get\(APP_COOKIE\)\?\.value, browserOk\)/.test(auth)
       && (auth.match(/await appOnlyHere\(session\.profile\)/g) ?? []).length === 2,
     'pages and API routes both accept the cookie')
   check(/appOnlyHere\(session\.profile\)/.test(read('src/app/app-only/page.tsx'))
@@ -82,6 +82,23 @@ check(/Download/i.test(APP_ONLY_MESSAGE) || /download/.test(APP_ONLY_MESSAGE), '
       && /navigator\.userAgent\.includes\(APP_AGENT_MARK\)/.test(read('src/components/app-only-recheck.tsx')),
     'inside the app, the "Use the app" page marks itself and moves on, once')
 }
+
+// Which phones may keep the browser (0137).
+const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0 Safari/537.36'
+const appOnly = { role: 'marketer', app_only: true }
+check(phonePlatform(SAFARI) === 'ios' && phonePlatform(IPAD) === 'ios', 'iPhone and iPad browsers are iOS', [phonePlatform(SAFARI), phonePlatform(IPAD)])
+check(phonePlatform(CHROME) === 'android', 'an Android browser is Android', phonePlatform(CHROME))
+check(phonePlatform(DESKTOP) === null && phonePlatform(null) === null, 'a computer or no user agent is no phone')
+check(appOnlyBlocks(appOnly, SAFARI) && appOnlyBlocks(appOnly, SAFARI, null, NO_BROWSER), 'by default an iPhone browser is refused, as before 0137')
+check(!appOnlyBlocks(appOnly, SAFARI, null, { ios: true, android: false }), 'iPhones allowed: an iPhone browser gets in')
+check(!appOnlyBlocks(appOnly, IPAD, null, { ios: true, android: false }), 'iPhones allowed: an iPad browser gets in too')
+check(appOnlyBlocks(appOnly, CHROME, null, { ios: true, android: false }), 'iPhones allowed: an Android browser is still refused')
+check(!appOnlyBlocks(appOnly, CHROME, null, { ios: false, android: true }), 'Android allowed: an Android browser gets in')
+check(appOnlyBlocks(appOnly, SAFARI, null, { ios: false, android: true }), 'Android allowed: an iPhone browser is still refused')
+check(appOnlyBlocks(appOnly, DESKTOP, null, { ios: true, android: true }), 'both allowed: a computer browser is still refused')
+check(!appOnlyBlocks(appOnly, APP, null, NO_BROWSER), 'the app always gets in, whatever the switches')
 
 if (failed) {
   console.log(`\n${failed} check(s) FAILED`)

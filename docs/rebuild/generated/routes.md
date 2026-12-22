@@ -2,7 +2,7 @@
 
 # API routes
 
-158 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+159 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -94,6 +94,20 @@ const schema = z.object({
 ```
 
 - Database functions: `resolve_alerts`, `resolve_alert`
+
+## `PATCH /api/admin/app-only/browser`
+
+- File: `src/app/api/admin/app-only/browser/route.ts`
+- Who: ['admin']
+
+Lets app-only staff on one kind of phone use the browser, or stops it
+(set_app_only_browser, 0137, which writes the audit log entry). Admins only.
+
+```ts
+const schema = z.object({ platform: z.enum(['ios', 'android']), on: z.boolean() })
+```
+
+- Database functions: `set_app_only_browser`
 
 ## `POST /api/admin/app-only`
 
