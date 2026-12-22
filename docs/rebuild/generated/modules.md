@@ -2594,7 +2594,7 @@ the full lockup turns to mush. `tone="brand"` keeps the terracotta-to-gold
 gradient of the printed logo; `tone="light"` is the flat white version for
 use on the brand block.
 
-Exports: `XpelMark`, `XpelTile`, `XpelLockup`
+Exports: `XpelMark`, `SantaHat`, `XpelTile`, `XpelLockup`
 
 ## `src/components/error-reporter.tsx`
 

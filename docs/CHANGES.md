@@ -10,6 +10,18 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-22 (Santa hat on the dashboard logo)
+
+### The dashboard logo wears a Santa hat at Christmas
+- **What was done:** the Xtend logo at the top of the admin and
+  supervisor dashboard (the white X on the orange square) wears a Santa
+  hat from 1 December to 1 January, like the Christmas app icon.
+- **The impact:** the dashboard matches the festive icon and opening
+  screen. From 2 January the plain logo comes back by itself.
+- **What you need to do:** redeploy in Dokploy. No migration.
+
+---
+
 ## 2026-12-22 (Christmas splash screen)
 
 ### A Christmas opening screen for Xtend
