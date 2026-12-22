@@ -227,16 +227,14 @@ the live database, so it cannot tell which of these are already done.)
    give Apple a working demo staff account (not an admin: admins need a
    two-step code), request unlisted distribution, and reply to App Review
    with the face-data answers.
-7. **Run migration `0137_browser_by_phone.sql`** in the Supabase SQL
-   editor, then redeploy, to choose which phones may keep the browser.
-8. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
+7. **Add `SITE_URL=https://www.withxtend.com`** to the environment in
    Dokploy (no rebuild), so the server always knows its real address.
-9. **Try fingerprint sign-in on one Android phone and one iPhone** before
+8. **Try fingerprint sign-in on one Android phone and one iPhone** before
    telling all staff (it could not be tested on a real phone here). Sign in
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
 
-Done: migration `0133_count_chase.sql` and the redeploy with it (you confirmed on 2026-12-17); every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
+Done: migration `0137_browser_by_phone.sql` and the redeploy with it (you confirmed on 2026-12-22); migration `0133_count_chase.sql` and the redeploy with it (you confirmed on 2026-12-17); every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
 2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over
