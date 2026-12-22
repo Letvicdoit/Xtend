@@ -61,6 +61,15 @@ the shift starts and ends from 0069.
 
 ## 1. Sign-in, password, daily re-login, deactivated, redirects
 
+**iPhone browser gate** (`src/app/login/iphone-ready-gate.tsx`, wraps `LoginForm` on `/login`): on an
+iPhone/iPad browser (server guess `iosBrowser` from the user agent, not the app; the phone confirms with
+`detectPlatform()`, `!isNativeApp()`), the form is shown only when Xtend runs from the Home Screen
+(`navigator.standalone` / `display-mode: standalone`) and both location (`permissions.query`, or an
+`Allow` that calls `getCurrentPosition`) and notifications (`Notification.permission`, `Allow` calls
+`requestPermission()`) are granted. Not on the Home Screen: Share → Add to Home Screen → open from the
+icon steps (plus "open in Safari" first in another browser). Blocked: Settings steps and `Try again`.
+Everyone else sees the form at once. The push subscription itself is made after sign-in by `usePush`.
+
 ### 1.1 Middleware (`src/middleware.ts`)
 
 - Runs on every path except `_next/static`, `_next/image`, `favicon.ico`,
