@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { cookies, headers } from 'next/headers'
 import { Smartphone } from 'lucide-react'
 import { LoginForm } from '@/app/login/login-form'
+import { IphoneReadyGate } from '@/app/login/iphone-ready-gate'
 import { Skeleton } from '@/components/ui/skeleton'
 import { XpelLockup, XpelTile } from '@/components/brand/logo'
 import { APP_COOKIE, isAppRequest } from '@/lib/app-agent'
@@ -26,7 +27,10 @@ export default async function LoginPage({
 }) {
   const reason = (await searchParams).reason
   const notice = typeof reason === 'string' ? REASONS[reason] : undefined
-  const inApp = isAppRequest((await headers()).get('user-agent'), (await cookies()).get(APP_COOKIE)?.value)
+  const userAgent = (await headers()).get('user-agent')
+  const inApp = isAppRequest(userAgent, (await cookies()).get(APP_COOKIE)?.value)
+  // An iPhone or iPad browser: Home Screen, location and notifications come before the form.
+  const iosBrowser = !inApp && /iPhone|iPad|iPod/i.test(userAgent ?? '')
   // The human check (Turnstile) shows only when both of its keys are set.
   const humanCheckKey = turnstileSiteKey()
 
@@ -55,7 +59,9 @@ export default async function LoginPage({
           )}
 
           <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-            <LoginForm humanCheckKey={humanCheckKey} />
+            <IphoneReadyGate iosBrowser={iosBrowser}>
+              <LoginForm humanCheckKey={humanCheckKey} />
+            </IphoneReadyGate>
           </Suspense>
 
           {!inApp && (

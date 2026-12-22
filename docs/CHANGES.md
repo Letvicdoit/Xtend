@@ -10,6 +10,25 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-22 (iPhone browser: Home Screen, location and notifications first)
+
+### iPhone browser users must add Xtend to the Home Screen and allow location and notifications before signing in
+- **What was done:** on an iPhone or iPad browser, the sign-in page no
+  longer shows the form straight away. First it shows how to add Xtend to
+  the Home Screen (Share, then Add to Home Screen) and open it from the new
+  icon. There it shows **Allow** buttons for **Location** and
+  **Notifications**. The form appears only when both are allowed. If one
+  is blocked, it says where to turn it on in Settings.
+- **The impact:** iPhone staff using the browser work from the Home Screen
+  app (the web app) and always have location and notifications on, so
+  clocking in and shift reminders work. iPhone only sends web
+  notifications to Home Screen apps. The iPhone app from TestFlight,
+  Android phones and computers are not affected. This also applies to
+  office staff signing in on an iPhone browser.
+- **What you need to do:** redeploy in Dokploy. No migration.
+
+---
+
 ## 2026-12-22 (Browser on iPhone or Android)
 
 ### Let app-only staff use the browser on the phones you choose
