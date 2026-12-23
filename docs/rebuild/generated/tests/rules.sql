@@ -8787,7 +8787,7 @@ begin
     if sqlerrm <> 'copiedcount-0136-done' then raise; end if;
   end;
 
-  -- 0137: company breaks. Rolled back.
+  -- 0138: company breaks. Rolled back.
   begin
     declare
       boss_id uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);
@@ -8798,41 +8798,41 @@ begin
       perform act_as(staff);
       begin
         perform public.set_company_break(public.business_date(), public.business_date() + 3, 'Christmas', true);
-        perform assert(false, 'company break 0137: staff cannot set a break');
+        perform assert(false, 'company break 0138: staff cannot set a break');
       exception when raise_exception then
-        perform assert(sqlerrm like 'Only an admin%', 'company break 0137: staff cannot set a break');
+        perform assert(sqlerrm like 'Only an admin%', 'company break 0138: staff cannot set a break');
       end;
 
       perform act_as(boss_id);
       bid := public.set_company_break(public.business_date(), public.business_date() + 3, 'Christmas', true);
-      perform assert(public.day_kind(staff, public.business_date() + 1) = 'break', 'company break 0137: the days are a break for everyone');
-      perform assert(public.day_kind(staff, public.business_date() + 4) <> 'break', 'company break 0137: the day after is not');
-      perform assert((select title from public.break_on(public.business_date() + 2)) = 'Christmas', 'company break 0137: break_on names it');
-      perform assert(exists (select 1 from public.audit_log where action = 'break.set' and target_id = bid), 'company break 0137: setting it is audited');
+      perform assert(public.day_kind(staff, public.business_date() + 1) = 'break', 'company break 0138: the days are a break for everyone');
+      perform assert(public.day_kind(staff, public.business_date() + 4) <> 'break', 'company break 0138: the day after is not');
+      perform assert((select title from public.break_on(public.business_date() + 2)) = 'Christmas', 'company break 0138: break_on names it');
+      perform assert(exists (select 1 from public.audit_log where action = 'break.set' and target_id = bid), 'company break 0138: setting it is audited');
       begin
         perform public.set_company_break(public.business_date() + 5, public.business_date() + 1, 'Backwards', true);
-        perform assert(false, 'company break 0137: it cannot end before it starts');
+        perform assert(false, 'company break 0138: it cannot end before it starts');
       exception when raise_exception then
-        perform assert(sqlerrm like 'The break must end%', 'company break 0137: it cannot end before it starts');
+        perform assert(sqlerrm like 'The break must end%', 'company break 0138: it cannot end before it starts');
       end;
 
       perform act_as(staff);
       begin
         insert into public.attendance (user_id, type, lat, lng, accuracy_m, selfie_path, client_captured_at)
         values (staff, 'opening', 9.07, 7.39, 10, staff || '/break-test.jpg', now());
-        perform assert(false, 'company break 0137: clock-in is closed during the break');
+        perform assert(false, 'company break 0138: clock-in is closed during the break');
       exception when raise_exception then
         msg := sqlerrm;
-        perform assert(msg like 'The company is on break%', 'company break 0137: clock-in is closed during the break');
+        perform assert(msg like 'The company is on break%', 'company break 0138: clock-in is closed during the break');
       end;
 
       perform act_as(boss_id);
       perform public.remove_company_break(bid);
-      perform assert(public.day_kind(staff, public.business_date() + 1) <> 'break', 'company break 0137: removing it ends the break');
-      raise exception 'break-0137-done';
+      perform assert(public.day_kind(staff, public.business_date() + 1) <> 'break', 'company break 0138: removing it ends the break');
+      raise exception 'break-0138-done';
     end;
   exception when others then
-    if sqlerrm <> 'break-0137-done' then raise; end if;
+    if sqlerrm <> 'break-0138-done' then raise; end if;
   end;
 
   raise notice 'ALL RULES PASSED';

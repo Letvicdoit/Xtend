@@ -155,7 +155,7 @@ export default async function AdminGuidePage() {
               as absent.
             </li>
             <li>
-              <Ui>Company break</Ui> (top of Schedules, admins; migration 0137): set the holiday once, with the
+              <Ui>Company break</Ui> (top of Schedules, admins; migration 0138): set the holiday once, with the
               first and last day. Every merchandiser and marketer is on break: their calendars show it in soft blue,
               the home screen says the day they resume, nobody is counted absent and no clock-in reminders go out. By
               default clock-in is closed until they resume (untick that to keep it open). Everyone gets a

@@ -155,10 +155,7 @@ run supabase/migrations/0133_count_chase.sql
 run supabase/migrations/0134_count_chase_notices.sql
 run supabase/migrations/0135_count_chase_monthly.sql
 run supabase/migrations/0136_count_copied_flag.sql
-<<<<<<< HEAD
-run supabase/migrations/0138_company_breaks.sql
-=======
 run supabase/migrations/0137_browser_by_phone.sql
->>>>>>> origin/claude/new-session-sgmxdg
+run supabase/migrations/0138_company_breaks.sql
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql 2>&1 | grep -E 'NOTICE|ERROR' | sed 's/^psql:[^ ]*: //'
 psql "$PGURL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_counts.sql 2>&1 | grep -E 'NOTICE|ERROR|PASSED' | sed 's/^psql:[^ ]*: //'
