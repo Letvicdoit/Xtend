@@ -288,6 +288,16 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    q: 'The home screen says the company is on break',
+    a: (
+      <>
+        When the company closes for a holiday, the home screen says so and tells you the day you resume. Those days show in
+        soft blue on your calendar (<Ui>You</Ui>, then <Ui>My attendance</Ui>), and you are not counted absent. You can
+        clock in again on the day you resume. If you are asked to work during the break, call your supervisor.
+      </>
+    ),
+  },
+  {
     q: 'I am sick or need a day off',
     a: (
       <>

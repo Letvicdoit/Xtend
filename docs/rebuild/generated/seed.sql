@@ -119,6 +119,12 @@ INSERT INTO public.ai_limits VALUES ('admin_assistant', 40, 200, '2026-01-01 00:
 
 
 --
+-- Data for Name: company_breaks; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+
+
+--
 -- Data for Name: count_requests; Type: TABLE DATA; Schema: public; Owner: -
 --
 

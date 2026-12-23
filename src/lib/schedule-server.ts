@@ -33,7 +33,7 @@ export async function loadSchedule(
   userIds?: string[] | null,
 ): Promise<ScheduleBook> {
   const only = userIds && userIds.length > 0 && userIds.length <= 200 ? userIds : null
-  const [patterns, overrides, leave] = await Promise.all([
+  const [patterns, overrides, leave, breaks] = await Promise.all([
     allRows<PatternRow>((a, b) => {
       let q = supabase.from('work_patterns').select('user_id, days').order('user_id').range(a, b)
       if (only) q = q.in('user_id', only)
@@ -62,8 +62,15 @@ export async function loadSchedule(
       if (only) q = q.in('user_id', only)
       return q
     }),
+    // Company breaks (0137): the same for everyone. Empty before the migration.
+    supabase
+      .from('company_breaks')
+      .select('from_date, to_date')
+      .lte('from_date', to)
+      .gte('to_date', from)
+      .then(({ data }) => (data ?? []) as { from_date: string; to_date: string }[]),
   ])
-  return makeSchedule(patterns, overrides, leave)
+  return makeSchedule(patterns, overrides, leave, breaks)
 }
 
 /** The schedule, or everyone on the usual week if it cannot be read. */

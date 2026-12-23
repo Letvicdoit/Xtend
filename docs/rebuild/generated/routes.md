@@ -2,7 +2,7 @@
 
 # API routes
 
-159 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
+160 route files. Roles are what `requireApiSession` admits; the database then decides what each caller may actually do. Bodies are the zod schemas, verbatim.
 
 ## `POST /api/activity`
 
@@ -220,6 +220,28 @@ const schema = z.object({
 ```
 
 - Database functions: `set_staff_outlets`
+
+## `POST, DELETE /api/admin/breaks`
+
+- File: `src/app/api/admin/breaks/route.ts`
+- Who: ['admin']
+
+Sets a company break (0138): every merchandiser and marketer is on break
+between the two dates, their calendars say so and the app tells them the
+day they resume. The database checks the caller is an admin and audits it.
+
+```ts
+const setSchema = z.object({
+  from: date,
+  to: date,
+  title: z.string().trim().max(80, 'Keep the title to 80 characters').default('Holiday break'),
+  close_clock_in: z.boolean().default(true),
+  notify: z.boolean().default(true),
+})
+```
+
+- Database functions: `set_company_break`, `remove_company_break`
+- Tables and views: `profiles`
 
 ## `POST /api/admin/clock-out-hold`
 

@@ -814,6 +814,34 @@ $$;
 
 
 --
+-- Name: attendance_break_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.attendance_break_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  day date := (new.client_captured_at at time zone 'Africa/Lagos')::date;
+  b record;
+begin
+  if new.type <> 'opening' or auth.uid() is null or new.user_id <> auth.uid() then
+    return new;
+  end if;
+  if day is null or abs(day - public.business_date()) > 2 then
+    day := public.business_date();
+  end if;
+  select * into b from public.break_on(day);
+  if b.id is not null and b.close_clock_in then
+    raise exception 'The company is on break (%) until %. You can clock in again on %.',
+      b.title, to_char(b.to_date, 'FMDay DD FMMonth'), to_char(b.to_date + 1, 'FMDay DD FMMonth');
+  end if;
+  return new;
+end;
+$$;
+
+
+--
 -- Name: attendance_capture_day(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1667,6 +1695,22 @@ CREATE FUNCTION public.available_supervisors() RETURNS TABLE(id uuid, full_name 
     and p.is_active
     and p.role in ('supervisor'::user_role, 'admin'::user_role)
   order by p.full_name;
+$$;
+
+
+--
+-- Name: break_on(date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.break_on(p_day date) RETURNS TABLE(id uuid, title text, from_date date, to_date date, close_clock_in boolean)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select b.id, b.title, b.from_date, b.to_date, b.close_clock_in
+    from public.company_breaks b
+   where p_day between b.from_date and b.to_date
+   order by b.created_at desc
+   limit 1
 $$;
 
 
@@ -3076,6 +3120,8 @@ CREATE FUNCTION public.day_kind(p_user uuid, p_day date) RETURNS text
     SET search_path TO 'public'
     AS $$
   select case
+    when exists (select 1 from public.company_breaks b where p_day between b.from_date and b.to_date)
+      then 'break'
     when exists (select 1 from public.leave_requests l
                  where l.user_id = p_user and l.status = 'approved'
                    and p_day between l.from_date and l.to_date)
@@ -7940,6 +7986,31 @@ $$;
 
 
 --
+-- Name: remove_company_break(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.remove_company_break(p_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  gone public.company_breaks;
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can remove a company break';
+  end if;
+  delete from public.company_breaks where id = p_id returning * into gone;
+  if gone.id is null then
+    raise exception 'That break does not exist';
+  end if;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'break.remove', 'company_breaks', p_id,
+          jsonb_build_object('from', gone.from_date, 'to', gone.to_date, 'title', gone.title));
+end;
+$$;
+
+
+--
 -- Name: remove_my_sign_in_key(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9541,6 +9612,47 @@ begin
   end if;
   update public.profiles set hold_clock_out = p_hold where id = p_user;
   return p_hold;
+end;
+$$;
+
+
+--
+-- Name: set_company_break(date, date, text, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_company_break(p_from date, p_to date, p_title text, p_close boolean DEFAULT true) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  new_id uuid;
+  clean text := btrim(coalesce(p_title, ''));
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can set a company break';
+  end if;
+  if p_from is null or p_to is null or p_to < p_from then
+    raise exception 'The break must end on or after the day it starts';
+  end if;
+  if p_to - p_from > 60 then
+    raise exception 'A break can be at most 60 days';
+  end if;
+  if p_to < public.business_date() then
+    raise exception 'That break is already over';
+  end if;
+  if clean = '' then clean := 'Holiday break'; end if;
+  if length(clean) > 80 then
+    raise exception 'Keep the title to 80 characters';
+  end if;
+
+  insert into public.company_breaks (from_date, to_date, title, close_clock_in, created_by)
+  values (p_from, p_to, clean, coalesce(p_close, true), auth.uid())
+  returning id into new_id;
+
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'break.set', 'company_breaks', new_id,
+          jsonb_build_object('from', p_from, 'to', p_to, 'title', clean, 'close_clock_in', coalesce(p_close, true)));
+  return new_id;
 end;
 $$;
 
@@ -13010,6 +13122,24 @@ END) STORED,
 
 
 --
+-- Name: company_breaks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.company_breaks (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    from_date date NOT NULL,
+    to_date date NOT NULL,
+    title text DEFAULT 'Holiday break'::text NOT NULL,
+    close_clock_in boolean DEFAULT true NOT NULL,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT company_breaks_check CHECK ((to_date >= from_date)),
+    CONSTRAINT company_breaks_check1 CHECK (((to_date - from_date) <= 60)),
+    CONSTRAINT company_breaks_title_check CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 80)))
+);
+
+
+--
 -- Name: count_request_targets; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -15057,6 +15187,14 @@ ALTER TABLE ONLY public.clock_out_reminders
 
 
 --
+-- Name: company_breaks company_breaks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_breaks
+    ADD CONSTRAINT company_breaks_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: count_request_targets count_request_targets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15940,6 +16078,13 @@ CREATE INDEX clock_out_reminders_date ON public.clock_out_reminders USING btree 
 
 
 --
+-- Name: company_breaks_by_dates; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX company_breaks_by_dates ON public.company_breaks USING btree (from_date, to_date);
+
+
+--
 -- Name: count_request_targets_by_user; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -16570,6 +16715,13 @@ CREATE TRIGGER trg_attendance_alert AFTER INSERT ON public.attendance FOR EACH R
 
 
 --
+-- Name: attendance trg_attendance_break_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_attendance_break_guard BEFORE INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION public.attendance_break_guard();
+
+
+--
 -- Name: attendance trg_attendance_claim_pings; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -17105,6 +17257,14 @@ ALTER TABLE ONLY public.audit_log
 
 ALTER TABLE ONLY public.clock_out_reminders
     ADD CONSTRAINT clock_out_reminders_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+
+--
+-- Name: company_breaks company_breaks_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_breaks
+    ADD CONSTRAINT company_breaks_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
 
 
 --
@@ -18343,6 +18503,19 @@ ALTER TABLE public.clock_out_reminders ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY clock_out_reminders_read ON public.clock_out_reminders FOR SELECT USING (((user_id = auth.uid()) OR public.is_admin() OR public.supervises_user(user_id)));
+
+
+--
+-- Name: company_breaks; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.company_breaks ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: company_breaks company_breaks_read; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY company_breaks_read ON public.company_breaks FOR SELECT USING ((auth.uid() IS NOT NULL));
 
 
 --
@@ -19589,6 +19762,13 @@ REVOKE ALL ON FUNCTION public.attendance_alert() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION attendance_break_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.attendance_break_guard() FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION attendance_capture_day(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19751,6 +19931,15 @@ GRANT ALL ON FUNCTION public.auto_approve_store_request(p_id uuid) TO service_ro
 REVOKE ALL ON FUNCTION public.available_supervisors() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.available_supervisors() TO authenticated;
 GRANT ALL ON FUNCTION public.available_supervisors() TO service_role;
+
+
+--
+-- Name: FUNCTION break_on(p_day date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.break_on(p_day date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.break_on(p_day date) TO authenticated;
+GRANT ALL ON FUNCTION public.break_on(p_day date) TO service_role;
 
 
 --
@@ -21305,6 +21494,15 @@ GRANT ALL ON FUNCTION public.remember_address(p_lat double precision, p_lng doub
 
 
 --
+-- Name: FUNCTION remove_company_break(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.remove_company_break(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.remove_company_break(p_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.remove_company_break(p_id uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION remove_my_sign_in_key(p_id uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21704,6 +21902,15 @@ GRANT ALL ON FUNCTION public.set_app_only_browser(p_platform text, p_on boolean)
 REVOKE ALL ON FUNCTION public.set_clock_out_hold(p_user uuid, p_hold boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_clock_out_hold(p_user uuid, p_hold boolean) TO authenticated;
 GRANT ALL ON FUNCTION public.set_clock_out_hold(p_user uuid, p_hold boolean) TO service_role;
+
+
+--
+-- Name: FUNCTION set_company_break(p_from date, p_to date, p_title text, p_close boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_company_break(p_from date, p_to date, p_title text, p_close boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_company_break(p_from date, p_to date, p_title text, p_close boolean) TO authenticated;
+GRANT ALL ON FUNCTION public.set_company_break(p_from date, p_to date, p_title text, p_close boolean) TO service_role;
 
 
 --
@@ -22505,6 +22712,13 @@ GRANT SELECT ON TABLE public.audit_log_detail TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.clock_out_reminders TO authenticated;
+
+
+--
+-- Name: TABLE company_breaks; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.company_breaks TO authenticated;
 
 
 --

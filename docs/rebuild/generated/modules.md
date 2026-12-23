@@ -2113,6 +2113,12 @@ Their profile photo (a signed link), for the map; null for initials.
 
 Exports: `TablePerson`, `AttendanceTable`
 
+## `src/components/admin/break-manager.tsx`
+
+The office sets a company break (the Christmas holiday): staff calendars show it and say when they resume (0138).
+
+Exports: `BreakRow`, `BreakManager`
+
 ## `src/components/admin/clock-out-hold-switch.tsx`
 
 "Hold clock-out until their time" (0111), on a person's day: on, they
@@ -2610,6 +2616,14 @@ Exports: `ErrorReporter`
 TECNO, Infinix, itel: Auto-start and the lock confirmed on this phone (kept until the app is reinstalled).
 
 Exports: `useBackgroundNeeds`, `BackgroundGate`
+
+## `src/components/field/break-banner.tsx`
+
+The company is on break (0138): says so on the home screen with the day
+they resume, or warns that a break is coming up. Clocking in is closed for
+the break when the office chose so (the home screen then hides it).
+
+Exports: `CompanyBreak`, `BreakBanner`
 
 ## `src/components/field/calendar-marks.tsx`
 

@@ -36,7 +36,11 @@ export default async function HistoryPage({
       .limit(90),
   ])
   const today = (serverToday as string) ?? lagosDateString()
-  const selected = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today
+  // A company break (0137) reaches ahead of today: those days can be opened too.
+  const { data: breakRows } = await supabase.from('company_breaks').select('title, to_date').gte('to_date', today).order('to_date', { ascending: false }).limit(1)
+  const comingBreak = ((breakRows ?? [])[0] as { title: string; to_date: string } | undefined) ?? null
+  const limit = comingBreak && comingBreak.to_date > today ? comingBreak.to_date : today
+  const selected = d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= limit ? d : today
   const monthStart = `${selected.slice(0, 7)}-01`
 
   const [{ data: stripDays }, { data: monthDays }] = await Promise.all([
@@ -101,6 +105,8 @@ export default async function HistoryPage({
             <CardContent className="pt-5 text-sm text-muted-foreground">
               {selectedMark === 'missed' ? (
                 <span className="font-semibold text-destructive">Missed: no clock-in on this working day.</span>
+              ) : selectedMark === 'break' ? (
+                `${comingBreak?.title ?? 'Company break'}: you are on break. ${comingBreak ? `You resume on ${longDate(addDays(comingBreak.to_date, 1))}.` : ''}`
               ) : selectedMark === 'off' || selectedMark === 'leave' ? (
                 `${MARK_LABEL[selectedMark]}. Nothing recorded on this day.`
               ) : (
@@ -145,7 +151,7 @@ export default async function HistoryPage({
             </Link>
           }
         />
-        <MonthCalendar month={selected} today={today} selected={selected} calendar={month} basePath="/field/history" />
+        <MonthCalendar month={selected} today={today} selected={selected} calendar={month} basePath="/field/history" limit={limit} />
       </section>
 
       <section className="space-y-3">

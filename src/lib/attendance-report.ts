@@ -264,7 +264,7 @@ export function buildDays<E extends ClockEvent>(
       else if (date > opts.today || date < p.since || !p.active) status = 'none'
       else {
         const kind = (opts.schedule ?? DEFAULT_SCHEDULE).kind(p.id, date)
-        status = kind === 'working' ? 'absent' : kind
+        status = kind === 'working' ? 'absent' : kind === 'break' ? 'off' : kind
       }
 
       records.push({

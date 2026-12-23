@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { BreakManager, type BreakRow } from '@/components/admin/break-manager'
 import { ScheduleManager, type ScheduleChange, type SchedulePerson } from '@/components/admin/schedule-manager'
 import { Alert } from '@/components/ui/alert'
 import { roleLabel, type StaffRole } from '@/lib/staff-roles'
@@ -63,12 +64,18 @@ export default async function SchedulesPage({ searchParams }: { searchParams: Pr
     }))
     .sort((a, b) => a.name.localeCompare(b.name))
 
+  const { data: breakRows } = await supabase
+    .from('company_breaks')
+    .select('id, title, from_date, to_date, close_clock_in')
+    .gte('to_date', today)
+    .order('from_date')
   const book = makeSchedule(
     (patterns ?? []) as PatternRow[],
     (changes ?? []) as { user_id: string; day: string; working: boolean }[],
     (leaveToday ?? []) as Pick<LeaveRow, 'user_id' | 'from_date' | 'to_date' | 'status'>[],
+    ((breakRows ?? []) as BreakRow[]).map((b) => ({ from_date: b.from_date, to_date: b.to_date })),
   )
-  const kinds = { working: 0, off: 0, leave: 0 }
+  const kinds = { working: 0, off: 0, leave: 0, break: 0 }
   for (const p of people) kinds[book.kind(p.id, today)]++
   const ownPattern = people.filter((p) => p.days).length
   const upcoming = ((changes ?? []) as { day: string }[]).filter((c) => c.day > today).length
@@ -89,6 +96,8 @@ export default async function SchedulesPage({ searchParams }: { searchParams: Pr
         }
         chips={<Chip icon={CalendarDays}>{longDate(today)}</Chip>}
       />
+
+      {session.profile.role === 'admin' && <BreakManager breaks={(breakRows ?? []) as BreakRow[]} today={today} />}
 
       {!error && people.length > 0 && (
         <StatGrid>

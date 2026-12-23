@@ -30,6 +30,7 @@ const SCHEDULE_WORDS: Record<DayKind, string> = {
   working: 'working day',
   off: 'day off',
   leave: 'on approved leave',
+  break: 'company break',
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -174,7 +175,7 @@ export async function attendanceOnDay(supabase: SupabaseClient, day: unknown) {
       clock_out: describeClock(day?.closing),
     }
     const kind = schedule.kind(person.id, date)
-    if (!day?.opening) (kind === 'leave' ? onLeave : kind === 'off' ? dayOff : notClockedIn).push(entry)
+    if (!day?.opening) (kind === 'leave' ? onLeave : kind === 'off' || kind === 'break' ? dayOff : notClockedIn).push(entry)
     else if (!day.closing) stillOnShift.push(entry)
     else clockedInAndOut.push(entry)
   }
@@ -281,7 +282,7 @@ export async function attendanceSummary(supabase: SupabaseClient, fromDate: unkn
         const day = days.get(`${person.id}|${d}`)
         const kind = schedule.kind(person.id, d)
         if (kind === 'working') working++
-        else if (kind === 'off') off++
+        else if (kind === 'off' || kind === 'break') off++
         else leave++
         if (kind === 'working' && !day?.opening && d < today && d >= person.since) absent++
         if (day?.opening) {

@@ -2,6 +2,7 @@ import { FIELD_ROLES, requireSession } from '@/lib/auth'
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { StartStore } from '@/components/field/start-store-sheet'
 import { FieldHome } from '@/components/field/field-home'
+import { BreakBanner, type CompanyBreak } from '@/components/field/break-banner'
 import { DashboardRetry } from '@/components/field/dashboard-retry'
 import { CountDueBanner } from '@/components/field/count-due-banner'
 import { StoreAnswerBanner, type StoreAnswer } from '@/components/field/store-answer-banner'
@@ -36,6 +37,7 @@ export default async function FieldPage() {
     photo,
     { data: calendar },
     { data: unread },
+    { data: breaks },
     { data: openVisits },
     { data: myStores },
     { data: earlyBlocked },
@@ -51,6 +53,13 @@ export default async function FieldPage() {
     supabase.rpc('my_calendar', { p_from: addDays(lagosDateString(), -6), p_to: lagosDateString() }),
     // Unread messages from their supervisor (0073).
     supabase.rpc('unread_messages'),
+    // Company breaks that are on or still to come (0137); missing before the migration: none.
+    supabase
+      .from('company_breaks')
+      .select('title, from_date, to_date, close_clock_in')
+      .gte('to_date', lagosDateString())
+      .order('from_date')
+      .limit(5),
     // An open store visit from any day (0086), so Check out always shows.
     // Missing function (0086 not run): nothing extra.
     supabase.rpc('my_open_store_visits'),
@@ -67,6 +76,10 @@ export default async function FieldPage() {
   }
 
   // Today's visits plus a visit still open from before, if any.
+  const todayKey = lagosDateString()
+  const breakList = (breaks ?? []) as CompanyBreak[]
+  const onBreak = breakList.find((b) => b.from_date <= todayKey && b.to_date >= todayKey) ?? null
+  const comingBreak = breakList.find((b) => b.from_date > todayKey) ?? null
   const todayVisits = (visits ?? []) as VisitRow[]
   const allVisits = [
     ...todayVisits,
@@ -96,6 +109,7 @@ export default async function FieldPage() {
   return (
     <>
       <StoreAnswerBanner answers={(storeAnswers ?? []) as StoreAnswer[]} />
+      <BreakBanner current={onBreak} next={comingBreak} today={lagosDateString()} />
       {((unread as number | null) ?? 0) > 0 && <MessagesBanner unread={unread as number} />}
       {countStatus.open && <CountDueBanner status={countStatus} />}
       <FieldHome
@@ -110,6 +124,7 @@ export default async function FieldPage() {
         avatarUrl={photo}
         userId={session.userId}
         calendar={(calendar ?? []) as CalendarDay[]}
+        clockClosed={Boolean(onBreak?.close_clock_in) && !(data as DayState).opening}
         clockOutFrom={earlyBlocked === true ? (session.profile.clock_out_from ?? null) : undefined}
         holdEarlyClockOut={earlyBlocked === true && (session.profile as { hold_clock_out?: boolean }).hold_clock_out !== false}
       />
