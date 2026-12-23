@@ -21,6 +21,7 @@ export const MARK_CLASS: Record<CalendarMark, string> = {
   missed: 'bg-destructive/12 text-destructive ring-1 ring-inset ring-destructive/50',
   off: 'bg-muted text-muted-foreground',
   leave: 'bg-[#fbe4d3] text-brand-deep ring-1 ring-inset ring-[#f2b48a]',
+  break: 'bg-sky-100 text-sky-900 ring-1 ring-inset ring-sky-300',
   plain: 'border border-border text-muted-foreground',
 }
 
@@ -30,6 +31,7 @@ export const MARK_WORD: Record<CalendarMark, string> = {
   missed: 'Missed',
   off: 'Off',
   leave: 'Leave',
+  break: 'Break',
   plain: '',
 }
 
@@ -38,6 +40,7 @@ export const WORD_CLASS: Record<CalendarMark, string> = {
   missed: 'font-bold text-destructive',
   off: 'text-muted-foreground',
   leave: 'font-semibold text-brand-deep',
+  break: 'font-semibold text-sky-900',
   plain: 'text-muted-foreground',
 }
 
@@ -46,8 +49,8 @@ export function byDay(calendar: CalendarDay[]) {
 }
 
 /** What the colours mean, under each calendar. */
-export function CalendarLegend({ className }: { className?: string }) {
-  const items: CalendarMark[] = ['worked', 'missed', 'off', 'leave']
+export function CalendarLegend({ className, withBreak = false }: { className?: string; withBreak?: boolean }) {
+  const items: CalendarMark[] = ['worked', 'missed', 'off', 'leave', ...(withBreak ? (['break'] as CalendarMark[]) : [])]
   return (
     <div className={cn('flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground', className)}>
       {items.map((m) => (
@@ -70,7 +73,10 @@ export function MonthCalendar({
   selected,
   calendar,
   basePath,
+  limit,
 }: {
+  /** The last day that can be opened (a company break reaches past today). */
+  limit?: string
   /** Any date in the month shown. */
   month: string
   today: string
@@ -82,15 +88,15 @@ export function MonthCalendar({
   const weeks = monthWeeks(month)
   const prev = shiftMonth(month, -1)
   const next = shiftMonth(month, 1)
-  const canNext = next.slice(0, 7) <= today.slice(0, 7)
+  const canNext = next.slice(0, 7) <= (limit && limit > today ? limit : today).slice(0, 7)
   const monthName = new Intl.DateTimeFormat('en-NG', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month.slice(0, 7)}-01T12:00:00Z`),
   )
-  const counts = { missed: 0, off: 0, leave: 0 }
+  const counts = { missed: 0, off: 0, leave: 0, break: 0 }
   for (const d of calendar) {
     if (d.day.slice(0, 7) !== month.slice(0, 7)) continue
     const m = calendarMark(d)
-    if (m === 'missed' || m === 'off' || m === 'leave') counts[m] += 1
+    if (m === 'missed' || m === 'off' || m === 'leave' || m === 'break') counts[m] += 1
   }
 
   return (
@@ -159,13 +165,14 @@ export function MonthCalendar({
           </div>
         ))}
       </div>
-      <CalendarLegend />
-      {(counts.missed > 0 || counts.off > 0 || counts.leave > 0) && (
+      <CalendarLegend withBreak={counts.break > 0} />
+      {(counts.missed > 0 || counts.off > 0 || counts.leave > 0 || counts.break > 0) && (
         <p className="text-xs text-muted-foreground">
           {[
             counts.missed ? `${counts.missed} missed` : null,
             counts.off ? `${counts.off} day${counts.off === 1 ? '' : 's'} off` : null,
             counts.leave ? `${counts.leave} day${counts.leave === 1 ? '' : 's'} of leave` : null,
+            counts.break ? `${counts.break} day${counts.break === 1 ? '' : 's'} on break` : null,
           ]
             .filter(Boolean)
             .join(' · ')}

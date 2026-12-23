@@ -297,7 +297,7 @@ On screen: Add a role with its own name, such as Account Receivable or Promoter,
 
 - File: `src/app/admin/schedules/page.tsx`
 - Who: ['admin', 'supervisor', 'hr']
-- Components: `admin/schedule-manager`, `ui/alert`, `admin/page-kit`
+- Components: `admin/break-manager`, `admin/schedule-manager`, `ui/alert`, `admin/page-kit`
 
 ## `/admin/sign-in-methods` — Fingerprint and passkeys — Xtend
 
@@ -522,7 +522,7 @@ Metrics. Both work offline and are sent when there is signal.
 
 - File: `src/app/field/page.tsx`
 - Who: FIELD_ROLES
-- Components: `field/start-store-sheet`, `field/field-home`, `field/dashboard-retry`, `field/count-due-banner`, `field/store-answer-banner`, `field/messages-banner`, `field/store-visits`
+- Components: `field/start-store-sheet`, `field/field-home`, `field/break-banner`, `field/dashboard-retry`, `field/count-due-banner`, `field/store-answer-banner`, `field/messages-banner`, `field/store-visits`
 
 ## `/field/report` — Daily report — Xtend
 

@@ -9,8 +9,8 @@
  */
 import { addDays } from '@/lib/utils'
 
-/** 'working': expected at work. 'off': a day off. 'leave': approved leave. */
-export type DayKind = 'working' | 'off' | 'leave'
+/** 'working': expected at work. 'off': a day off. 'leave': approved leave. 'break': a company break (0137). */
+export type DayKind = 'working' | 'off' | 'leave' | 'break'
 
 /** Days of the week as Postgres extract(dow): 0 = Sunday … 6 = Saturday. */
 export const DEFAULT_WORK_DAYS: readonly number[] = [1, 2, 3, 4, 5, 6]
@@ -145,6 +145,7 @@ export function makeSchedule(
   patterns: PatternRow[] = [],
   overrides: Pick<OverrideRow, 'user_id' | 'day' | 'working'>[] = [],
   leave: Pick<LeaveRow, 'user_id' | 'from_date' | 'to_date' | 'status'>[] = [],
+  breaks: { from_date: string; to_date: string }[] = [],
 ): ScheduleBook {
   const byUser = new Map(patterns.map((p) => [p.user_id, new Set(cleanDays(p.days))]))
   const one = new Map(overrides.map((o) => [`${o.user_id}|${o.day}`, o.working]))
@@ -156,6 +157,7 @@ export function makeSchedule(
   const fallback = new Set(DEFAULT_WORK_DAYS)
   return {
     kind(userId, date) {
+      if (breaks.some((b) => date >= b.from_date && date <= b.to_date)) return 'break'
       if ((approved.get(userId) ?? []).some((r) => date >= r.from && date <= r.to)) return 'leave'
       const o = one.get(`${userId}|${date}`)
       if (o !== undefined) return o ? 'working' : 'off'
@@ -231,9 +233,10 @@ export interface CalendarDay {
  *   missed: a past working day with no clock-in (red);
  *   off: a day off (grey);
  *   leave: approved leave (soft orange);
+ *   break: a company break such as the Christmas holiday (soft blue);
  *   plain: today or a future working day, or before they joined.
  */
-export type CalendarMark = 'worked' | 'missed' | 'off' | 'leave' | 'plain'
+export type CalendarMark = 'worked' | 'missed' | 'off' | 'leave' | 'break' | 'plain'
 
 export function calendarMark(d: CalendarDay | undefined): CalendarMark {
   if (!d) return 'plain'
@@ -241,6 +244,7 @@ export function calendarMark(d: CalendarDay | undefined): CalendarMark {
   if (d.missed) return 'missed'
   if (d.kind === 'off') return 'off'
   if (d.kind === 'leave') return 'leave'
+  if (d.kind === 'break') return 'break'
   return 'plain'
 }
 
@@ -249,6 +253,7 @@ export const MARK_LABEL: Record<CalendarMark, string> = {
   missed: 'Missed',
   off: 'Day off',
   leave: 'Leave',
+  break: 'On break',
   plain: '',
 }
 

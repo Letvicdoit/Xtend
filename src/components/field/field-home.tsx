@@ -56,6 +56,7 @@ export function FieldHome({
   avatarUrl = null,
   userId,
   calendar = [],
+  clockClosed = false,
   clockOutFrom = null,
   holdEarlyClockOut = false,
 }: {
@@ -74,6 +75,8 @@ export function FieldHome({
   userId: string
   /** The last seven days from my_calendar (migration 059). */
   calendar?: CalendarDay[]
+  /** A company break is on and clocking in is closed for it (0137): no clock-in card. */
+  clockClosed?: boolean
   /** Their "can clock out from" time (0105). */
   clockOutFrom?: string | null
   /** No clocking out before their time (0109 run and switched on). */
@@ -223,6 +226,7 @@ export function FieldHome({
         outletName={day.outlet?.name ?? null}
       />
 
+      {!clockClosed && (
       <div id="clock" className="scroll-mt-4">
       <LocationGate
         status={gate.status}
@@ -245,8 +249,9 @@ export function FieldHome({
         />
       </LocationGate>
       </div>
+      )}
 
-      {todayKind !== 'working' && !day.opening && <NotWorkingToday kind={todayKind} />}
+      {todayKind !== 'working' && todayKind !== 'break' && !day.opening && <NotWorkingToday kind={todayKind} />}
 
       {gate.status === 'ready' && (
         <div className="flex items-start gap-2 rounded-2xl bg-tint px-3 py-2.5 text-tint-foreground">

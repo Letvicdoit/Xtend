@@ -214,6 +214,21 @@ Policies:
 Policies:
 - `clock_out_reminders_read` SELECT to public: using `((user_id = auth.uid()) OR is_admin() OR supervises_user(user_id))`
 
+### `company_breaks`
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| id | uuid(uuid) |  | gen_random_uuid() |
+| from_date | date(date) |  |  |
+| to_date | date(date) |  |  |
+| title | text(text) |  | 'Holiday break'::text |
+| close_clock_in | boolean(bool) |  | true |
+| created_by | uuid(uuid) | yes |  |
+| created_at | timestamp with time zone(timestamptz) |  | now() |
+
+Policies:
+- `company_breaks_read` SELECT to public: using `(auth.uid() IS NOT NULL)`
+
 ### `count_request_targets`
 
 | Column | Type | Null | Default |
@@ -1591,6 +1606,7 @@ Policies:
 - `assign_support_thread(p_thread uuid, p_assignee uuid)` → void · definer · 0053_support_notifications.sql
 - `assistant_conversation_touch()` → trigger · 0054_integrity_ask.sql
 - `attendance_alert()` → trigger · definer · 0001_init.sql
+- `attendance_break_guard()` → trigger · definer · 0137_company_breaks.sql
 - `attendance_capture_day()` → trigger · definer · 0107_offline_clock_day.sql
 - `attendance_claim_pings()` → trigger · definer · 0096_every_synced_position_kept.sql
 - `attendance_correction_done()` → trigger · definer · 0090_field_corrections.sql
@@ -1614,6 +1630,7 @@ Policies:
 - `audit_fill_context()` → trigger · definer · 0049_audit_context.sql
 - `auto_approve_store_request(p_id uuid)` → jsonb · definer · 0131_store_auto_approve.sql
 - `available_supervisors()` → TABLE(id uuid, full_name text, role user_role, outlet_id uuid) · definer · 0072_hr_role.sql
+- `break_on(p_day date)` → TABLE(id uuid, title text, from_date date, to_date date, close_clock_in boolean) · definer · 0137_company_breaks.sql
 - `business_date()` → date · 0002_logic.sql
 - `can_allocate_outlets(target uuid)` → boolean · definer · 0011_store_allocation.sql
 - `can_count_stock()` → boolean · definer · 0046_role_store_counts.sql
@@ -1660,7 +1677,7 @@ Policies:
 - `coverage_today()` → TABLE(user_id uuid, full_name text, outlet_name text, ping_count integer, coverage_pct integer, last_ping_at timestamp with time zone) · definer · 0005_marketer_role.sql
 - `crypt(text, text)` → text
 - `current_user_role()` → user_role · definer · 0001_init.sql
-- `day_kind(p_user uuid, p_day date)` → text · definer · 0059_schedules_leave.sql
+- `day_kind(p_user uuid, p_day date)` → text · definer · 0137_company_breaks.sql
 - `dearmor(text)` → bytea
 - `decide_leave(p_id uuid, p_approve boolean, p_note text)` → jsonb · definer · 0072_hr_role.sql
 - `decide_store_request(p_id uuid, p_approve boolean, p_note text, p_radius integer)` → jsonb · definer · 0122_supervisor_approves_store.sql
@@ -1853,6 +1870,7 @@ Policies:
 - `refuse_off_site(p_store uuid, p_distance double precision, p_radius double precision, p_task text)` → void · definer · 0106_on_site_only.sql
 - `release_reports_on_demotion()` → trigger · definer · 0018_reporting_line_upkeep.sql
 - `remember_address(p_lat double precision, p_lng double precision, p_address text)` → uuid · definer · 0068_place_lookups.sql
+- `remove_company_break(p_id uuid)` → void · definer · 0137_company_breaks.sql
 - `remove_my_sign_in_key(p_id uuid)` → boolean · definer · 0089_quick_sign_in.sql
 - `remove_report_file(p_id uuid)` → text · definer · 0094_reports_for_recent_days.sql
 - `remove_schedule_override(p_id uuid)` → void · definer · 0059_schedules_leave.sql
@@ -1907,6 +1925,7 @@ Policies:
 - `send_message(p_staff uuid, p_body text, p_attachment jsonb)` → jsonb · definer · 0075_message_attachments.sql
 - `session_aal()` → text · definer · 0080_zero_trust.sql
 - `set_clock_out_hold(p_user uuid, p_hold boolean)` → boolean · definer · 0111_clock_out_hold.sql
+- `set_company_break(p_from date, p_to date, p_title text, p_close boolean)` → uuid · definer · 0137_company_breaks.sql
 - `set_count_sheet_template(p_path text, p_file_name text)` → uuid · definer · 0035_store_count_sheets.sql
 - `set_force_app_at_once(p_on boolean)` → void · definer · 0119_force_app_at_once.sql
 - `set_force_app_update(p_on boolean, p_hours integer)` → void · definer · 0113_force_app_update.sql
@@ -2007,6 +2026,7 @@ Policies:
 - `assistant_conversations`: `trg_assistant_conversation_touch` — BEFORE UPDATE ON public.assistant_conversations FOR EACH ROW EXECUTE FUNCTION assistant_conversation_touch()
 - `attendance`: `realtime_broadcast` — AFTER INSERT OR DELETE OR UPDATE ON public.attendance FOR EACH ROW EXECUTE FUNCTION realtime_notify_field_owner()
 - `attendance`: `trg_attendance_alert` — AFTER INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION attendance_alert()
+- `attendance`: `trg_attendance_break_guard` — BEFORE INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION attendance_break_guard()
 - `attendance`: `trg_attendance_claim_pings` — AFTER INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION attendance_claim_pings()
 - `attendance`: `trg_attendance_end_location_off` — AFTER INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION attendance_end_location_off()
 - `attendance`: `trg_attendance_enforce` — BEFORE INSERT ON public.attendance FOR EACH ROW EXECUTE FUNCTION attendance_enforce()

@@ -578,6 +578,10 @@ None in the UI; everything (people, stores in the choices, downloads) is their t
 
 ---
 
+## 7ab. Company break (0137) — top of `/admin/schedules` (admins)
+
+`BreakManager`: lists breaks still to come or running (title, dates, "Back on" the day after, "clock-in stays open" if off, Remove) and a form: first day, last day, name (default "Holiday break"), "Close clock-in during the break" (default on), "Send everyone a notification now" (default on). `POST /api/admin/breaks` → `set_company_break` (admin only, at most 60 days, not already over) then `notifyUsers` to every active merchandiser and marketer; `DELETE` → `remove_company_break`. For the dates `day_kind()` is `'break'` for everyone: not a working day (no absence, no reminders), `my_calendar` marks it, reports show it as off. A trigger on `attendance` refuses a person's own clock-in during a break that closes clock-in (the office clocking someone in, and clock-ins captured before the break, pass). Staff app: `BreakBanner` on the home screen (soft blue, "you are on break", resume date; a heads-up up to 14 days before), the clock card hidden while closed, calendar days in sky blue "Break", and History can open months and days up to the break's last day.
+
 ## 7aa. Person page — `/admin/users/[id]`
 
 Opened by tapping a name on Staff (admin, HR, supervisor of their team: RLS decides). Shows role, store, who they report to; today's state (on shift since / clocked out at / not clocked in), last clock-in, days worked in the last 30, the 7-day strip, and a table of the last 30 days from `attendance_detail` (`type` is `opening`/`closing`): day (links to the day page), in, out, hours, at the store or away, store. Buttons: Today, Movement, Store visits, Integrity.

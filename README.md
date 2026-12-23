@@ -157,6 +157,7 @@ cp .env.example .env.local     # fill in your Supabase keys
    supabase/migrations/0134_count_chase_notices.sql          # daily nudge about missing store counts
    supabase/migrations/0135_count_chase_monthly.sql          # reminders at month-end opening, last day and overdue
    supabase/migrations/0136_count_copied_flag.sql            # a count mostly copied from last month flags the supervisor
+   supabase/migrations/0137_company_breaks.sql               # company holiday breaks shown on calendars
    ```
 
 2. **Environment** (`.env.local`, and the same in Vercel):

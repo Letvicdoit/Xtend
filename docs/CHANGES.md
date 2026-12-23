@@ -33,6 +33,14 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-23: Company break (the Christmas holiday) on every calendar
+
+**What was done.** Admins can now set a **Company break** (top of the Schedules page): first day, last day and a name, for example 23 December to 3 January, "Holiday break". For those days every marketer and merchandiser is on break: their calendar shows the days in soft blue marked "Break", the home screen says "you are on break" with the day they resume (Monday 4 January), and they get a notification when you set it. Nobody is counted absent and no clock-in reminders go out. By default clock-in is **closed** until they resume, so they start signing in on the 4th (you can untick that to leave it open). The break can be removed at any time. The calendar in the app can be opened into January while the break runs.
+
+**The impact.** Staff know the holiday dates and the day they resume. Attendance reports show the break days as off, not absent. Office corrections are still possible during a break.
+
+**What you need to do.** Run migration `0137_company_breaks.sql` in Supabase and redeploy in Dokploy. Then open Schedules, set the break from 23 December 2026 to 3 January 2027 (they resume on the 4th), and press Set the break.
+
 ## 2026-12-18: Person page, and a Day summary fix
 
 **What was done.** Tapping a person's name on **Staff** now opens their own page: whether they are on shift now, their last clock-in, how many days they worked in the last 30, the last 7 days as coloured squares, and a table of **every clock-in and clock-out of the last 30 days** with the times, hours worked, whether they were at the store, and which store. Buttons on it open their day, movement, store visits and integrity flags. A supervisor sees this for their own team only. Also fixed: the new **Day summary** page said "Nobody clocked in" for every day, because it looked for the wrong kind of record. It now lists people correctly.
