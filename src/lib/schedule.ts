@@ -9,7 +9,7 @@
  */
 import { addDays } from '@/lib/utils'
 
-/** 'working': expected at work. 'off': a day off. 'leave': approved leave. 'break': a company break (0137). */
+/** 'working': expected at work. 'off': a day off. 'leave': approved leave. 'break': a company break (0138). */
 export type DayKind = 'working' | 'off' | 'leave' | 'break'
 
 /** Days of the week as Postgres extract(dow): 0 = Sunday … 6 = Saturday. */

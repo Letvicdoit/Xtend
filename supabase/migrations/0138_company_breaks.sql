@@ -1,5 +1,5 @@
 -- =====================================================================
--- XTEND 0137: company breaks (the Christmas holiday and the like).
+-- XTEND 0138: company breaks (the Christmas holiday and the like).
 -- An admin sets a break from a date to a date, with a title. For that
 -- stretch every marketer and merchandiser is on break:
 --   * their calendars show it, and the staff app says when they resume;
@@ -157,4 +157,4 @@ create trigger trg_attendance_break_guard
   before insert on public.attendance
   for each row execute function public.attendance_break_guard();
 
-select 'Company breaks (0137) installed' as result;
+select 'Company breaks (0138) installed' as result;

@@ -9,7 +9,7 @@ export interface CompanyBreak {
 }
 
 /**
- * The company is on break (0137): says so on the home screen with the day
+ * The company is on break (0138): says so on the home screen with the day
  * they resume, or warns that a break is coming up. Clocking in is closed for
  * the break when the office chose so (the home screen then hides it).
  */

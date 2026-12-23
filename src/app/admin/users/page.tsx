@@ -67,6 +67,14 @@ export default async function UsersPage({
     supabase.rpc('locked_accounts'),
   ])
   const strips = await loadWeekStrips(supabase)
+  // Which phones app-only staff may still use the browser on (0137); null before it is run.
+  const browserOk = isAdmin
+    ? await supabase.rpc('app_only_browser_ok').then(({ data, error }) => {
+        if (error || !data) return null
+        const v = data as { ios?: boolean; android?: boolean }
+        return { ios: v.ios === true, android: v.android === true }
+      })
+    : null
   const photos = Object.fromEntries(photoMap)
   const locked = Object.fromEntries(
     ((lockedRows ?? []) as { user_id: string; locked_until: string }[]).map((r) => [r.user_id, r.locked_until]),
@@ -94,7 +102,7 @@ export default async function UsersPage({
         )}
       </div>
 
-      {isAdmin && <AppOnlyBulk />}
+      {isAdmin && <AppOnlyBulk browserOk={browserOk} />}
 
       <StaffManager
         strips={strips}

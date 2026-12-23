@@ -43,6 +43,23 @@ export function XpelMark({
   )
 }
 
+/**
+ * A Santa hat to sit on the X at Christmas (`isFestive()` in app-icons.ts),
+ * matching the festive app icon. Place it absolutely over the corner of a
+ * tile; it is decoration only.
+ */
+export function SantaHat({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 40" aria-hidden="true" className={cn('pointer-events-none', className)}>
+      <path d="M7 30 C9 16 17 6 29 5 C38 4 43 10 42 20 C38 14 33 13 28 16 C23 19 21 24 21 30 Z" fill="#d42a2a" />
+      <path d="M28 16 C33 13 38 14 42 20 C40 15 35 12 30 13 Z" fill="#a51d1d" />
+      <rect x="3" y="26" width="25" height="9" rx="4.5" fill="#fff" />
+      <rect x="3" y="31" width="25" height="4" rx="2" fill="#ece6e2" />
+      <circle cx="42" cy="21" r="5" fill="#fff" />
+    </svg>
+  )
+}
+
 /** The app icon: the mark on the white tile, as it appears on a home screen. */
 export function XpelTile({ className }: { className?: string }) {
   return (

@@ -661,6 +661,21 @@ $$;
 
 
 --
+-- Name: app_only_browser_ok(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_only_browser_ok() RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select jsonb_build_object(
+    'ios', coalesce((select s.browser_ok_ios from public.system_settings s where s.id), false),
+    'android', coalesce((select s.browser_ok_android from public.system_settings s where s.id), false)
+  )
+$$;
+
+
+--
 -- Name: app_update_reminders(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9552,6 +9567,35 @@ $$;
 
 
 --
+-- Name: set_app_only_browser(text, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_app_only_browser(p_platform text, p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can change this';
+  end if;
+  if p_on is null then
+    raise exception 'Say on or off';
+  end if;
+  if p_platform = 'ios' then
+    update public.system_settings set browser_ok_ios = p_on, updated_at = now() where id;
+  elsif p_platform = 'android' then
+    update public.system_settings set browser_ok_android = p_on, updated_at = now() where id;
+  else
+    raise exception 'Choose iPhone or Android';
+  end if;
+  insert into public.audit_log (actor_id, action, target_table, target_id, meta)
+  values (auth.uid(), 'app_only.browser_switch', 'system_settings', null,
+          jsonb_build_object('platform', p_platform, 'on', p_on));
+end;
+$$;
+
+
+--
 -- Name: set_clock_out_hold(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12780,6 +12824,8 @@ CREATE TABLE public.system_settings (
     leave_alarm_on boolean DEFAULT true NOT NULL,
     google_monthly_limit integer,
     store_requests_auto text DEFAULT 'off'::text NOT NULL,
+    browser_ok_ios boolean DEFAULT false NOT NULL,
+    browser_ok_android boolean DEFAULT false NOT NULL,
     CONSTRAINT system_settings_follow_max_sessions_check CHECK (((follow_max_sessions >= 1) AND (follow_max_sessions <= 200))),
     CONSTRAINT system_settings_force_app_after_hours_check CHECK (((force_app_after_hours >= 0) AND (force_app_after_hours <= 720))),
     CONSTRAINT system_settings_google_monthly_limit_check CHECK (((google_monthly_limit IS NULL) OR (google_monthly_limit >= 0))),
@@ -12850,6 +12896,20 @@ COMMENT ON COLUMN public.system_settings.leave_alarm_on IS 'On: the phone rings 
 --
 
 COMMENT ON COLUMN public.system_settings.google_monthly_limit IS 'Most Google place requests a month, set by an admin (0128). Null: the server setting or 20,000. 0: no limit.';
+
+
+--
+-- Name: COLUMN system_settings.browser_ok_ios; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.browser_ok_ios IS 'On: app-only staff on an iPhone or iPad may use Xtend in the browser (0137).';
+
+
+--
+-- Name: COLUMN system_settings.browser_ok_android; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.system_settings.browser_ok_android IS 'On: app-only staff on an Android phone may use Xtend in the browser (0137).';
 
 
 --
@@ -19662,6 +19722,15 @@ GRANT ALL ON FUNCTION public.app_force_at_once() TO service_role;
 
 
 --
+-- Name: FUNCTION app_only_browser_ok(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.app_only_browser_ok() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.app_only_browser_ok() TO authenticated;
+GRANT ALL ON FUNCTION public.app_only_browser_ok() TO service_role;
+
+
+--
 -- Name: FUNCTION apply_leave(p_kind text, p_from date, p_to date, p_reason text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21816,6 +21885,14 @@ GRANT ALL ON FUNCTION public.send_message(p_staff uuid, p_body text, p_attachmen
 REVOKE ALL ON FUNCTION public.session_aal() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.session_aal() TO authenticated;
 GRANT ALL ON FUNCTION public.session_aal() TO service_role;
+
+
+--
+-- Name: FUNCTION set_app_only_browser(p_platform text, p_on boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_app_only_browser(p_platform text, p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_app_only_browser(p_platform text, p_on boolean) TO authenticated;
 
 
 --

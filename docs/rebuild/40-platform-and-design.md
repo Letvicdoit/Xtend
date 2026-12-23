@@ -1483,10 +1483,11 @@ worker makes (`public/sw.js` answers every navigation with `fetch(request)`) wit
 user agent, without the mark, so the middleware also sets `APP_COOKIE = 'xt_app'` = `1` (httpOnly,
 Secure in production, SameSite Lax, path `/`, `APP_COOKIE_MAX_AGE` = 1 year) on every response
 under 400 to a request carrying the mark, and `isAppRequest(ua, cookie)` (mark or cookie `1`) is
-what the login page, download page, `appOnlyBlocks(profile, ua, cookie)` (via `appOnlyHere(profile)`
+what the login page, download page, `appOnlyBlocks(profile, ua, cookie, browserOk)` (via `appOnlyHere(profile)`
 in `src/lib/auth.ts` for pages and API routes) and the sign-in route use. On `/app-only`,
 `AppOnlyRecheck` (inside the app only, once per sitting through `sessionStorage` `xt_app_recheck`)
 fetches `/api/version` to leave the cookie and goes to `/`. Not a security signal.
+**Browser by phone type (0137):** `browserOk` = `appOnlyBrowserOk()` (`src/lib/app-only-settings.ts`: rpc `app_only_browser_ok()` with the service key, `{ios, android}`, cached 60 s in the shared cache `app-only-browser`, `NO_BROWSER` on error); when the request is not the app and `phonePlatform(ua)` (`iPhone|iPad|iPod` → ios, `Android` → android, else null) is a phone whose switch is on, the browser is let through; a computer never. Admin switches: under the app-only buttons on Staff, "App-only staff may still use the browser on: [ ] iPhone [ ] Android", `PATCH /api/admin/app-only/browser {platform, on}` → `set_app_only_browser` (audited `app_only.browser_switch`), then the cache entry is forgotten.
 
 ### 5.6 GitHub Actions (`.github/workflows/mobile.yml`)
 
@@ -1542,6 +1543,16 @@ again." (an unsigned-secrets debug APK is signed with a new key each build, so i
 ---
 
 ## 6. Design system
+
+**Splash (`src/components/splash-screen.tsx`, in the root layout):** server-drawn, once per session
+(`sessionStorage` `xtend-splash-seen`). Normally the cream screen with the gradient X mark for 700 ms.
+In the Christmas window (`isFestive()` in `src/lib/app-icons.ts`, Lagos date `FESTIVE_FROM` to before
+`FESTIVE_UNTIL`, the same as the festive icons) the layout passes `festive`: brand-orange gradient,
+white X mark and "Xtend" (rise in), an SVG snow globe that pops in after 0.45 s (a shop with a
+candy-cane awning and an X sign, a bobbing location pin, snow trees, snow falling inside, a dark base
+with a gold band and a wind-up key), light snow over the whole screen, and "Merry Christmas from Xpel
+Beauty"; held 2.6 s then faded, a tap skips it, and `prefers-reduced-motion` stops the animation.
+**Dashboard logo at Christmas:** in the same window, `Brand` in `src/components/admin/admin-frame.tsx` puts `SantaHat` (`src/components/brand/logo.tsx`, an SVG red hat with a white brim and pompom) over the top-left corner of the orange X tile (`absolute -left-2 -top-3.5 w-8 -rotate-12`).
 
 ### 6.1 Colour tokens (`src/app/globals.css`, `:root`, HSL triplets)
 

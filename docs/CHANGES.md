@@ -10,6 +10,74 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 ---
 
+## 2026-12-22 (Santa hat on the dashboard logo)
+
+### The dashboard logo wears a Santa hat at Christmas
+- **What was done:** the Xtend logo at the top of the admin and
+  supervisor dashboard (the white X on the orange square) wears a Santa
+  hat from 1 December to 1 January, like the Christmas app icon.
+- **The impact:** the dashboard matches the festive icon and opening
+  screen. From 2 January the plain logo comes back by itself.
+- **What you need to do:** redeploy in Dokploy. No migration.
+
+---
+
+## 2026-12-22 (Christmas splash screen)
+
+### A Christmas opening screen for Xtend
+- **What was done:** from 1 December to 1 January, when someone opens
+  Xtend, the opening screen is Xtend orange with the white X and the name,
+  then a snow globe pops up underneath: a little Xpel shop with a red and
+  white striped awning, a location pin above it, snowy trees and snow
+  falling, with "Merry Christmas from Xpel Beauty". Light snow falls across
+  the screen. It lasts about two and a half seconds; a tap skips it.
+- **The impact:** a festive welcome for staff in the app and the browser,
+  once each time they open Xtend. From 2 January the normal opening screen
+  comes back by itself, and it returns next December.
+- **What you need to do:** redeploy in Dokploy. No migration and no new app
+  build: the apps show it from the website.
+
+---
+
+## 2026-12-22 (iPhone browser: Home Screen, location and notifications first)
+
+### iPhone browser users must add Xtend to the Home Screen and allow location and notifications before signing in
+- **What was done:** on an iPhone or iPad browser, the sign-in page no
+  longer shows the form straight away. First it shows how to add Xtend to
+  the Home Screen (Share, then Add to Home Screen) and open it from the new
+  icon. There it shows **Allow** buttons for **Location** and
+  **Notifications**. The form appears only when both are allowed. If one
+  is blocked, it says where to turn it on in Settings.
+- **The impact:** iPhone staff using the browser work from the Home Screen
+  app (the web app) and always have location and notifications on, so
+  clocking in and shift reminders work. iPhone only sends web
+  notifications to Home Screen apps. The iPhone app from TestFlight,
+  Android phones and computers are not affected. This also applies to
+  office staff signing in on an iPhone browser.
+- **What you need to do:** redeploy in Dokploy. No migration.
+
+---
+
+## 2026-12-22 (Browser on iPhone or Android)
+
+### Let app-only staff use the browser on the phones you choose
+- **What was done:** on the Staff page, under **Require the app for all
+  field staff**, there is a new line: **App-only staff may still use the
+  browser on: iPhone / Android**. Tick **iPhone** and staff who are set to
+  "App only" can still use Xtend in Safari on their iPhone, while Android
+  staff must use the app. Tick **Android** for the opposite, or both.
+  Computers are never let through for app-only staff. New migration 0137.
+- **The impact:** iPhone staff can keep working in the browser while Apple
+  reviews the iPhone app, and Android staff stay on the app. You choose per
+  kind of phone, and you can change it any time. One person at a time still
+  works with their own **App only** / **Allow the web again** button.
+- **What you need to do:** paste
+  `supabase/migrations/0137_browser_by_phone.sql` in Supabase → SQL Editor
+  and run it, then redeploy in Dokploy. Until then the boxes show a note and
+  nothing changes.
+
+---
+
 ## 2026-12-14 (App Store review answers)
 
 ### Privacy policy explains face photos; iPhone app is iPhone-only
@@ -39,7 +107,7 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 
 **The impact.** Staff know the holiday dates and the day they resume. Attendance reports show the break days as off, not absent. Office corrections are still possible during a break.
 
-**What you need to do.** Run migration `0137_company_breaks.sql` in Supabase and redeploy in Dokploy. Then open Schedules, set the break from 23 December 2026 to 3 January 2027 (they resume on the 4th), and press Set the break.
+**What you need to do.** Run migration `0138_company_breaks.sql` in Supabase and redeploy in Dokploy. Then open Schedules, set the break from 23 December 2026 to 3 January 2027 (they resume on the 4th), and press Set the break.
 
 ## 2026-12-18: Person page, and a Day summary fix
 
@@ -192,6 +260,7 @@ _Every change to Xtend adds an entry here in the same commit (see `CLAUDE.md`)._
 These are things only you can do. Tick them off as you go. (Claude cannot see
 the live database, so it cannot tell which of these are already done.)
 
+1a. **Company break (new): run migration `0138`**, redeploy, then on Schedules set the break 23 December to 3 January (resume 4 January).
 1. **If not done yet: run migrations `0131` and `0132`**, and add the Dokploy
    schedule `*/5 * * * *` `node run-job.mjs upload-scan` (every uploaded file is checked).
    **New: run migrations `0134` and `0135`** and add the Dokploy schedule `15 8 * * *`
@@ -222,7 +291,7 @@ the live database, so it cannot tell which of these are already done.)
    with the password in the new app, tap **Use my fingerprint**, sign out,
    then tap **Sign in with fingerprint**.
 
-Done: migration `0133_count_chase.sql` and the redeploy with it (you confirmed on 2026-12-17); every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
+Done: migration `0137_browser_by_phone.sql` and the redeploy with it (you confirmed on 2026-12-22); migration `0133_count_chase.sql` and the redeploy with it (you confirmed on 2026-12-17); every migration up to `0130_reset_alerts_integrity.sql` (you confirmed 0122 to 0130 on 2026-12-12, 0115 to 0121 earlier); the scheduled jobs are set up in Dokploy (you confirmed on
 2026-11-27); every migration up to `0118_no_location_alert.sql` (you confirmed 0118 on
 2026-12-01, up to 0117 on 2026-11-27; 0093 on 2026-11-18, 0099 to 0102 on 2026-11-24), and the
 Android signing secrets (the app builds are signed, so updates install over

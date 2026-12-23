@@ -357,6 +357,11 @@ export function StaffGuide() {
           ]}
         />
         <Tip>Using Chrome instead of the app? Tap the menu, then “Install app” or “Add to Home screen”, so Xtend opens like an app.</Tip>
+        <Tip>
+          On an iPhone without the app: open Xtend in Safari, tap <Ui>Share</Ui>, then <Ui>Add to Home Screen</Ui>, and
+          open Xtend from the new icon. Tap <Ui>Allow</Ui> for <Ui>Location</Ui> and <Ui>Notifications</Ui>; the sign-in
+          form appears once both are allowed.
+        </Tip>
       </GuideSection>
 
       <GuideSection topic={T.ready} intro="Xtend needs three things switched on before you can clock in. You only do this once per phone.">

@@ -155,7 +155,7 @@ export default async function AdminGuidePage() {
               as absent.
             </li>
             <li>
-              <Ui>Company break</Ui> (top of Schedules, admins; migration 0137): set the holiday once, with the
+              <Ui>Company break</Ui> (top of Schedules, admins; migration 0138): set the holiday once, with the
               first and last day. Every merchandiser and marketer is on break: their calendars show it in soft blue,
               the home screen says the day they resume, nobody is counted absent and no clock-in reminders go out. By
               default clock-in is closed until they resume (untick that to keep it open). Everyone gets a
@@ -702,6 +702,20 @@ export default async function AdminGuidePage() {
             top of the page (<Ui>Allow the web again</Ui> undoes it). They can then no longer sign in or use
             Xtend in a browser: they are told to download the app and sign in there. The apps are not
             affected, and office accounts always use the web.
+          </p>
+          <p>
+            Under those buttons, <Ui>App-only staff may still use the browser on</Ui> lets you choose a kind of
+            phone: tick <Ui>iPhone</Ui> and app-only staff on an iPhone (or iPad) can keep using Xtend in Safari,
+            for example while the iPhone app is not on the App Store; tick <Ui>Android</Ui> for Android phones.
+            Everyone else stays on the app, and a computer browser is always refused for app-only staff. Untick to
+            make them use the app again.
+          </p>
+          <p>
+            On an iPhone or iPad browser (anyone, not only app-only staff), the sign-in form only appears once
+            Xtend has been added to the Home Screen and opened from that icon, with <Ui>Location</Ui> and{' '}
+            <Ui>Notifications</Ui> allowed. The sign-in page walks them through it. iPhone only sends web
+            notifications to Home Screen apps, so this makes shift reminders reach them. The iPhone app and Android
+            are not affected.
           </p>
           <GuideShot src="/guide/admin-add-staff.png" alt="The Add staff form" width={1932} height={504} caption="Staff → Add staff" />
           <p>

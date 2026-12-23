@@ -144,7 +144,7 @@ check(feb.length === 4 && feb[0][0] === '2027-02-01' && feb[3][6] === '2027-02-2
 check(shiftMonth('2026-12-15', 1) === '2027-01-01' && shiftMonth('2026-01-31', -1) === '2025-12-01', 'months move across years')
 check(monthEnd('2028-02-10') === '2028-02-29' && monthEnd('2026-10-16') === '2026-10-31', 'month ends, leap years too')
 
-// A company break (0137): a day off for everyone, before leave and changes; the calendar marks it.
+// A company break (0138): a day off for everyone, before leave and changes; the calendar marks it.
 const xmas = makeSchedule([], [{ user_id: 'ada', day: '2026-12-28', working: true }], [{ user_id: 'ada', from_date: '2026-12-30', to_date: '2026-12-30', status: 'approved' }], [{ from_date: '2026-12-23', to_date: '2027-01-03' }])
 check(xmas.kind('ada', '2026-12-24') === 'break' && xmas.kind('tunde', '2027-01-03') === 'break', 'every day of a company break is a break, for everyone')
 check(xmas.kind('ada', '2026-12-28') === 'break' && xmas.kind('ada', '2026-12-30') === 'break', 'a break beats a one-day change and leave')

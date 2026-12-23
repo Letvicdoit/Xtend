@@ -18,7 +18,7 @@ export interface BreakRow {
   close_clock_in: boolean
 }
 
-/** The office sets a company break (the Christmas holiday): staff calendars show it and say when they resume (0137). */
+/** The office sets a company break (the Christmas holiday): staff calendars show it and say when they resume (0138). */
 export function BreakManager({ breaks, today }: { breaks: BreakRow[]; today: string }) {
   const router = useRouter()
   const [from, setFrom] = useState(today)

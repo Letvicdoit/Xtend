@@ -1188,6 +1188,8 @@ Policies:
 | leave_alarm_on | boolean(bool) |  | true |
 | google_monthly_limit | integer(int4) | yes |  |
 | store_requests_auto | text(text) |  | 'off'::text |
+| browser_ok_ios | boolean(bool) |  | false |
+| browser_ok_android | boolean(bool) |  | false |
 
 Policies:
 - `system_settings_admin_read` SELECT to authenticated: using `is_admin()`
@@ -1599,6 +1601,7 @@ Policies:
 - `admin_overview()` → jsonb · definer · 0100_shift_times_per_person.sql
 - `alert_watchers(p_user uuid)` → TABLE(user_id uuid, full_name text, role user_role) · definer · 0036_supervisor_alerts.sql
 - `app_force_at_once()` → boolean · definer · 0119_force_app_at_once.sql
+- `app_only_browser_ok()` → jsonb · definer · 0137_browser_by_phone.sql
 - `app_update_reminders()` → integer · 0113_force_app_update.sql
 - `apply_leave(p_kind text, p_from date, p_to date, p_reason text)` → uuid · definer · 0059_schedules_leave.sql
 - `armor(bytea)` → text
@@ -1924,6 +1927,7 @@ Policies:
 - `selfie_retention_status()` → jsonb · definer · 0091_visit_checkout_photo.sql
 - `send_message(p_staff uuid, p_body text, p_attachment jsonb)` → jsonb · definer · 0075_message_attachments.sql
 - `session_aal()` → text · definer · 0080_zero_trust.sql
+- `set_app_only_browser(p_platform text, p_on boolean)` → void · definer · 0137_browser_by_phone.sql
 - `set_clock_out_hold(p_user uuid, p_hold boolean)` → boolean · definer · 0111_clock_out_hold.sql
 - `set_company_break(p_from date, p_to date, p_title text, p_close boolean)` → uuid · definer · 0137_company_breaks.sql
 - `set_count_sheet_template(p_path text, p_file_name text)` → uuid · definer · 0035_store_count_sheets.sql

@@ -8,6 +8,7 @@ import { lagosDateString } from '@/lib/utils'
 import { logError, logWarn } from '@/lib/log'
 import { CHANGE_PASSWORD_CODE, CHANGE_PASSWORD_MESSAGE, passwordChangeBlocks } from '@/lib/password-gate'
 import { APP_ONLY_CODE, APP_ONLY_MESSAGE, APP_ONLY_PATH, appOnlyBlocks } from '@/lib/app-only'
+import { appOnlyBrowserOk } from '@/lib/app-only-settings'
 import { APP_COOKIE } from '@/lib/app-agent'
 import {
   DEFAULT_MFA_ROLES,
@@ -124,8 +125,10 @@ async function mfaState(supabase: SupabaseClient, profile: Profile): Promise<Ses
  * makes without that user agent.
  */
 export async function appOnlyHere(profile: Session['profile']) {
-  const [h, c] = await Promise.all([headers(), cookies()])
-  return appOnlyBlocks(profile, h.get('user-agent'), c.get(APP_COOKIE)?.value)
+  // Not app-only (most people): nothing to look up.
+  if (!appOnlyBlocks(profile, null)) return false
+  const [h, c, browserOk] = await Promise.all([headers(), cookies(), appOnlyBrowserOk()])
+  return appOnlyBlocks(profile, h.get('user-agent'), c.get(APP_COOKIE)?.value, browserOk)
 }
 
 /** Page-level guard. Redirects rather than throwing. */
